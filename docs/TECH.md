@@ -1,0 +1,171 @@
+# Nonserviam: engineering
+
+What the code needs before or alongside the new levels. Plain scripts, no bundler, nothing from other sites.
+
+## Bugs to fix first
+
+Found by reading and, where noted, by running the game.
+
+| Nr | Where | What | Fix |
+| --- | --- | --- | --- |
+| B1 | `game.js:355`, `die` | If the player dies and a servant or a rite then kills the boss, the revival timer sets the mode from `won` back to `play`. After the ending the cleared save is then written again. Reproduced in Act III | In the timer, if `G.mode !== 'dead'` only restore the body and return. In `finish`, set `G.over = true`; `save` returns if it is set; `reset` clears it |
+| B2 | `game.js:367`, `save` | `G.falls` is not saved. Closing the game undoes the easing of a boss after three deaths. Reproduced | Save `falls`, default 0. Restore it. `descend` already clears it |
+| B3 | `game.js:443`, `visuals` | `e.rise` grows only while the enemy is drawn. A buried enemy woken behind the camera stays frozen. Reproduced. `CLAUDE.md` says game logic is in `update` | Advance `e.rise` in `update`, for every entity that has it |
+| B4 | `justfile:11`, `check` | The loop returns the result of the last file only, so a syntax error in `art.js` passes | `for f in *.js; do node --check "$f" || exit 1; done` |
+| B5 | `game.js:371`, `load` | Every `KEEP` field must be a number in the save. Adding one to `KEEP`, as `CLAUDE.md` advises, would throw away every existing save | See T4: fill defaults before the check |
+
+Text that no longer matches: `README.md:31` says that a fight with "the seraph" starts over; it is any boss. `index.html:4` and `manifest.json:4` describe only the cathedral. `CLAUDE.md` says that tuning lives at the top of `game.js`; the rites, the bosses' attacks, the level curve and the sun's damage are written inside functions.
+
+## T1. Act registry
+
+Today each act is written by name into `inRoom`, `spawn`, `usable`, `update`, `visuals`, `objective`, `save`, `load`, `restore`, `reset`, `setAct`, `descend` and `die`. Four more that way would not be manageable.
+
+- `world.js` declares `const ACT = {}, OBST = {};` beside `ROOMS`.
+- Each act file adds `ACT[n] = { ... }`. It is loaded before `game.js`.
+- `game.js` builds one object `A` with what acts need and passes it in:
+  `A = { G, W, get P, say, dialog, spawn, hurt, kill, after, emit, mark, slash, burst, stain, sfx, tone, hiss, pillar, blaze, shoot, near, foes, dist, ang, wrap, move, step, inRoom, inLine, gainXP, guard, camSnap, descend, toll }`.
+- `window.__c` gets `A` too, for tests.
+
+| Field of `ACT[n]` | Called from | Does |
+| --- | --- | --- |
+| `group` | `setAct` | name of the group in `W` to show |
+| `build(W, kit)` | T2 | builds geometry, lights, obstacles |
+| `look` | `visuals` | `{ moon, moonI, moonAt, hemi, hemiI, fog, fogD, lightK, mist, sin }` |
+| `chords` | `music` | eight arrays of five numbers |
+| `locked(room)` | `inRoom` | true if that room is shut now |
+| `enter(A)` | `play`, `descend` | first lines, start state |
+| `objective(A)` | `objective` | `[text, target or null]` |
+| `usable(A)` | `usable` | the prompt, or null |
+| `update(A, dt)` | `update` | the level's rule |
+| `visuals(A, dt, t)` | `visuals` | the level's moving parts |
+| `boss: { type: fn }` | `think` | one function per boss type, `(A, e, dt, sl)` |
+| `died(A)` | the timer in `die` | what a death resets |
+| `save(A)` | `save` | a plain object, stored in `st[n]` |
+| `restore(A, s)` | `restore` | `s` may be `{}`; must give a playable start |
+| `reset(A)` | `reset` | back to the untouched level |
+
+Move Acts I to III first, with no change in play. The five test scripts are the proof. `ROOMS`, `PACKS`, `BOSS`, `DOORS`, `ACTS` and `FOE` stay where they are; new acts append from their own data. `PACKS` is only ever appended to, in the order 4, 5, 6, 7.
+
+`ACT` files cannot see `P` or `spawn` directly: those live in the block of `game.js`. That is why `A` exists. `FOE`, `PACKS`, `BOSS`, `ACTS` and `DOORS` are inside that block today. Move them to a new `data.js`, loaded before `world.js`, so that act files can add to them. The functions in `BOSS` use `W` and `P`: change them to take `A`.
+
+Load order afterwards: three, art, rig, data, world, crypt, heaven, archive, pit, village, prime, game.
+
+**In the level files the data block is written for that arrangement.** `W` in `open: () => W...` and `p` in `at: p => ...` are as in the code today; when `BOSS` takes `A`, write `open: A => A.W...`.
+
+## T2. Build an act when it is needed
+
+Today `buildWorld` builds all acts before the title appears. Seven would make every start slow and hold memory on phones for nothing.
+
+- Build Act I's church at start: the title needs it.
+- Build another act on `play` with a save in it, or when a boss dies. The 4.2 s before the door dialog hide it. Call `R.compile(scene, cam)` after it.
+- When a new act is entered, dispose of the one before it (geometry, own materials, own textures), except the church, which Act VII uses. Shared `pbr` textures stay.
+- `W.flames` becomes one `Points` object per act.
+- `W.lights` and `W.obst` get an `act` field, and only the live act's are searched. This also makes `move` cheaper.
+- `seed` is set at the top of each build, as now, so an act looks the same whenever it is built.
+- `reset` must rebuild nothing: it returns to the title with the church.
+
+## T3. Shared additions in `game.js`
+
+| Piece | Notes |
+| --- | --- |
+| `RANK` and `home` | replaces the list of names in `spawn`. Same results for Acts I to III: test it for each shipped enemy |
+| `CAP` | `{ crit: .75, leech: .25, ward: .4, cdr: .4 }`, applied where the value is used |
+| `NEED(l, need)` | the new curve; `l < 10 ? Math.round(need * 1.32 + 10) : need + 120` |
+| `MORTAL`, `VOWS`, `TIPS`, `DIFF`, `MORNING` | tables beside `SINS` |
+| `blaze(x, z, r, t, o)` | zone kind: `{ foe: 45, me: 14, tick: .5 }`. Counts as a rite, so a buried or risen enemy killed by it stays down |
+| `toll()` | finds downed `tolls` enemies within 40 m and sets `down = .01` |
+| `fill` | merges a fourth value of a pack entry into the enemy, as `FOUNDERS` already does |
+| `kill` | a boss with `xp` pays before `win()` |
+| Ring zone | takes `dmg`, default 34 |
+| Rites, level curve, gaze damage | move the plain numbers into tables at the top; no change in value |
+
+## T4. Saves
+
+`SAVE_V` stays 1. Every old save must still load.
+
+| Field | Default if missing | From |
+| --- | --- | --- |
+| `falls` | 0 | B2 |
+| `told` | `{}` | all new choices, by name |
+| `vows` | `[0, 0]` | vows |
+| `diff` | `'compline'` | difficulty |
+| `pen` | `[]` | penances |
+| `chair` | 0 | 1 while the chair dialog waits |
+| `st` | `{}` | one object per new act, from `ACT[n].save` |
+| `time` | 0 | seconds played, for the record |
+
+- `KEEP` gets a companion `KEEP_DEF = {}`. `load` does `s.p = { ...KEEP_DEF, ...s.p }` before it checks. A later stat gets its default there.
+- `load` accepts any `act` for which `ACTS` has an entry. If the game is ever older than the save (an update rolled back), the save is ignored, not deleted. Keep it so.
+- The old fields `open`, `hymns`, `cell`, `snuffed`, `inside` stay as they are. Do not move them into `st`.
+- In Act VII `W.altars` is lit again. There `save` must write `snuffed: [0, 1, 2]` as before, and the morning answers go to `told.altars`.
+- `st[4] = { falls: [ids burnt], drifts: [ids burnt], boss: 0 }`. `st[5] = { ride: 0 | 1 }`; a ride in progress is stored as 0. `st[6] = { alarm, mobs: n sent }`. `st[7] = { stroke, tower: 0 | 1 }`.
+- Living mob members and waves are not saved. They are gone after a reload.
+- The chair: `win` in Act III sets `G.chair = 1`, clears `G.dirty` handling as for `G.next`, and saves. `save` also runs when `G.chair` is set. `play` with `chair: 1` starts at (0, -396), spawns nobody, and opens the dialog.
+- Not per character: `nonserviam.settings` `{ v, music, sfx, shake, bright, large, left, picture, tips: [] }` and `nonserviam.record` `{ v, seen: { fallen: [], ... }, best: {} }`. Each has its own version and falls back to defaults if it cannot be read.
+
+Test with real old saves: keep three files in `test/saves/`, written by today's game in Acts I, II and III, and load them in `pwa.py saves`.
+
+## T5. Ends of acts
+
+`win` today looks for `BOSS[G.act + 1]`. New order:
+
+1. Act III: chair dialog.
+2. Else, if `BOSS[next]` exists: the door, as now.
+3. Else, Act VII: "Last words".
+4. Else (the next act is not built yet): `finish('back')`, which shows `CL.end`. This keeps every phase shippable.
+
+## T6. Tests
+
+| Piece | What |
+| --- | --- |
+| `test/lib.py` | the server, browser start, `ok`, and the page helpers `pick`, `title`, `clear`, `foes`, `go`, now copied in several files |
+| `test/act4.py` to `act7.py` | one per new level; the criteria are in the level files |
+| `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files |
+| Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated |
+| `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test |
+| `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash) |
+| Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
+| CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
+
+`tools/build_site.py` ships every `*.js` in the root, so new act files need no change there. `test/` is not shipped.
+
+## T7. Group boss
+
+`G.boss` for Act VI is a plain object, not an entity:
+
+`{ type: 'vigil', group: [e, e, e], get hp() { sum of living }, get max() { sum of all }, get x() / get z() { mean of the living }, dead: false, ph3 }`.
+
+- `bossIn`: if `B.group` exists, spawn each member and build this object. Scale each member's life by `falls` and `diff`.
+- `hurt`: treat `e.member` like `e.boss` during the intro.
+- `kill`: if `e.member` and all members are dead, set `dead`, pay `B.xp`, call `win()`.
+- `die` removes members by place already.
+- Check every use of `G.boss` that expects an entity: `live` in `mirror`, `cross`, `gazing`, `win`, the camera.
+
+## T8. Input, sound, settings
+
+- Gamepad: poll `navigator.getGamepads()` at the top of `update` and in dialogs; write to the same `inp` fields.
+- Sound: `bus` splits into `musicBus` and `sfxBus`. `music` uses the first, `sfx` the second.
+- Settings dialog: own markup in `index.html`, opened from the title and from pause.
+
+## T9. Performance
+
+Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave about 700k, Act II 380k to 560k, Act III 130k to 240k. Never measured on a real phone.
+
+| Rule | Value |
+| --- | --- |
+| New level | at most the budget in its file |
+| Creature | near 15k triangles; the angel is 20k and the player characters more, so at most 2 angels at once in the nave |
+| Lights | the pool stays at 5 on touch, 7 elsewhere |
+| Picture setting | "sharp" holds the scale at its start; "fast" starts with occlusion off and scale 1 |
+| Recovery | today the loop only lowers quality. Let it raise one step after 20 s under 14 ms a frame, once per act, so that one slow moment does not blur the whole game |
+
+If the phone measurement shows trouble, do in this order: distant creatures cast no shadow; statues leave the shadow pass; a thinner body for enemies from `tools/models.py` (a second, smaller set of `kinds`); fewer grass blades.
+
+## T10. Files a new act touches
+
+1. `<name>.js`: build and `ACT[n]`.
+2. `data.js`: `FOE`, `PACKS`, `BOSS`, `DOORS`, `ACTS`.
+3. `rig.js`: gear.
+4. `index.html`: script tag.
+5. `test/bot.js`, `test/act<n>.py`, `pages.yml`.
+6. `README.md`, `CLAUDE.md`, `credits.txt` if a source was added.

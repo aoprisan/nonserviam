@@ -1,0 +1,156 @@
+# Nonserviam: phases
+
+In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
+
+Start now with phase 0. It needs no decision.
+
+## Phase 0: Solid ground
+
+**Goal:** the shipped game has no known bugs and has been seen on a real phone.
+
+| Task | What | Reference |
+| --- | --- | --- |
+| 0.1 | Fix B1 to B4, each with a test that fails first | TECH, Bugs |
+| 0.2 | `KEEP_DEF` in `load` (B5), and three old saves in `test/saves/` | TECH, T4 |
+| 0.3 | `test/lib.py`; move the five scripts onto it | TECH, T6 |
+| 0.4 | `?seed=`, `test/balance.py`; keep its first table in the pull request | TECH, T6 |
+| 0.5 | Correct the texts that no longer match | TECH, Bugs |
+
+- Depends on: nothing.
+- Done when: all tests pass; `just check` fails on a broken file; old saves load.
+- Risk: B1 touches the end of the game. Test the ending with the player dead.
+- **Owner:** play Acts I to III on your phone with `?perf` and send the screenshot. Say which character you played and where you died.
+
+## Phase 1: Room for seven acts
+
+**Goal:** the same game, built so that an act is one file.
+
+| Task | What | Reference |
+| --- | --- | --- |
+| 1.1 | `data.js`; tables moved, values unchanged | T1 |
+| 1.2 | `ACT` registry and `A`; move Act I | T1 |
+| 1.3 | Move Acts II and III | T1 |
+| 1.4 | Build acts when needed; dispose of old ones | T2 |
+| 1.5 | `RANK`, `home`, `blaze`, `toll`, fourth pack value | T3 |
+| 1.6 | `test/data.py`; bot routes as a table | T6 |
+
+- Depends on: phase 0.
+- Done when: all tests pass without a change to what they expect; `game.js` names no room of Acts I to III; the title appears no later than before.
+- Risk: the largest change to working code. One act per session; never together with new content.
+- **Owner:** play ten minutes. Nothing should feel different.
+
+## Phase 2: Growth and comfort
+
+**Goal:** the systems that the second half needs, useful in the first half already.
+
+| Task | What | Reference |
+| --- | --- | --- |
+| 2.1 | Caps, the level curve, mortal sins, pips | DESIGN, Combat, Growth |
+| 2.2 | Difficulty: Vespers and Compline | DESIGN, Difficulty |
+| 2.3 | Settings, two volumes, pause menu | DESIGN, Screen; T8 |
+| 2.4 | Gamepad, left hand | DESIGN, Controls |
+| 2.5 | Teaching lines | level 1 |
+| 2.6 | Quality can rise again; fixes from the phone measurement | T9 |
+
+- Depends on: phase 1 for 2.1; the rest only on phase 0.
+- Done when: `test/ui.py` covers each setting, the gamepad, and each teaching line; `test/balance.py` shows no character with more deaths than in phase 0.
+- Risk: mortal sins may be too strong. The balance table shows it.
+- **Owner:** try to build around one sin. Is the third one worth waiting for?
+
+## Phase 3: Level 4, The Unanswered
+
+**Goal:** the game goes on after the chair.
+
+| Task | What |
+| --- | --- |
+| 3.1 | The chair: three ways on, save field `chair` (level 3, Changes) |
+| 3.2 | `archive.js`: rooms, shelves, light, sound |
+| 3.3 | Lantern, falls, drifts, blaze, carrel |
+| 3.4 | Scribe, folio, proctor: gear, `pagesRig`, `volley` |
+| 3.5 | The Recorder |
+| 3.6 | Vow for rite 1; bot route; `test/act4.py` |
+
+- Depends on: phases 1 and 2.1.
+- Done when: the criteria in `levels/04-unanswered.md`.
+- Risk: the lantern may feel like an errand. If so, shorten the walk before changing the rule.
+- **Owner:** play from the chair on. Is it clear, without being told, that paper burns?
+
+## Phase 4: Level 5, The Furnace
+
+| Task | What |
+| --- | --- |
+| 4.1 | `pit.js`: rooms, lanes, light, sound |
+| 4.2 | `breath` on the terrace |
+| 4.3 | The ride |
+| 4.4 | Penitents, jailer, cinder: gear, `link`, `hook`, `fuse` |
+| 4.5 | The line and its choice |
+| 4.6 | The Stoker; bot route; `test/act5.py` |
+
+- **Goal:** a level with a beat.
+- Depends on: phase 3 (`blaze`, chapter order).
+- Done when: the criteria in `levels/05-furnace.md`.
+- Risk: the ride is the most unusual piece. Build 4.3 with plain boxes first and play it.
+- **Owner:** play it with the sound off, then on. Can you feel the beat both ways?
+
+## Phase 5: Level 6, The Village
+
+| Task | What |
+| --- | --- |
+| 5.1 | `village.js`: rooms, houses, light, sound |
+| 5.2 | Alarm, mobs, the gate |
+| 5.3 | Villager, hunter, crier: gear, `call`, `aimed` |
+| 5.4 | Five doors and the four texts of the mother |
+| 5.5 | Group boss, the vigil |
+| 5.6 | Vow for rite 2; bot routes, quiet and loud; `test/act6.py` |
+
+- **Goal:** a place with people in it, and two ways through.
+- Depends on: phase 4.
+- Done when: the criteria in `levels/06-village.md`.
+- Risk: open ground is the hardest view to keep cheap. Measure after 5.1.
+- **Owner:** go through once quietly and once loudly. Read the five doors aloud: is it the right voice?
+
+## Phase 6: Level 7, Morning
+
+| Task | What |
+| --- | --- |
+| 6.1 | The church by day: sky, light, sun bands |
+| 6.2 | The risen, `tolls`, the strokes, the monstrance |
+| 6.3 | Three altars again, the stair, the belfry |
+| 6.4 | Old Mercy |
+| 6.5 | Last words, six new endings, end lines, the record |
+| 6.6 | Bot from Act I to VII; `test/act7.py`; CI split |
+
+- **Goal:** the whole game, from Compline to Prime.
+- Depends on: phase 5.
+- Done when: the criteria in `levels/07-morning.md`.
+- Risk: the nave is already the most expensive view. Check the budget after 6.1.
+- **Owner:** play the whole night once, without stopping. Which level was too long?
+
+## Phase 7: Balance and replay
+
+| Task | What |
+| --- | --- |
+| 7.1 | Tune from the owner's notes and `test/balance.py`, tables only |
+| 7.2 | Tenebrae and the three penances |
+| 7.3 | Candles on the title screen; the list of gifts in the pause menu |
+
+- **Goal:** fair for a person, not for a bot; worth a second night.
+- Depends on: phase 6.
+- Done when: the owner has finished with each character on Compline; no boss needs more than the tries the owner calls fair; every ending can be reached and is recorded.
+- Risk: only one person's play. Ask two or three others to play and write down where they die.
+- **Owner:** give a number of tries per boss that feels right. That number is the target.
+
+## Phase 8: Release
+
+| Task | What |
+| --- | --- |
+| 8.1 | Phone check of all seven acts with `?perf`; fixes in the order of T9 |
+| 8.2 | Accessibility: contrast, larger text, brighter warnings, screen names of controls |
+| 8.3 | Text pass over every line; page description, manifest, README |
+| 8.4 | Install and update test from the last published version, with a save in progress |
+
+- **Goal:** something to give to strangers.
+- Depends on: phase 7.
+- Done when: the owner has played all seven acts on a real phone without a frame rate they call bad; the game installs, updates and plays offline with an old save.
+- Risk: phones differ. Test at least one Android phone and one iPhone.
+- **Owner:** decide when it is public.

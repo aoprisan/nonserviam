@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nonserviam</title>
+<meta name="claude:search" content="A dark gothic 3D action RPG played in the browser. The player picks one of three evil characters, a fallen angel, a vampire countess or a heretic bishop, and fights the faithful through a graveyard and a cathedral to a seraph boss. It has levels, seven deadly sins as upgrades, story choices, touch and keyboard controls. Similar in mood to classic dungeon hack-and-slash games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eadfce;--dim:#b3a28f;--blood:#c3201b;--deep:#0b0708;--holy:#ffd98a;--panel:rgba(14,8,9,.9);--line:#5b3a30}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:17px/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+h1,h2,h3{font-family:"Grenze Gotisch",Grenze,serif;font-weight:700;margin:0;line-height:1}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style></head><body>
+<canvas id="gl"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:22px max(18px,4vw) 20px;pointer-events:none;background:linear-gradient(#0b0708cc,#0b070800 30%,#0b070800 48%,#0b0708ee 78%)}
+#title h1{font-size:clamp(52px,10vw,104px);text-shadow:0 3px 24px #000}
+#title header p{max-width:32em;color:var(--dim);font-size:18px;margin-top:4px;text-shadow:0 1px 6px #000}
+#pick{pointer-events:auto;max-width:620px;width:100%}
+#pick nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:12px}
+#pick nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:6px 2px;color:var(--dim);font-size:18px}
+#pick nav button[aria-pressed=true]{color:var(--ink);border-color:var(--blood)}
+#pick h2{font-size:38px}#pick p{margin:4px 0 8px;min-height:4.2em}
+#pick small{display:block;font-size:15px;color:var(--dim);min-height:2.8em}
+.go{background:var(--blood);border:0;min-height:54px;width:100%;font:700 27px "Grenze Gotisch",serif;margin-top:12px;color:#fff3e6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.go:hover{background:#dd2b24}.go:disabled{background:#3a2522;color:var(--dim)}
+@media (min-width:800px){#pick p{min-height:2.8em}#pick small{min-height:1.4em}}
+@media (max-height:520px){#title{padding-block:10px}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:26px}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}}
+@media (min-aspect-ratio:1/1){#title{background:linear-gradient(90deg,#0b0708f2,#0b0708d0 34%,#0b070800 62%)}#title header,#pick{width:46%}}
+</style>
+<section id="title">
+  <header><h1>Nonserviam</h1><p>Compline, the last prayer of the day. Tonight you are what they are praying against.</p></header>
+  <div id="pick"><nav id="tabs" aria-label="Choose your damned"></nav>
+    <h2 id="pn">The damned</h2><p id="pd">Three have come to the cathedral doors. Choose which of them you are.</p><small id="ps"></small>
+    <button class="go" id="begin" disabled>Raising the cathedral…</button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#stat{position:absolute;left:14px;top:12px;width:min(300px,52vw);display:grid;grid-template-columns:52px 1fr;gap:3px 10px;align-items:center}
+#lv{grid-row:span 3;width:52px;height:52px;display:grid;place-items:center;font:700 28px "Grenze Gotisch",serif;background:#1a0c0c;border:2px solid var(--line);transform:rotate(45deg) scale(.76)}#lv b{transform:rotate(-45deg)}
+.bar{height:13px;background:#1b0f0e;border:1px solid var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#e23a2e,#8c100f);transition:transform .15s}
+#ml{height:9px}#ml i{background:linear-gradient(#d9c08a,#7d6233)}#xp{height:4px;border:0}#xp i{background:#b3a28f}
+#obj{position:absolute;left:14px;top:76px;font-size:16px;max-width:min(300px,62vw);text-shadow:0 1px 4px #000,0 0 2px #000}
+#sins{color:var(--dim);font-size:14px}
+#top{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
+#top button{width:44px;height:44px;background:#1a0c0ccc;border:1px solid var(--line);padding:9px}
+svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#boss{position:absolute;top:128px;left:50%;transform:translateX(-50%);width:min(560px,88vw);text-align:center}
+#boss h3{font-size:24px;color:var(--holy);text-shadow:0 1px 6px #000}#boss .bar i{background:linear-gradient(#fff0c4,#c98f2f)}
+@media (min-width:800px){#boss{top:14px;left:340px;right:76px;width:auto;transform:none}}
+#acts{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:22px;width:198px;height:190px}
+#acts button{position:absolute;pointer-events:auto;border-radius:50%;background:radial-gradient(circle at 40% 32%,#3a1715,#120809);border:2px solid var(--line);padding:15px;width:62px;height:62px;overflow:hidden;touch-action:none}
+#acts button:active,#acts .on{border-color:var(--holy)}
+#acts .low{opacity:.45}
+#acts u{position:absolute;inset:0;background:#000b;transform-origin:bottom;transform:scaleY(0)}
+#acts kbd{position:absolute;bottom:3px;left:0;right:0;font:600 12px Grenze,serif;color:var(--dim);display:none}
+.keys #acts kbd{display:block}
+#bA{right:0;bottom:0;width:92px!important;height:92px!important;padding:22px!important;border-color:var(--blood)!important}
+#b1{right:104px;bottom:4px}#b2{right:84px;bottom:78px}#bD{right:10px;bottom:106px}
+#joy{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #eadfce44;background:#0004;display:none}
+#joy i{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#eadfce88}
+#use{position:absolute;left:50%;bottom:238px;transform:translateX(-50%);pointer-events:auto;background:var(--panel);border:1px solid var(--holy);color:var(--holy);min-height:46px;padding:6px 20px;font-size:18px;white-space:nowrap}
+#say{position:absolute;left:0;right:0;top:25%;text-align:center;padding:0 20px;opacity:0;transition:opacity .5s;text-shadow:0 2px 10px #000,0 0 3px #000}
+#say h2{font-size:clamp(30px,4.6vw,48px)}#say p{font-style:italic;font-size:18px;max-width:30em;margin:6px auto 0}
+.dn{position:absolute;left:0;top:0;font:700 21px "Grenze Gotisch",serif;text-shadow:0 1px 3px #000;will-change:transform;opacity:0}
+</style>
+<div id="hud" hidden>
+  <div id="nums"></div>
+  <div id="stat"><div id="lv"><b>1</b></div><div class="bar" id="hp" role="img" aria-label="Life"><i></i></div><div class="bar" id="ml" role="img" aria-label="Malice"><i></i></div><div class="bar" id="xp" role="img" aria-label="Experience"><i></i></div></div>
+  <div id="obj"><div id="ot"></div><div id="sins"></div></div>
+  <div id="top"><button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button></div>
+  <div id="boss" hidden><h3>Ithiriel, the last seraph</h3><div class="bar"><i></i></div></div>
+  <div id="say" aria-live="polite"><h2></h2><p></p></div>
+  <button id="use" hidden></button>
+  <div id="joy"><i></i></div>
+  <div id="acts"><button id="bD" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M4 7h9M2 12h11M4 17h9M13 5l7 7-7 7"/></svg><u></u><kbd>Space</kbd></button><button id="b2" aria-label="Second rite"></button><button id="b1" aria-label="First rite"></button><button id="bA" aria-label="Attack"></button></div>
+</div>
+
+<style>
+#dlg{position:fixed;inset:0;display:grid;place-items:center;background:#050203a8;padding:16px}
+#dlg>div{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--line);padding:22px 20px}
+#dlg h2{font-size:36px}#dlg p{margin:8px 0 14px;color:var(--dim)}
+#opts{display:grid;gap:10px}#opts button{text-align:left;background:#241110;border:1px solid var(--line);padding:11px 14px;min-height:58px}
+#opts button:hover,#opts button:focus-visible{border-color:var(--holy);background:#37171a}
+#opts b{display:block;font:700 23px/1.1 "Grenze Gotisch",serif}#opts span{color:var(--dim);font-size:16px}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="art.js"></script>
+<script src="rig.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body></html>

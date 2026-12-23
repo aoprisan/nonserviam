@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        run: [play.py fallen, play.py strigoi, play.py apostate, pwa.py offline, pwa.py saves, pwa.py story, pwa.py update, ui.py, crypt.py]
+        run: [play.py fallen, play.py strigoi, play.py apostate, pwa.py offline, pwa.py saves, pwa.py story, pwa.py update, ui.py, crypt.py, heaven.py]
     steps:
       - uses: actions/checkout@v4
       - run: for f in *.js; do node --check $f; done

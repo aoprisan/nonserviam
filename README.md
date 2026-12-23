@@ -1,9 +1,10 @@
 # Nonserviam
 
-A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral, then what lies under it.
+A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral, then what lies under it, then what that was hiding.
 
 - Act I: the graveyard and the Cathedral of Saint Aurel.
 - Act II: the undercroft. The buried get up once, cantors heal and wake them, wardens break the floor; three founders hold the gate to the saint.
+- Act III: behind the last door. Hold your ground to silence two choirs, hide behind the stones when the black sun looks, and meet the one you would have been. Three endings for each character.
 Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
 
 ## Run
@@ -39,11 +40,12 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
 | `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
 | `crypt.js` | The undercroft |
+| `heaven.js` | The islands behind the last door |
 | `game.js` | Characters, enemies, combat, boss, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |
-| `test/` | A bot that plays the game through, a test of offline play, saves and updates, a test of controls and pausing, and a test of the undercroft |
+| `test/` | A bot that plays the game through, a test of offline play, saves and updates, a test of controls and pausing, and tests of the second and third acts |
 
 ## Controls
 

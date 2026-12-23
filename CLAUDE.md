@@ -1,11 +1,12 @@
 # Nonserviam: notes for Claude Code
 
-- Plain browser scripts loaded in order: three, art, rig, world, crypt, game. Top-level names are shared globals; `game.js` is wrapped in a block. No bundler.
+- Plain browser scripts loaded in order: three, art, rig, world, crypt, heaven, game. Top-level names are shared globals; `game.js` is wrapped in a block. No bundler.
 - Units are metres, north is -z, characters face +z at rotation 0.
-- Tuning lives at the top of `game.js`: `CL` (players), `FOE` (enemies), `PACKS` (encounters), `BOONS`, `SINS`; for the undercroft also `FOUNDERS` (coffin ambushes), `GIFTS`, `BOSS`, `ACTS`.
-- Walkable space is the union of `ROOMS` in `world.js`; the porch, sanctuary, gate and tomb count only when opened. Obstacles are `W.obst`.
-- Two acts share one space: the church (`W.church`, z > -80) and the undercroft (`W.crypt`, `crypt.js`, z < -149). `G.act` says which is live, `setAct` shows one and hides the other, and only the live act's `PACKS` (those with its `act`; none means 1) are spawned. Another act needs an entry in `ACTS` and `BOSS`, its rooms, and a branch in `objective`, `usable` and `visuals`.
-- A new enemy can reuse a body: `model`, `gear`, `tint` and `halo` in `FOE`.
+- Tuning lives at the top of `game.js`: `CL` (players), `FOE` (enemies), `PACKS` (encounters), `BOONS`, `SINS`; for the undercroft also `FOUNDERS` (coffin ambushes), `GIFTS`, `BOSS`, `ACTS`; for the third act `CHORUS`, `VOICES`, `ENDS`. `DOORS` is what is said between acts.
+- Walkable space is the union of `ROOMS` in `world.js`; the porch, sanctuary, gate, tomb, last bridge and throne count only when opened. Obstacles are `W.obst`.
+- Three acts share one space: the church (`W.church`, z > -80), the undercroft (`W.crypt`, `crypt.js`, z -149 to -251) and the islands (`W.heaven`, `heaven.js`, z < -300). `G.act` says which is live, `setAct` shows one and hides the others, and only the live act's `PACKS` (those with its `act`; none means 1) are spawned. Another act needs an entry in `ACTS`, `DOORS` and `BOSS`, its rooms, and a branch in `objective`, `usable` and `visuals`.
+- A new enemy can reuse a body: `model`, `gear`, `tint`, `bleach` and `halo` in `FOE`. The wheel has no bones: `wheelRig` in `rig.js`.
+- `test/bot.js` must be able to walk every act; teach it the way when you add rooms.
 - `update(dt)` is game logic and never draws; `visuals(dt)` does cameras, lights and animation. `window.__c` exposes both for tests.
 - Every surface of a creature shares one uniform set through `CharSet`, so hit flash and dissolve affect all of it.
 - `models.json` is generated. Change `tools/models.py`, never the file. Bones and their order are `BONES` in `rig.js` and `B` in `models.py`; keep them equal.

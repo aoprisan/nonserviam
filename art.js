@@ -91,17 +91,18 @@ function cutaway(m) {
   }; m.customProgramCacheKey = () => 'cut'; return m;
 }
 const stoneMat = (t, o = {}) => cutaway(new T3.MeshStandardMaterial({ ...t, vertexColors: true, roughness: .92, envMapIntensity: .5, ...o }));
-const charUniforms = rim => ({ uFlash: { value: 0 }, uDis: { value: 0 }, uRK: { value: .1 }, uRim: { value: new T3.Color(rim) }, uTime: shared.uTime, uGhost: { value: 0 }, uPS: shared.uPS, uPD: shared.uPD, uRes: shared.uRes });
+const charUniforms = rim => ({ uFlash: { value: 0 }, uDis: { value: 0 }, uRK: { value: .1 }, uBl: { value: 0 }, uRim: { value: new T3.Color(rim) }, uTime: shared.uTime, uGhost: { value: 0 }, uPS: shared.uPS, uPD: shared.uPD, uRes: shared.uRes });
 function living(m, u, skin) { // adds glow, cloth sway, hit flash, dissolve, and see-through for giants
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying float vGl;varying vec3 vOP;uniform float uTime;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl=fx.x;vOP=position;transformed.z+=(sin(uTime*1.7+position.y*3.+position.x*2.)+.4*sin(uTime*3.9+position.x*9.))*fx.y;transformed.x+=cos(uTime*1.3+position.y*2.5+position.z*4.)*fx.y*.6;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD;uniform vec3 uRim;uniform vec2 uPS,uRes;
+      varying float vGl;varying vec3 vOP;uniform float uFlash,uDis,uRK,uGhost,uPD,uBl;uniform vec3 uRim;uniform vec2 uPS,uRes;
       float h3(vec3 p){return fract(sin(dot(floor(p),vec3(12.99,78.23,37.72)))*43758.5);}
       float n3(vec3 p){vec3 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(p),h3(p+vec3(1,0,0)),f.x),mix(h3(p+vec3(0,1,0)),h3(p+vec3(1,1,0)),f.x),f.y),mix(mix(h3(p+vec3(0,0,1)),h3(p+vec3(1,0,1)),f.x),mix(h3(p+vec3(0,1,1)),h3(p+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+      if(uBl>0.){float lu=dot(diffuseColor.rgb,vec3(.4,.45,.15));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.94,.82)*(.18+pow(lu,.55)*1.15),uBl);}
       float dn=1.;if(uDis>0.){dn=n3(vOP*26.)*.55+n3(vOP*9.)*.45;if(dn<uDis)discard;}
       if(uGhost>.5&&vViewPosition.z<uPD-.9){vec2 gp=(gl_FragCoord.xy/uRes*2.-1.-uPS)*vec2(uRes.x/uRes.y,1.);if(length(gp)<.75&&fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))<.8)discard;}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -119,7 +120,7 @@ const SLOT = {
   feather: () => ({ map: TX.feather, alphaTest: .42, roughness: .85, side: T3.DoubleSide, envMapIntensity: .6 }), hair: () => ({ color: new T3.Color(2.2, 2.2, 2.2), map: TX.hair, alphaTest: .45, roughness: .42, side: T3.DoubleSide }), hair2: () => ({ color: new T3.Color(1.5, 1.5, 1.5), map: TX.hair2, alphaTest: .4, roughness: .5, side: T3.DoubleSide })
 };
 // one set per creature: every surface shares the same uniforms, so a hit or a death touches all of it
-class CharSet { constructor(rim, tint = {}) { this.u = charUniforms(rim); this.m = {}; this.t = tint; } get(slot, skin) { if (!this.m[slot]) { const m = this.m[slot] = living(new T3.MeshStandardMaterial({ vertexColors: true, ...SLOT[slot](skin) }), this.u, slot === 'skin'); if (this.t[slot]) m.color.multiply(new T3.Color(this.t[slot])); } return this.m[slot]; } free() { for (const k in this.m) this.m[k].dispose(); } }
+class CharSet { constructor(rim, tint = {}) { this.u = charUniforms(rim); this.m = {}; this.t = tint; } get(slot, skin) { if (!this.m[slot]) { const m = this.m[slot] = living(new T3.MeshStandardMaterial({ vertexColors: true, ...SLOT[slot](skin) }), this.u, slot === 'skin'); if (this.t[slot]) m.color.multiply(Array.isArray(this.t[slot]) ? new T3.Color(...this.t[slot]) : new T3.Color(this.t[slot])); } return this.m[slot]; } free() { for (const k in this.m) this.m[k].dispose(); } }
 const addShader = (vs, fs, u = {}, o = {}) => new T3.ShaderMaterial({ uniforms: { uTime: shared.uTime, uSin: shared.uSin, ...u }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, blending: T3.AdditiveBlending, side: T3.DoubleSide, ...o });
 const UVV = 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const NOISE = 'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return ns(p)*.5+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.2;}';

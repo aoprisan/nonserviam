@@ -46,8 +46,14 @@ Object.assign(GEAR, { // the undercroft
 });
 const haloGeo = big => { const g = new Geo(); g.add(new T3.TorusGeometry(big ? .235 : .17, .0035, 8, 64), {}, '#ffdf9a', .9); if (big) { g.add(new T3.TorusGeometry(.275, .002, 6, 72), {}, '#ffdf9a', .8); for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, l = i % 3 ? .05 : .11; g.add(Cy(0, .0035, l, 5), { p: [Math.sin(a) * (.29 + l / 2), Math.cos(a) * (.29 + l / 2), 0], r: [0, 0, -a] }, '#ffd98a', .7); } } return g.build(); };
 const gearCache = {};
+// a wheel within a wheel, with eyes; it has no bones, so it is animated on its own
+function wheelRig(set, scale) {
+  const root = new T3.Group(), hub = new T3.Group(), R = { root, hub, kind: 'wheel', mat: set, rings: [] }; root.add(hub); hub.position.y = 1.35;
+  const G = gearCache.wheel ||= [[1.18, .075, 20], [.9, .06, 14], [.62, .05, 9]].map(([r, w, n]) => { const m = new Geo(.3), p = new Geo(); m.add(new T3.TorusGeometry(r, w, 8, 44), { s: [1, 1, 1.5] }, '#c89a48', .03); for (let i = 0; i < n; i++) { const a = i / n * 6.283, x = Math.cos(a) * r, y = Math.sin(a) * r; for (const s of [-1, 1]) { p.add(Sp(w * 1.05, 8), { p: [x, y, s * w * 1.1] }, '#efe6d4', .1).add(Sp(w * .5, 6), { p: [x, y, s * w * 1.85] }, '#120804'); } } return { metal: m.build(), plain: p.build() }; }).concat([{ plain: new Geo().add(Sp(.27, 18), {}, '#fff4dc', .5).add(Sp(.13, 12), { p: [0, 0, .2] }, '#ff7a20', 1.2).add(Sp(.06, 8), { p: [0, 0, .3] }, '#080302').build() }]);
+  for (const o of G) { const g = new T3.Group(); for (const s in o) { const m = new T3.Mesh(o[s], set.get(s, 'skin_m')); m.castShadow = s === 'metal'; m.frustumCulled = false; g.add(m); } hub.add(g); R.rings.push(g); } root.scale.setScalar(scale); return R;
+}
 function makeRig(kind, set, scale = 1, look = {}) { // look: another creature's gear on this body, and a halo (1 plain, 2 great)
-  const gear = look.gear || kind;
+  if (look.wheel) return wheelRig(set, scale); const gear = look.gear || kind;
   const K = MODELS[kind], root = new T3.Group(), R = { root, kind, mat: set }, stone = set.isMaterial, sk = SKINS[kind] || 'skin_m', M = s => stone ? (s === 'feather' || s.startsWith('hair') ? set.cut[s] : set) : set.get(s, sk);
   for (const b of BONES) { const o = R[b] = new T3.Bone(), p = V3(...K.joints[b]); if (PARENT[b]) { const q = PARENT[b], i = K.inv[BONES.indexOf(q)]; p.applyMatrix4(i); } o.position.copy(p); (PARENT[b] ? R[PARENT[b]] : root).add(o); }
   R.hy = K.joints.hip[1]; const skel = new T3.Skeleton(BONES.map(b => R[b]), K.inv), I = new T3.Matrix4();
@@ -55,7 +61,7 @@ function makeRig(kind, set, scale = 1, look = {}) { // look: another creature's 
   R.weap = new T3.Group(); R.shield = new T3.Group(); R.weap.position.set(...K.palmR).applyMatrix4(K.inv[6]); R.shield.position.set(...K.palmL).applyMatrix4(K.inv[5]).add(V3(.03, .09, .07)); R.foreR.add(R.weap); R.foreL.add(R.shield);
   const G = gearCache[gear] ||= (() => { const g = GEAR[gear]?.() || {}, o = {}; for (const h in g) { o[h] = {}; for (const s in g[h]) o[h][s] = g[h][s].build(); } return o; })(); for (const h in G) for (const s in G[h]) { const m = new T3.Mesh(G[h][s], M(s)); m.castShadow = s !== 'plain'; m.frustumCulled = false; R[h].add(m); }
   if (['fallen', 'angel', 'seraph'].includes(kind)) {
-    R.wings = []; const w = wingGeo(kind === 'fallen' ? 'burnt' : 'white'), z = -.115, y0 = K.joints.armL[1] - K.joints.torso[1] - .06;
+    R.wings = []; const w = wingGeo(kind === 'fallen' && !look.white ? 'burnt' : 'white'), z = -.115, y0 = K.joints.armL[1] - K.joints.torso[1] - .06;
     for (const [s, dy] of kind === 'seraph' ? [[1, 0], [.86, -.24], [.72, .22]] : [[1, 0]]) for (const m of [-1, 1]) { const o = new T3.Group(); o.add(new T3.Mesh(w.g, M('feather')), new T3.Mesh(w.arm, M('leather'))); for (const c of o.children) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } o.scale.set(m * s, s, s); o.position.set(m * .055, y0 + dy * .8, z); o.userData = { m, dy }; R.torso.add(o); R.wings.push(o); }
     if (kind !== 'fallen' && !stone) { const h = new T3.Mesh(haloGeo(kind === 'seraph'), M('plain')); h.position.set(0, .17, -.11); R.head.add(h); }
   }
@@ -64,6 +70,7 @@ function makeRig(kind, set, scale = 1, look = {}) { // look: another creature's 
 }
 // Procedural animation. e: {mv 0..1, ph, atk 0..1 or -1, combo, hitT, fly}
 function animate(R, e, t, dt) {
+  if (R.rings) { const roll = e.atk > .45 && e.atk < .85, [a, b, c, eye] = R.rings; e.ph = (e.ph || 0) + dt * (roll ? 16 : e.atk >= 0 ? 5 : 1.4); a.rotation.set(0, Math.PI / 2 * Math.min(1, e.atk >= 0 ? e.atk * 4 : 0) + (e.atk >= 0 ? 0 : t * .5), 0); a.rotation.z = e.ph; b.rotation.set(e.ph * .8, t * .9, 0); c.rotation.set(t * 1.1, e.ph * .7, .5); eye.rotation.set(0, 0, 0); R.hub.position.y = 1.35 + (e.atk >= 0 ? 0 : Math.sin(t * 1.6 + (e.id || 0)) * .14); return; }
   const L = (o, ax, v, k = 12) => { o.rotation[ax] += (v - o.rotation[ax]) * Math.min(1, dt * k); }, mv = e.mv || 0, gown = ['strigoi', 'apostate', 'zealot', 'priest'].includes(R.kind);
   e.ph = (e.ph || 0) + dt * (4 + mv * 5.4) * (mv > .05 ? 1 : 0); const s = Math.sin(e.ph), c2 = Math.cos(e.ph * 2), br = Math.sin(t * 1.5 + (e.id || 0) * 1.7), sh = Math.sin(t * .6 + (e.id || 0));
   const fly = e.fly; R.hip.position.y = R.hy + (fly ? .5 + br * .10 : -c2 * .022 * mv - .025 * mv); R.hip.position.x = fly ? 0 : s * .018 * mv + sh * .008 * (1 - mv);

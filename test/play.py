@@ -15,7 +15,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html', wait_until='domcontentloaded')
         pg.wait_for_function('window.__c', timeout=90000); pg.evaluate('__c.hold(true)')
-        r = pg.evaluate(f'({bot})({i},900)'); ok = r['t'] != 'TIMEOUT' and not errs; bad += not ok
-        print('ok  ' if ok else 'FAIL', name, {k: r.get(k) for k in ('t', 'deaths', 'kills', 'lvl')}, errs or ''); pg.close()
+        r = pg.evaluate(f'({bot})({i},900)'); ok = r['t'] != 'TIMEOUT' and r['act2'] and not errs; bad += not ok
+        print('ok  ' if ok else 'FAIL', name, {k: r.get(k) for k in ('act2', 't', 'deaths', 'kills', 'lvl', 'bt')}, errs or '', r if not ok else ''); pg.close()
     b.close()
 raise SystemExit(bad)

@@ -39,20 +39,27 @@ const GEAR = {
   seraph() { const g = new Geo(.3), l = new Geo(.06), p = new Geo(); blade(g, 1.2, .05, .02, .2, '#e8d6a4', .22); g.box(.34, .034, .045, 0, .185, 0, '#c89a48').add(Sp(.034, 14), { p: [0, -.19, 0] }, '#c89a48'); l.add(Cy(.017, .019, .32, 12), {}, '#4a3018'); const f = new T3.Shape(); f.moveTo(-.01, 0); f.lineTo(0, 1.02); f.lineTo(.01, 0); for (const z of [-.0145, .0145]) p.add(new T3.ShapeGeometry(f), { p: [0, .22, z] }, '#ffe0a0', 1.1); return { weap: { metal: g, leather: l, plain: p } }; },
   thrall() { const m = new Geo(.3), w = new Geo(.1); blade(m, .66, .03, .012, .1, '#5a4334'); m.box(.15, .022, .03, 0, .095, 0, '#4a382c'); w.add(Cy(.014, .015, .18, 10), {}, '#3a2718'); return { weap: { metal: m, wood: w } }; }
 };
+Object.assign(GEAR, { // the undercroft
+  cantor() { const w = new Geo(.2), g = new Geo(.3), p = new Geo(); w.add(Cy(.014, .017, 1.9, 10), { p: [0, .2, 0] }, '#2c2420'); g.bar([0, 1.14, 0], [.26, 1.3, 0], .025, .025, '#6d7a70').add(La([[.012, .17], [.05, .15], [.07, .08], [.085, .02], [.11, 0]], 14), { p: [.26, 1.08, 0] }, '#8d9a80').add(Sp(.03, 8), { p: [0, 1.18, 0] }, '#8d9a80'); p.add(Sp(.03, 8), { p: [.26, 1.07, 0] }, '#8fffd0', 1.6); return { weap: { wood: w, metal: g, plain: p } }; },
+  warden() { const w = new Geo(.2), m = new Geo(.3), l = new Geo(.3); w.add(Cy(.026, .03, 1.5, 10), { p: [0, .3, 0] }, '#3a2a1e'); m.box(.5, .27, .27, 0, 1.08, 0, '#5a5c5e'); for (const s of [-1, 1]) m.box(.05, .32, .32, s * .25, 1.08, 0, '#8a7446').add(Cy(0, .09, .16, 4), { p: [s * .34, 1.08, 0], r: [0, 0, -s * 1.57] }, '#5a5c5e'); m.add(Cy(.04, .04, .07, 10), { p: [0, -.45, 0] }, '#8a7446'); return { weap: { wood: w, metal: m } }; },
+  saint() { const g = new Geo(.3); g.add(Cy(.03, .03, 1.35, 12), { p: [0, .35, 0] }, '#c89a48', .05).add(new T3.TorusGeometry(.14, .03, 8, 28), { p: [0, -.45, 0] }, '#c89a48', .05).add(new T3.TorusGeometry(.055, .02, 8, 18), { p: [0, -.45, 0] }, '#c89a48', .05); for (const y of [-.24, .1, .9]) g.add(Cy(.05, .05, .05, 12), { p: [0, y, 0] }, '#e0b860', .06); g.box(.34, .07, .05, -.18, .98, 0, '#c89a48', .05).box(.26, .07, .05, -.14, .82, 0, '#c89a48', .05).box(.07, .2, .05, -.33, .92, 0, '#c89a48', .05).box(.07, .12, .05, -.24, .78, 0, '#c89a48', .05); return { weap: { metal: g } }; }
+});
 const haloGeo = big => { const g = new Geo(); g.add(new T3.TorusGeometry(big ? .235 : .17, .0035, 8, 64), {}, '#ffdf9a', .9); if (big) { g.add(new T3.TorusGeometry(.275, .002, 6, 72), {}, '#ffdf9a', .8); for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, l = i % 3 ? .05 : .11; g.add(Cy(0, .0035, l, 5), { p: [Math.sin(a) * (.29 + l / 2), Math.cos(a) * (.29 + l / 2), 0], r: [0, 0, -a] }, '#ffd98a', .7); } } return g.build(); };
 const gearCache = {};
-function makeRig(kind, set, scale = 1) {
+function makeRig(kind, set, scale = 1, look = {}) { // look: another creature's gear on this body, and a halo (1 plain, 2 great)
+  const gear = look.gear || kind;
   const K = MODELS[kind], root = new T3.Group(), R = { root, kind, mat: set }, stone = set.isMaterial, sk = SKINS[kind] || 'skin_m', M = s => stone ? (s === 'feather' || s.startsWith('hair') ? set.cut[s] : set) : set.get(s, sk);
   for (const b of BONES) { const o = R[b] = new T3.Bone(), p = V3(...K.joints[b]); if (PARENT[b]) { const q = PARENT[b], i = K.inv[BONES.indexOf(q)]; p.applyMatrix4(i); } o.position.copy(p); (PARENT[b] ? R[PARENT[b]] : root).add(o); }
   R.hy = K.joints.hip[1]; const skel = new T3.Skeleton(BONES.map(b => R[b]), K.inv), I = new T3.Matrix4();
   for (const { slot, g } of K.geo) { const m = new T3.SkinnedMesh(g, M(slot)); m.bind(skel, I); m.castShadow = slot === 'cloth' || slot === 'metal' || slot === 'mail' || (slot === 'skin' && ['fallen', 'thrall'].includes(kind)); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
   R.weap = new T3.Group(); R.shield = new T3.Group(); R.weap.position.set(...K.palmR).applyMatrix4(K.inv[6]); R.shield.position.set(...K.palmL).applyMatrix4(K.inv[5]).add(V3(.03, .09, .07)); R.foreR.add(R.weap); R.foreL.add(R.shield);
-  const G = gearCache[kind] ||= (() => { const g = GEAR[kind]?.() || {}, o = {}; for (const h in g) { o[h] = {}; for (const s in g[h]) o[h][s] = g[h][s].build(); } return o; })(); for (const h in G) for (const s in G[h]) { const m = new T3.Mesh(G[h][s], M(s)); m.castShadow = s !== 'plain'; m.frustumCulled = false; R[h].add(m); }
+  const G = gearCache[gear] ||= (() => { const g = GEAR[gear]?.() || {}, o = {}; for (const h in g) { o[h] = {}; for (const s in g[h]) o[h][s] = g[h][s].build(); } return o; })(); for (const h in G) for (const s in G[h]) { const m = new T3.Mesh(G[h][s], M(s)); m.castShadow = s !== 'plain'; m.frustumCulled = false; R[h].add(m); }
   if (['fallen', 'angel', 'seraph'].includes(kind)) {
     R.wings = []; const w = wingGeo(kind === 'fallen' ? 'burnt' : 'white'), z = -.115, y0 = K.joints.armL[1] - K.joints.torso[1] - .06;
     for (const [s, dy] of kind === 'seraph' ? [[1, 0], [.86, -.24], [.72, .22]] : [[1, 0]]) for (const m of [-1, 1]) { const o = new T3.Group(); o.add(new T3.Mesh(w.g, M('feather')), new T3.Mesh(w.arm, M('leather'))); for (const c of o.children) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } o.scale.set(m * s, s, s); o.position.set(m * .055, y0 + dy * .8, z); o.userData = { m, dy }; R.torso.add(o); R.wings.push(o); }
     if (kind !== 'fallen' && !stone) { const h = new T3.Mesh(haloGeo(kind === 'seraph'), M('plain')); h.position.set(0, .17, -.11); R.head.add(h); }
   }
+  if (look.halo) { const h = new T3.Mesh(haloGeo(look.halo > 1), M('plain')); h.position.set(0, .15, -.13); R.head.add(h); }
   root.scale.setScalar(scale); return R;
 }
 // Procedural animation. e: {mv 0..1, ph, atk 0..1 or -1, combo, hitT, fly}

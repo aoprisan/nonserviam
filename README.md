@@ -1,6 +1,9 @@
 # Nonserviam
 
-A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral.
+A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral, then what lies under it.
+
+- Act I: the graveyard and the Cathedral of Saint Aurel.
+- Act II: the undercroft. The buried get up once, cantors heal and wake them, wardens break the floor; three founders hold the gate to the saint.
 Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
 
 ## Run
@@ -23,6 +26,7 @@ Installing needs HTTPS; localhost is exempt.
 ## Saves
 
 Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
+It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with the seraph starts over. Finishing the game clears that character's save.
 Clearing the site's data deletes saves. They do not move between devices.
 
@@ -34,11 +38,12 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `art.js` | Geometry builder, texture loading, materials, reflections, post-processing |
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
 | `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
+| `crypt.js` | The undercroft |
 | `game.js` | Characters, enemies, combat, boss, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |
-| `test/` | A bot that plays the game through, a test of offline play, saves and updates, and a test of controls and pausing |
+| `test/` | A bot that plays the game through, a test of offline play, saves and updates, a test of controls and pausing, and a test of the undercroft |
 
 ## Controls
 

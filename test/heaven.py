@@ -1,0 +1,49 @@
+"""Tests the third act: the choirs, the gaze, its creatures, the player's double, the endings and saves."""
+import functools, http.server, pathlib, threading
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(__file__).resolve().parent.parent; bad = 0
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+def ok(what, cond, info=''):
+    global bad; bad += not cond; print('ok  ' if cond else 'FAIL', what, '' if cond else info, flush=True)
+HELP = '''() => { const c = __c; c.hold(true); window.pick = n => { c.G.dlgAt = -1e9; document.querySelectorAll('#opts button')[n].click(); }; window.title = () => document.getElementById('dlg').hidden ? '' : document.getElementById('dh').textContent;
+  window.until = (t, n = 300) => { for (let i = 0; i < n && title() !== t; i++) { if (title()) pick(0); c.tick(1 / 30); } return title() === t; }; window.foes = () => c.G.ents.filter(e => e.side && !e.dead); window.clear = () => { for (const e of c.G.ents) if (e.side) e.dead = e.gone = true; c.tick(1 / 30); };
+  window.go = (x, z) => { c.P.x = x; c.P.z = z; c.step(1); }; window.bare = i => { c.play(i); c.descend(3); c.G.packs.fill(true); clear(); c.P.inv = 1e9; }; }'''
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    pg = b.new_page(viewport={'width': 300, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); js = pg.evaluate
+    def again(): pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html', wait_until='domcontentloaded'); pg.wait_for_function('window.__c', timeout=90000); js(HELP)
+    again(); js('() => { __c.play(0); __c.descend(3); __c.step(3); }'); ok('the act is populated and shown', js('() => foes().length === 16 && __c.W.heaven.visible && !__c.W.church.visible && !__c.W.crypt.visible'), js('foes().length'))
+
+    # the gaze
+    js('() => { const c = __c; bare(0); go(0, -343); c.G.gz = c.GAZE - .2; c.P.inv = 0; c.P.hp = c.P.max; c.step(12); }'); ok('the sun burns whoever stands in the open', js('__c.P.hp < __c.P.max'))
+    js('() => { const c = __c, s = c.W.shades[0]; go(s.x, s.z); c.P.hp = c.P.max; c.G.gz = c.GAZE - .2; c.P.inv = 0; c.step(12); }'); ok('and not whoever stands behind a stone', js('__c.P.hp === __c.P.max'))
+    ok('every shade can be stood in', js('() => __c.W.shades.every(s => { go(s.x, s.z + .3); __c.W.bridge = true; __c.step(2); __c.W.bridge = false; return __c.shaded(__c.P); })'))
+
+    # creatures
+    ok('a hollow goes off after it dies', js("() => { const c = __c; c.P.inv = 0; go(0, -310); c.P.hp = c.P.max; const h = c.mk('hollow', 1, -310, 1, { awake: true }); c.hurt(h, 1e5, null); c.P.xp = 0; const a = c.P.hp; c.step(50); return h.dead && a === c.P.max && c.P.hp < a; }"))
+    ok('a wheel runs the player down', js("() => { const c = __c; clear(); go(0, -310); c.P.hp = c.P.max = 1e5; const w = c.mk('wheel', 0, -316, 1, { awake: true, cd: .1 }); let hit = 0; for (let i = 0; i < 500 && !hit; i++) { c.tick(1 / 30); if (c.P.hp < 1e5 - 30) hit = 1; } clear(); c.P.inv = 1e9; return hit === 1; }"))
+
+    # the choirs
+    ok('there is no way to the chair yet', js('() => { const c = __c; go(0, -355); c.G.yaw = 0; c.inp.jy = -1; c.step(60); c.inp.jy = 0; return c.P.z > -357.1; }'), js('__c.P.z'))
+    js('() => { const c = __c; go(-33.5, -343); c.usable().f(); c.step(150); }'); r = js('[__c.W.hymns[0].p, foes().length]'); ok('speaking makes progress and brings company', r[0] > .15 and r[1] > 0, r)
+    js('() => { go(-28, -343); __c.step(60); }'); ok('leaving the circle loses it', js('__c.W.hymns[0].p') < r[0], js('__c.W.hymns[0].p'))
+    js('() => { const c = __c; go(-33.5, -343); c.P.inv = 0; c.P.max = 100; c.hurt(c.P, 1e6, null); c.step(100); }'); ok('dying starts it over', js('() => { const h = __c.W.hymns[0]; return h.state === 0 && h.p === 0 && !foes().length; }'))
+    for i in range(2):
+        js(f'() => {{ const c = __c, h = c.W.hymns[{i}]; c.P.inv = 1e9; go(h.x - Math.sign(h.x) * 2, h.z); c.usable().f(); }}'); ok(f'choir {i + 1} falls silent and gives its gift', js(f'() => until(__c.W.hymns[{i}].name, 900) && !foes().length'), js('title()')); js('pick(0)'); js('__c.step(60)')
+        if i == 0: again(); js('() => { const c = __c; c.play(0, c.load(0)); c.step(2); clear(); c.G.packs.fill(true); }'); ok('it is remembered', js('__c.G.act === 3 && __c.W.hymns.map(h => h.state).join()') == '2,0' and not js('__c.W.bridge'), js('__c.W.hymns.map(h => h.state)'))
+    ok('the bridge is there', js('() => { const c = __c; go(0, -355); c.G.yaw = 0; c.inp.jy = -1; c.step(80); c.inp.jy = 0; return c.W.bridge && c.P.z < -362; }'), js('__c.P.z'))
+
+    # the double, as each character, through every phase
+    for i, k in enumerate(['fallen', 'strigoi', 'apostate']):
+        js(f'() => {{ const c = __c; bare({i}); c.W.bridge = true; go(0, -379); c.step(120); window.kinds = {{}}; }}'); ok(f'{k}: the double is the player', js('__c.G.boss.type') == 'mirror_' + k)
+        js("() => { const c = __c; for (let i = 0; i < 2600; i++) { if (title()) pick(0); const b = c.G.boss; if (b.atk >= 0) kinds[b.mvk] = 1; if (i === 900) b.hp = b.max * .6; if (i === 1700) b.hp = b.max * .3; if (i % 150 === 0) { c.P.x = i % 300 ? 6 : 0; c.P.z = i % 300 ? -378 : -392; } c.tick(1 / 30); } }")
+        ok(f'{k}: it uses everything it has', sorted(js('Object.keys(kinds)')) == ['fan', 'flurry', 'lunge', 'rite'], js('kinds'))
+        js('() => { __c.hurt(__c.G.boss, 1e6, null); }'); ok(f'{k}: the chair is offered', js("until('The empty chair')")); js(f'pick({i})'); js("until('Compline is over', 60)")
+        ok(f'{k}: an ending, and the save is cleared', js('title()') == 'Compline is over' and ['It fits him', 'pulls it apart', 'climbs the pulpit'][i] in pg.inner_text('#dp') and js(f'__c.load({i})') is None, pg.inner_text('#dp')); js('pick(0)')
+    ok('a new night begins at the graveyard', js('() => { __c.play(1); __c.step(3); return __c.G.act === 1 && __c.W.church.visible && !__c.W.heaven.visible && !__c.W.bridge && __c.W.hymns.every(h => !h.state); }'))
+    ok('no script errors', not errs, errs); b.close()
+raise SystemExit(bad)

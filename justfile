@@ -8,12 +8,15 @@ serve:
 
 # syntax-check the scripts
 check:
-    for f in art rig world game sw; do node --check $f.js; done
+    for f in art rig world crypt heaven game sw; do node --check $f.js; done
 
-# a bot plays the whole game as each character; then installing, offline play, saves and updates
+# a bot plays the whole game as each character; then installing, offline play, saves and updates; then controls and pausing; then the undercroft and the third act
 test:
     python3 test/play.py
     python3 test/pwa.py
+    python3 test/ui.py
+    python3 test/crypt.py
+    python3 test/heaven.py
 
 # build the published site in _site/, with offline support switched on
 site:

@@ -1,6 +1,10 @@
 # Nonserviam
 
-A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral.
+A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral, then what lies under it, then what that was hiding.
+
+- Act I: the graveyard and the Cathedral of Saint Aurel.
+- Act II: the undercroft. The buried get up once, cantors heal and wake them, wardens break the floor; three founders hold the gate to the saint.
+- Act III: behind the last door. Hold your ground to silence two choirs, hide behind the stones when the black sun looks, and meet the one you would have been. Three endings for each character.
 Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
 
 ## Run
@@ -23,6 +27,7 @@ Installing needs HTTPS; localhost is exempt.
 ## Saves
 
 Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
+It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with the seraph starts over. Finishing the game clears that character's save.
 Clearing the site's data deletes saves. They do not move between devices.
 
@@ -34,16 +39,23 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `art.js` | Geometry builder, texture loading, materials, reflections, post-processing |
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
 | `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
+| `crypt.js` | The undercroft |
+| `heaven.js` | The islands behind the last door |
 | `game.js` | Characters, enemies, combat, boss, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |
-| `test/` | A bot that plays the game through, and a test of offline play, saves and updates |
+| `test/` | A bot that plays the game through, a test of offline play, saves and updates, a test of controls and pausing, and tests of the second and third acts |
 
 ## Controls
 
 Phone: drag left to walk, drag right to turn the camera, buttons to fight.
-Computer: WASD, click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound.
+Computer: WASD, J or click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound, Esc or P pause.
+J aims at the nearest enemy; a click aims at the pointer. The game also pauses by itself when its page is hidden.
+
+## Measure it on a phone
+
+Open the game with `?perf` at the end of the address. A panel shows frame times, draw calls, and each time the game lowered its quality to keep pace. Play for a few minutes, then take a screenshot.
 
 ## Rebuild the assets
 
@@ -56,7 +68,7 @@ Asset sources are in `credits.txt`. All are CC0; three.js is MIT and the fonts a
     git init -b main && git add . && git commit -m "Nonserviam: first playable demo"
     gh repo create nonserviam --private --source=. --push
 
-To deploy, set Settings > Pages > Source to "GitHub Actions". Each push to `main` then publishes the game.
+To deploy, set Settings > Pages > Source to "GitHub Actions". Each push to `main` then runs all the tests and, if they pass, publishes the game. Pull requests run the tests only.
 On another host, upload the `_site/` folder that `just site` builds. Uploading the source folder also runs, but then only files already fetched once through the service worker are there offline.
 Pages from a private repository needs a paid GitHub plan; otherwise make the repository public.
 A Pages site is normally public even when the repository is private.

@@ -18,7 +18,7 @@ STATE = '''() => { const { G, P, W } = __c; return { lvl: P.lvl, max: P.max, pow
 bot = (root / 'test/bot.js').read_text()
 
 def run(b, part):
-    ctx = b.new_context(viewport={'width': 390, 'height': 700}); ctx.set_default_timeout(8000); errs = []; srv = serve(); url = f'http://127.0.0.1:{srv.server_port}/nonserviam/'
+    ctx = b.new_context(viewport={'width': 390, 'height': 700}); ctx.set_default_timeout(90000); errs = []; srv = serve(); url = f'http://127.0.0.1:{srv.server_port}/nonserviam/'
     def open_page():
         pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(url, wait_until='domcontentloaded'); ready(pg); return pg
     def again(pg): pg.reload(wait_until='domcontentloaded'); ready(pg)

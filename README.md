@@ -1,1 +1,62 @@
-# nonserviam
+# Nonserviam
+
+A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral.
+Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
+
+## Run
+
+    just serve        # or: python3 -m http.server 8123
+
+Open http://localhost:8123. It must be served over HTTP; opening index.html as a file will not load the models.
+All paths are relative, so it works from any folder of a site.
+
+## Install and play offline
+
+The published site is an installable app. Once the title screen has loaded, the whole game (about 10 MB) is stored in the background; after that it runs with no network.
+
+- Android, Chrome or Edge: menu > Install app (or Add to Home screen).
+- iPhone, iPad: Share > Add to Home Screen. Open it once from the icon while online; there the app keeps its own storage, separate from Safari's.
+
+An update is fetched on the next online visit and takes over after the game has been closed and opened again.
+Installing needs HTTPS; localhost is exempt.
+
+## Saves
+
+Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
+Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with the seraph starts over. Finishing the game clears that character's save.
+Clearing the site's data deletes saves. They do not move between devices.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `index.html` | Page, HUD, styles |
+| `art.js` | Geometry builder, texture loading, materials, reflections, post-processing |
+| `rig.js` | Model loading, wings, weapons, skeleton, animation |
+| `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
+| `game.js` | Characters, enemies, combat, boss, story, input, sound, camera, loop |
+| `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
+| `models.json`, `tex/` | Built assets |
+| `tools/` | Scripts that build those assets, the icons and the published site |
+| `test/` | A bot that plays the game through, and a test of offline play, saves and updates |
+
+## Controls
+
+Phone: drag left to walk, drag right to turn the camera, buttons to fight.
+Computer: WASD, click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound.
+
+## Rebuild the assets
+
+    just setup && just fetch && just assets
+
+Asset sources are in `credits.txt`. All are CC0; three.js is MIT and the fonts are under the Open Font License.
+
+## Put it on GitHub
+
+    git init -b main && git add . && git commit -m "Nonserviam: first playable demo"
+    gh repo create nonserviam --private --source=. --push
+
+To deploy, set Settings > Pages > Source to "GitHub Actions". Each push to `main` then publishes the game.
+On another host, upload the `_site/` folder that `just site` builds. Uploading the source folder also runs, but then only files already fetched once through the service worker are there offline.
+Pages from a private repository needs a paid GitHub plan; otherwise make the repository public.
+A Pages site is normally public even when the repository is private.

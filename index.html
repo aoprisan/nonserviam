@@ -3,8 +3,18 @@
 <title>Nonserviam</title>
 <meta name="claude:search" content="A dark gothic 3D action RPG played in the browser. The player picks one of three evil characters, a fallen angel, a vampire countess or a heretic bishop, and fights the faithful through a graveyard and a cathedral to a seraph boss. It has levels, seven deadly sins as upgrades, story choices, touch and keyboard controls. Similar in mood to classic dungeon hack-and-slash games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b0708">
+<meta name="description" content="A dark gothic 3D action RPG. You play one of the damned and take a cathedral.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nonserviam">
 <style>
+@font-face{font-family:Grenze;font-weight:400 600;font-display:swap;src:url(vendor/fonts/grenze.woff2) format("woff2")}
+@font-face{font-family:Grenze;font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/grenze-italic.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:500 700;font-display:swap;src:url(vendor/fonts/grenze-gotisch.woff2) format("woff2")}
 :root{color-scheme:dark;--ink:#eadfce;--dim:#b3a28f;--blood:#c3201b;--deep:#0b0708;--holy:#ffd98a;--panel:rgba(14,8,9,.9);--line:#5b3a30}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:17px/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
@@ -28,16 +38,17 @@ button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
 #pick h2{font-size:38px}#pick p{margin:4px 0 8px;min-height:4.2em}
 #pick small{display:block;font-size:15px;color:var(--dim);min-height:2.8em}
 .go{background:var(--blood);border:0;min-height:54px;width:100%;font:700 27px "Grenze Gotisch",serif;margin-top:12px;color:#fff3e6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+#anew{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;color:var(--dim);font-size:18px;text-shadow:0 1px 6px #000}#anew:hover{color:var(--ink)}
 .go:hover{background:#dd2b24}.go:disabled{background:#3a2522;color:var(--dim)}
 @media (min-width:800px){#pick p{min-height:2.8em}#pick small{min-height:1.4em}}
-@media (max-height:520px){#title{padding-block:10px}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:26px}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}}
+@media (max-height:520px){#title{padding-block:10px}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:26px}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}#ways{display:flex;gap:8px;align-items:end}#ways .go{font-size:22px;white-space:nowrap;padding:0 12px}#anew{width:auto;flex:none;padding:0 4px;margin:0;font-size:16px}}
 @media (min-aspect-ratio:1/1){#title{background:linear-gradient(90deg,#0b0708f2,#0b0708d0 34%,#0b070800 62%)}#title header,#pick{width:46%}}
 </style>
 <section id="title">
   <header><h1>Nonserviam</h1><p>Compline, the last prayer of the day. Tonight you are what they are praying against.</p></header>
   <div id="pick"><nav id="tabs" aria-label="Choose your damned"></nav>
     <h2 id="pn">The damned</h2><p id="pd">Three have come to the cathedral doors. Choose which of them you are.</p><small id="ps"></small>
-    <button class="go" id="begin" disabled>Raising the cathedral…</button></div>
+    <div id="ways"><button class="go" id="begin" disabled>Raising the cathedral…</button><button id="anew" hidden>Begin again</button></div></div>
 </section>
 
 <style>

@@ -9,11 +9,12 @@
 - `models.json` is generated. Change `tools/models.py`, never the file. Bones and their order are `BONES` in `rig.js` and `B` in `models.py`; keep them equal.
 - Walls between camera and player are cut in the shader (`cutaway` in `art.js`).
 - Phones: the loop lowers resolution, then ambient occlusion, then shadows. Keep enemies near 15k triangles.
+- Saves: `save()`/`load()`/`restore()` in `game.js`, one per character. Set `G.dirty = true` after changing anything that must last. A new lasting player stat goes in `KEEP`. Enemies are saved by their place in `PACKS`; raise `SAVE_V` if you reorder it or change the format (old saves are then ignored).
+- `sw.js` in the repo has an empty `FILES` and is network-first, so edits show at once. `tools/build_site.py` builds `_site/` and fills in the hashes; only that build is cache-first. A new kind of shipped file or folder goes in `SHIP` there. Load nothing from other sites: it would be missing offline.
 - In the story, "Compline" is the name of the prayer hour, not the game. Leave it in the dialogue.
 - After changing logic run `just check` and `just test`.
 
 ## Known gaps
 
 - Animation is procedural; there are no motion-capture clips and faces do not move.
-- Progress is not saved. No manifest or service worker yet.
 - Not yet measured on a real phone.

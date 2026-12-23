@@ -1,4 +1,4 @@
-(cls,maxT)=>{const c=__c,G=c.G;if(G.mode!=='title')location.reload();c.play(cls);const log=[];let deaths=0,pm='play',lastA=0,stuck=0,px=0,pz=0,t=0,bt=0;const inp=c.inp;
+(cls,maxT,resume)=>{const c=__c,G=c.G;if(G.mode!=='title')location.reload();c.play(cls,resume?c.load(cls):null);const log=[];let deaths=0,pm='play',lastA=0,stuck=0,px=0,pz=0,t=0,bt=0;const inp=c.inp;
 while(t<maxT){const P=c.P;if(!P)break;const dlg=document.getElementById('dlg');if(!dlg.hidden){const h=document.getElementById('dh').textContent;log.push(Math.round(t)+' '+h+' L'+P.lvl+' hp'+Math.round(P.hp));if(h==='Compline is over')return {log,deaths,t:Math.round(t),bt,kills:G.kills,lvl:P.lvl};c.G.dlgAt=0;const o=document.querySelectorAll('#opts button');o[Math.random()*o.length|0].click();c.tick(1/30);t+=1/30;continue;}
 if(G.mode==='dead'&&pm!=='dead'){deaths++;log.push(Math.round(t)+' DEATH z'+Math.round(P.z)+(G.boss?' boss '+Math.round(G.boss.hp):''));}pm=G.mode;if(G.boss)bt+=1/30;
 let es=G.ents.filter(e=>e.side&&!e.dead&&e.awake),b=null,bd=1e9;for(const e of es){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e;}}

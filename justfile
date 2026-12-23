@@ -8,11 +8,20 @@ serve:
 
 # syntax-check the scripts
 check:
-    for f in art rig world game; do node --check $f.js; done
+    for f in art rig world game sw; do node --check $f.js; done
 
-# a bot plays the whole game as each character
+# a bot plays the whole game as each character; then installing, offline play, saves and updates
 test:
     python3 test/play.py
+    python3 test/pwa.py
+
+# build the published site in _site/, with offline support switched on
+site:
+    python3 tools/build_site.py
+
+# redraw the app icons
+icons:
+    python3 tools/icons.py
 
 # install Python dependencies and the test browser
 setup:

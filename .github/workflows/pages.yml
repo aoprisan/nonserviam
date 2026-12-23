@@ -1,16 +1,30 @@
-name: Check and deploy to GitHub Pages
+name: Test and deploy to GitHub Pages
 on:
   push: { branches: [main] }
+  pull_request:
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
-concurrency: { group: pages, cancel-in-progress: true }
+permissions: { contents: read }
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        run: [play.py fallen, play.py strigoi, play.py apostate, pwa.py offline, pwa.py saves, pwa.py story, pwa.py update, ui.py]
+    steps:
+      - uses: actions/checkout@v4
+      - run: for f in *.js; do node --check $f; done
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 test/${{ matrix.run }}
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    concurrency: { group: pages, cancel-in-progress: true }
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: for f in art rig world game sw; do node --check $f.js; done
       - run: python3 tools/build_site.py _site
       - uses: actions/upload-pages-artifact@v3
       - id: d

@@ -17,4 +17,4 @@
 ## Known gaps
 
 - Animation is procedural; there are no motion-capture clips and faces do not move.
-- Not yet measured on a real phone.
+- Not yet measured on a real phone; `?perf` in the address shows the numbers to collect.

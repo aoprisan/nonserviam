@@ -11,10 +11,11 @@ def ok(what, cond, info=''):
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    pg = b.new_page(viewport={'width': 900, 'height': 500}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); js = pg.evaluate
+    pg = b.new_page(viewport={'width': 300, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); js = pg.evaluate
     pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html?perf', wait_until='domcontentloaded'); pg.wait_for_function('window.__c', timeout=90000)
-    pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=60000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
-    js('__c.hold(true)'); pg.click('#begin'); js('__c.step(3)')
+    pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
+    js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
+    js('__c.step(3)')
 
     # an enemy to the west, the pointer resting to the east
     js("() => { const c = __c; c.G.ents.forEach(e => e.dead = e.gone = true); c.step(1); window.foe = c.mk('templar', c.P.x - 2, c.P.z, 1); c.P.inv = 99; }")

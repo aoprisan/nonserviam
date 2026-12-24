@@ -77,3 +77,63 @@ function buildCrypt(W, { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob, ro
   W.doorMat = addShader('varying vec2 vU;varying float vD;void main(){vU=uv;vec4 v=modelViewMatrix*vec4(position,1.);vD=-v.z;gl_Position=projectionMatrix*v;}', NOISE + 'uniform float uTime,uK;varying vec2 vU;varying float vD;void main(){vec2 p=vU*2.-1.;float r=length(p),a=atan(p.y,p.x),n=fb(p*5.+vec2(0.,-uTime*.25));float seam=smoothstep(.05,0.,abs(sin(a*3.))*r-.0)*step(.28,r)*step(r,.93)+smoothstep(.035,0.,abs(r-.935));float key=step(length(p-vec2(0.,.05)),.10)+step(abs(p.x),.045+.05*(-p.y))*step(p.y,.05)*step(-.17,p.y);gl_FragColor=vec4(vec3(1.7,.30,.07)*(seam*(.35+n)*(.35+uK)+key*(1.+n)*(.8+uK*1.6)+exp(-r*3.2)*.25*uK*n)*smoothstep(48.,26.,vD),1.);}', { uK: { value: 0 } });
   const dg = new T3.Mesh(new T3.PlaneGeometry(9.2, 9.2), W.doorMat); dg.position.set(0, 4.4, -249.95); box.add(dg); light(0, 5, -235.5, 60, { col: '#ffdcae' }); light(0, 4, -247, 46, { col: '#ff6a34', altar: true });
 }
+
+/* ================= Act II: the rules of the undercroft ================= */
+function unseal(A, c) { // the founder has to be put down before the coffin gives anything
+  const { G, say, spawn, after, emit, burst, sfx } = A;
+  const F = FOUNDERS[c.id]; c.state = 1; sfx('boom'); G.shake = .7; emit(1, 40, c.x, 1.2, c.z, { c: '#1c1a16', s: 4, y1: 6, z: .22, g: -10 }); burst(c.x, c.z, '#ffd9a0', 150); say(...F.say, 4);
+  after(.7, () => F.u.forEach(([t, x, z, o], i) => { const e = spawn(t, x, z, 1, { awake: true, founder: c.id, rise: 0, cd: 1.2 + i * .1, ...o }); emit(0, 20, x, .2, z, { c: e.rim, s: 1.6, y1: 4, t: .8, z: .2 }); })); c.wait = 1.5;
+}
+function claim(A, c) { const { G, W, P, say, dialog, after, emit, mark, burst, sfx } = A; const g = GIFTS[c.id]; c.state = 2; dialog(c.name, (P.cls === 'strigoi' && g.her) || g.h, g.o.map(([a, d, f]) => [a, d, () => { f(P); G.cp = { x: c.x - Math.sign(c.x) * 3.4, z: c.z + (c.id ? 0 : 3.4) }; G.dirty = true; sfx('bell'); G.shake = .6; mark(c.x, c.z, { k: 2, r: 13, dur: 1, c: '#ff3018' }); burst(c.x, c.z, '#ff3018', 180); emit(0, 90, c.x, 1.4, c.z, { c: '#ff3a18', s: 5, y1: 6, t: 1.2, z: .32 });
+  const n = W.coffins.filter(c => c.state !== 2).length; after(1.1, () => { if (n) return say('A chain falls', n === 2 ? 'Two more hold the gate.' : 'One more holds the gate.'); sfx('boom'); G.shake = .8; W.gateOpen = true; say('The gate goes down', 'Someone behind it is praying, and has been for a long time.'); }); }])); }
+function anchoress(A) { const { G, P, say, dialog, emit, sfx, gainXP } = A; dialog('The anchoress', 'A cell with no door. She asked them to wall her in, forty years ago, to be nearer the saint. One eye comes to the slot. “I know what you are,” she says. “He told me you would come. He talks in his sleep.”', [
+  ['Ask what he says', 'Learn the saint’s fear. He begins the fight wounded', () => { G.cell = 'ask'; G.dirty = true; sfx('bell'); say('“He is so tired”', '“He says: let someone else hold it. Say that to him.”', 4.5); }],
+  ['Break the wall', 'She gives you her blessing, such as it is. Gain 35 life and heal fully', () => { G.cell = 'free'; G.dirty = true; P.max += 35; P.hp = P.max; sfx('boom'); G.shake = .5; emit(1, 40, CELL.x, 1.6, CELL.z, { c: '#4a4038', s: 4, y1: 4, z: .2, g: -10 }); say('She stays where she is', '“There is nothing out there,” she says, and touches your face.', 4.5); }],
+  ['Stop up the slot', 'Let her have her dark. Gain experience', () => { G.cell = 'shut'; G.dirty = true; gainXP(90); say('The praying stops', 'It takes longer than you expected.', 4); }]]); }
+function saint(A, e, dt, sl) { // chained to his dais at first; the chains break, then the light goes
+  const { G, W, P, say, hurt, after, emit, mark, slash, sfx, pillar, dist, ang, wrap, move } = A;
+  if (G.intro) { e.mv = 0; return; } const d = dist(e, P), a = ang(e, P), ph = e.hp > e.max * .66 ? 1 : e.hp > e.max * .33 ? 2 : 3;
+  if (ph !== e.ph3) { e.ph3 = ph; sfx('bell'); sfx('boom'); G.shake = .8; e.atk = -1; e.cd = 1.4; mark(e.x, e.z, { k: 2, r: 10, dur: .7, c: '#ffd98a' }); if (ph === 2) { W.chains.visible = false; for (const x of [-1, 1]) for (let i = 1; i < 6; i++) emit(0, 10, e.x + x * i * 1.8, 2.7 + i * .5, e.z + rnd(-1, 1), { c: '#ffb060', s: 2, t: .9, z: .14, g: -9 }); say('The chains break', '“Then I will come to you.”'); } else say('He turns the key', '“Better that it opens than that you pass.”'); raiseBuried(A, e, 2 + ph); return; }
+  const n = ph === 3 ? 1.25 : 1;
+  if (e.atk >= 0) {
+    e.mv = 0; e.atk += dt / e.dur * sl; if (e.mvk === 'sweep' && e.atk < .35) e.dir += wrap(a - e.dir) * dt * 4;
+    if (!e.done && e.atk > .5) { e.done = true; if (e.mvk === 'sweep') { sfx('swing'); sfx('boom'); G.shake = .4; slash(e.x, e.z, e.dir, 6, '#ffd070', e.combo === 1, 1.5); for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead && dist(e, q) < 5.8 && Math.abs(wrap(ang(e, q) - e.dir)) < 1.4) hurt(q, e.dmg, e, { kb: 8 }); } if (e.mvk === 'call') raiseBuried(A, e, 1 + ph); }
+    if (e.atk >= 1) { e.atk = -1; e.cd = rnd(.7, 1.3) / n; } return;
+  }
+  e.cd -= dt * sl; e.dir += wrap(a - e.dir) * Math.min(1, dt * 3.5); e.mv = ph > 1 && d > 4.2 ? .8 : 0; if (e.mv) move(e, Math.sin(a) * e.spd * sl * dt, Math.cos(a) * e.spd * sl * dt);
+  if (e.cd > 0) return; const few = G.ents.filter(q => q.type === 'buried' && !q.dead).length < 3, o = [d < 6 ? 'sweep' : 'slams', 'slams', 'cross', d < 6 ? 'sweep' : 'cross', few ? 'call' : 'cross', ph > 1 ? 'weigh' : 'slams']; let k = pickOf(o); if (k === e.mvk) k = pickOf(o);
+  Object.assign(e, { mvk: k, atk: 0, done: false, cast: k !== 'sweep', combo: Math.random() * 2 | 0, dir: a, dur: k === 'weigh' ? 2.4 : 1.6 });
+  if (k === 'sweep') mark(e.x + Math.sin(a) * 2.7, e.z + Math.cos(a) * 2.7, { r: 3.5, dur: .8, c: '#ffb648' });
+  if (k === 'slams') for (let i = 0; i < 2 + ph; i++) after(i * .5, () => { if (!e.dead && G.boss === e) pillar(P.x + (P.mv > .3 ? Math.sin(P.dir) * 1.2 : 0), P.z + (P.mv > .3 ? Math.cos(P.dir) * 1.2 : 0), .85, 2.3, 36); });
+  if (k === 'cross') { cross(A, e, a, 1); if (ph === 3) after(.75, () => cross(A, e, a + .785, 1)); }
+  if (k === 'weigh') { say('Kneel', '', 1.4); sfx('bell'); mark(e.x, e.z, { r: 6.4, dur: 1.7, c: '#ffc860' }); G.zones.push({ kind: 'weigh', e, x: e.x, z: e.z, t: 1.7 }); }
+}
+function raiseBuried(A, e, n) { const { P, spawn, inRoom } = A; for (let i = 0; i < n; i++) { const a = rnd(6.283), r = rnd(3.5, 6), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (inRoom(x, z) && z < -221) spawn('buried', x, z, 1, { awake: true, hp: 90, xp: 4 }); } }
+function cross(A, e, a, dl) { // four arms of light from where he stands
+  const { G, P, hurt, after, emit, mark, sfx } = A;
+  if (e.dead || G.boss !== e || G.mode !== 'play') return; const x = e.x, z = e.z, L = 15; for (let i = 0; i < 4; i++) { const b = a + i * 1.5708; mark(x + Math.sin(b) * L / 2, z + Math.cos(b) * L / 2, { k: 1, w: 2.5, l: L, a: b + Math.PI, dur: dl, c: '#ffb648' }); }
+  after(dl, () => { if (G.mode !== 'play' || G.boss !== e) return; sfx('holy'); sfx('boom'); G.shake = Math.max(G.shake, .3); for (let i = 0; i < 4; i++) { const b = a + i * 1.5708; for (let k = 1; k < 8; k++) emit(0, 7, x + Math.sin(b) * k * 2, .2, z + Math.cos(b) * k * 2, { c: '#ffdf90', s: 1, r: 1, y0: 4, y1: 12, g: 0, t: .5, z: .34, b: 1.5 }); }
+    for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead) { const dx = q.x - x, dz = q.z - z, s = Math.sin(a), c = Math.cos(a), u = Math.abs(dx * s + dz * c), v = Math.abs(dx * c - dz * s); if (Math.min(u, v) < 1.25 + q.r * .4 && Math.max(u, v) < L) hurt(q, 44, null); } });
+}
+ACT[2] = {
+  group: ['crypt'],
+  look: { moon: ['#7fb0a0', '#b07058', 1], moonI: 1.35, moonAt: [-5, 30, 9], hemi: ['#4a6a62', '#6a4640', 1], hemiI: 1.15, fog: ['#030706', '#0a0403', 1], fogD: .034, mist: true, lightK: .8, sin: ({ W }) => .08 + W.coffins.filter(c => c.state === 2).length * .2 },
+  chords: [[41.2, 123.47, 164.81, 196, 246.94], [43.65, 130.81, 164.81, 220, 261.63], [41.2, 123.47, 185, 196, 293.66], [55, 130.81, 164.81, 220, 329.63], [46.25, 138.59, 185, 220, 277.18], [43.65, 130.81, 174.61, 207.65, 261.63], [41.2, 123.47, 164.81, 196, 233.08], [61.74, 123.47, 185, 220, 311.13]], // in E, lower
+  sounds(A, s, d) { for (let i = 0; i < 3; i++) A.tone(rnd(900, 1700), s + rnd(d), .5, .012, 'sine', { to: 700 }); }, // dripping water
+  locked: ({ W }, k) => (k === 'gate' || k === 'tomb') && !W.gateOpen,
+  objective(A) { const { G, W, P, dist } = A;
+    if (G.boss) return ['Kill the saint', G.boss]; if (W.gateOpen) return ['Go through the gate', { x: 0, z: P.z > -211 && Math.abs(P.x) > 3 ? -212 : -230 }]; const f = W.coffins.find(c => c.state === 1); if (f) return ['Put the founder back to rest', null]; const c = W.coffins.filter(c => !c.state).sort((a, b) => dist(P, a) - dist(P, b)); return [`Break the founders’ coffins, ${3 - c.length} of 3`, P.z > -182 ? { x: 0, z: -185 } : c[0]]; },
+  usable(A) { const { G, W, P } = A;
+    for (const c of W.coffins) if (!c.state && Math.hypot(P.x - c.x, P.z - c.z) < 3.2) return W.coffins.some(q => q.state === 1) ? null : { t: 'Break the coffin', f: () => unseal(A, c) }; if (!G.cell && Math.hypot(P.x - CELL.x, P.z - CELL.z) < 2.6) return { t: 'Look into the cell', f: () => anchoress(A) }; return null; },
+  update(A, dt) { const { G, W, P, say } = A;
+    if (!G.cell && !G.heard && P.z < -165.5 && P.z > -180) { G.heard = true; say('Someone is whispering', 'It comes from the wall, on the left.'); }
+    for (const c of W.coffins) if (c.state === 1 && (c.wait -= dt) <= 0 && !G.ents.some(e => e.founder === c.id && !e.dead)) claim(A, c); },
+  visuals(A, dt, tt) { const { G, W, P, dist } = A;
+    const f0 = P || G.cp; for (const s of W.drowned) s.visible = Math.hypot(s.position.x - f0.x, s.position.z - f0.z) < 25; for (const c of W.coffins) { c.k += ((c.state ? 1 : 0) - c.k) * Math.min(1, dt * 3); c.lid.visible = dist(f0, c) < 25; c.lid.position.set(c.x + c.k * 1.25, 1.28 - c.k * .45, c.z); c.lid.rotation.z = -c.k * .75; c.L.col = c.state === 2 ? '#ff2414' : '#ffd9a0'; } W.gate.position.y += ((W.gateOpen ? -5.6 : 0) - W.gate.position.y) * Math.min(1, dt * .9); W.waterN.offset.set(tt * .012, tt * .008); const u = W.doorMat.uniforms.uK, b = G.boss; u.value += ((G.mode === 'won' ? 2.2 : b ? 1 - b.hp / b.max : 0) - u.value) * Math.min(1, dt); },
+  boss: { saint },
+  woke(A, b) { const { G, W, say, after, sfx } = A; W.chains.visible = true; if (G.cell === 'ask') after(5, () => { if (!b.dead && G.boss === b) { b.hp -= b.max * .15; b.mat.u.uFlash.value = 1; sfx('bell'); G.shake = .5; say('“Let someone else hold it”', 'He looks at you as if you had struck him.'); } }); }, // what the anchoress told
+  died({ W }) { W.chains.visible = true; },
+  save: ({ G, W }) => ({ cell: G.cell || '', open: W.coffins.filter(c => c.state === 2).map(c => c.id) }),
+  restore({ G, W }, s) { G.cell = s.cell || ''; for (const c of W.coffins) if ((s.open || []).includes(c.id)) { c.state = 2; c.k = 1; } W.gateOpen = W.coffins.every(c => c.state === 2); },
+  reset({ G, W }) { G.cell = ''; G.heard = W.gateOpen = false; W.chains.visible = true; W.gate.position.y = 0; for (const c of W.coffins) c.state = c.k = 0; }
+};

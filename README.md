@@ -40,8 +40,8 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
 | `data.js` | Tables: characters, enemies, encounters, bosses, gifts, sins, and what is said |
 | `world.js` | The first act and its rules: graveyard, cathedral, lights, flames, mist, sky |
-| `crypt.js` | The undercroft |
-| `heaven.js` | The islands behind the last door |
+| `crypt.js` | The undercroft and its rules |
+| `heaven.js` | The islands behind the last door and their rules |
 | `game.js` | Combat, how enemies and bosses fight, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |

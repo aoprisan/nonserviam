@@ -59,3 +59,62 @@ function buildHeaven(W, { mC, glow, light, ob, root }) {
     else{float cl=fb(n.xz/(y+.25)*1.6+uTime*.01);c+=vec3(.05,.045,.035)*smoothstep(.45,.8,cl);}
     float a=acos(clamp(m,-1.,1.)),r=.2,an=atan(n.x-sd.x,n.y-sd.y),ray=.6+.4*ns(vec2(an*7.,uTime*.3));vec3 gold=mix(vec3(1.,.82,.55),vec3(1.4,1.25,1.),uK);c+=gold*(exp(-max(a-r,0.)*16.)*ray*(.8+uK*2.2)+exp(-max(a-r,0.)*3.5)*(.10+uK*.35))*step(r,a);float iris=smoothstep(.02,.0,abs(a-r*.42))*uK*3.+step(a,r*.16)*uK*4.;c=mix(c,gold*iris,step(a,r));gl_FragColor=vec4(c+gold*uF*.5,1.);}` })); root.add(W.sky3);
 }
+
+/* ================= Act III: the rules of the islands ================= */
+function speak(A, h) { const { G, say, burst, sfx } = A; h.state = 1; h.p = 0; h.wait = 1; sfx('bell'); G.shake = .5; burst(h.x, h.z, '#ff5030', 150); say('You begin to speak', 'They will come to stop you. Stay inside the circle.', 4); }
+function hymn(A, h, dt) { // state 1: the player holds the circle until p reaches 1
+  const { G, P, spawn, kill, after, emit, inRoom } = A;
+  const inside = !P.dead && Math.hypot(P.x - h.x, P.z - h.z) < HOLD; h.p = clamp(h.p + (inside ? dt / 20 : -dt / 45)); if ((h.wait -= dt) <= 0 && h.p < .92) { h.wait = 4.6; if (G.ents.filter(e => e.hymn === h.id && !e.dead).length < 5) CHORUS[h.id].forEach((t, i) => { const a = rnd(6.283), x = h.x + Math.sin(a) * 6.8, z = h.z + Math.cos(a) * 6.8; if (inRoom(x, z)) { spawn(t, x, z, 1, { awake: true, hymn: h.id, rise: 0, cd: 1 + i * .3 }); emit(0, 20, x, .3, z, { c: '#fff0c8', s: 1.4, y1: 5, t: .8, z: .2 }); } }); }
+  if (h.p >= 1) { h.state = 2; for (const e of G.ents) if (e.hymn === h.id && !e.dead) { e.bursts = false; kill(e); } after(.9, () => voice(A, h)); }
+}
+function voice(A, h) { const { G, W, P, say, dialog, after, mark, burst, sfx } = A; const g = VOICES[h.id]; dialog(h.name, g.h, g.o.map(([a, d, f]) => [a, d, () => { f(P); G.cp = { x: h.x - Math.sign(h.x) * 3.2, z: h.z }; G.dirty = true; sfx('bell'); G.shake = .6; mark(h.x, h.z, { k: 2, r: 13, dur: 1, c: '#ff3018' }); burst(h.x, h.z, '#ff3018', 180); after(1.1, () => { if (W.hymns.some(q => q.state !== 2)) return say('Half the sky goes quiet', 'The other choir sings louder, across the way.'); W.bridge = true; sfx('boom'); G.shake = .6; say('Silence', 'Something that was holding its breath lets it go. There is a way across.', 4.5); }); }])); }
+function mirror(A, e, dt, sl) { // the player's own quarrel, from the other side: quick, and with the player's own rites
+  const { G, P, say, spawn, hurt, after, emit, mark, slash, burst, sfx, shoot, dist, ang, wrap, move, step } = A;
+  if (G.intro) { e.mv = 0; return; } const d = dist(e, P), a = ang(e, P), ph = e.hp > e.max * .66 ? 1 : e.hp > e.max * .33 ? 2 : 3, live = () => G.boss === e && !e.dead && G.mode === 'play';
+  if (ph !== e.ph3) { e.ph3 = ph; sfx('bell'); G.shake = .6; e.atk = -1; e.cd = 1.2; mark(e.x, e.z, { k: 2, r: 10, dur: .7, c: '#fff0c8' }); say(ph === 2 ? 'The sun opens' : 'There were always more of you', ph === 2 ? 'Stand behind the stones when it looks.' : '“Every time you said no, one of us said yes.”', 4); if (ph === 2) G.gz = 4; for (let i = 0; i < ph; i++) { const b = i * 6.283 / ph + 1; const x = clamp(e.x + Math.sin(b) * 5, -12, 12), z = clamp(e.z + Math.cos(b) * 5, -397, -374); spawn('echo_' + P.cls, x, z, 1, { awake: true, rise: 0 }); } return; }
+  if (e.atk >= 0) {
+    e.mv = 0; e.atk += dt / e.dur * sl;
+    if (e.mvk === 'lunge') { if (e.atk < .3) e.dir = a; if (e.atk > .5 && e.atk < .74) { step(e, 30 * dt * sl); emit(0, 4, e.x, 1, e.z, { c: '#fff0c8', s: .6, z: .36, h: .8 }); if (!e.hitc && d < 2.2) { e.hitc = true; hurt(P, e.dmg * .9, e, { kb: 6 }); } } }
+    if (e.mvk === 'flurry') { if (e.n < 3 && e.atk > .3 + e.n * .22) { e.n++; e.combo = e.n % 2; sfx('swing'); e.dir = a; step(e, 1); slash(e.x, e.z, a, 4.2, '#fff0c8', e.n % 2 === 1, 1.25); if (d < 4.1) hurt(P, e.dmg * .55, e); } }
+    if (!e.done && e.atk > .5) { e.done = true;
+      if (e.mvk === 'fan') for (const k of ph > 1 ? [0, .35] : [0]) after(k, () => { if (!live()) return; sfx('holy'); const b0 = ang(e, P); for (let i = -4; i <= 4; i++) { const b = b0 + (i + (k ? .5 : 0)) * .2; shoot({ x: e.x + Math.sin(b), z: e.z + Math.cos(b), vx: Math.sin(b) * 10.5, vz: Math.cos(b) * 10.5, side: 1, dmg: 26, c: '#ffe6a8', life: 2.4, sz: 1.3 }); } });
+      if (e.mvk === 'rite') {
+        if (P.cls === 'fallen') { sfx('fire'); G.shake = .6; burst(e.x, e.z, '#fff0c8', 200); mark(e.x, e.z, { k: 2, r: 7, dur: .5, c: '#fff0c8' }); emit(0, 130, e.x, .4, e.z, { c: '#ffe6a8', s: 11, s0: .6, y1: 5, t: .8, z: .4, g: -4 }); if (d < 6.5) hurt(P, 52, e, { kb: 11 }); }
+        if (P.cls === 'strigoi') { sfx('boom'); G.zones.push({ kind: 'thirst', e, t: 2.6, k: 0 }); }
+        if (P.cls === 'apostate') { sfx('boom'); for (let i = 0; i < 3; i++) after(i * .45, () => { if (!live()) return; const x = P.x, z = P.z; mark(x, z, { r: 2.6, dur: .7, c: '#ffe6a8' }); after(.7, () => { if (!live()) return; mark(x, z, { k: 3, r: 2.6, dur: 5, c: '#ffe6a8' }); G.zones.push({ kind: 'grace', x, z, r: 2.6, t: 5, k: 0 }); }); }); } } }
+    if (e.atk >= 1) { e.atk = -1; e.cd = rnd(.45, .95) - ph * .08; } return;
+  }
+  e.cd -= dt * sl; e.dir += wrap(a - e.dir) * Math.min(1, dt * 7); const want = P.cls === 'apostate' ? 6.5 : 3; e.mv = d > want ? 1 : 0; if (e.mv) move(e, Math.sin(a) * e.spd * sl * dt, Math.cos(a) * e.spd * sl * dt); else { const q = a + 1.57 * (Math.sin(G.t * .7) > 0 ? 1 : -1); e.mv = .4; move(e, Math.sin(q) * dt * 2, Math.cos(q) * dt * 2); }
+  if (e.cd > 0) return; const o = d < 5 ? ['flurry', 'flurry', 'rite', 'fan', 'lunge'] : ['lunge', 'fan', 'lunge', 'rite', 'fan']; let k = pickOf(o); if (k === e.mvk) k = pickOf(o);
+  Object.assign(e, { mvk: k, atk: 0, done: false, hitc: false, n: 0, cast: k === 'rite' || k === 'fan', combo: 0, dir: a, dur: k === 'fan' ? 1.25 : 1.5 });
+  if (k === 'lunge') mark(e.x + Math.sin(a) * 5.5, e.z + Math.cos(a) * 5.5, { k: 1, w: 2.6, l: 11, a: a + Math.PI, dur: .75, c: '#ffb648' }); if (k === 'flurry') mark(e.x + Math.sin(a) * 1.5, e.z + Math.cos(a) * 1.5, { r: 3.4, dur: .45, c: '#ffb648' }); if (k === 'rite' && P.cls !== 'apostate') mark(e.x, e.z, { r: 6.5, dur: .75, c: '#ffb648' });
+}
+/* the black sun: every so often it looks, and only the shade of a witness stone hides the player */
+const GAZE = 13, gazing = ({ G, W, P }) => G.act === 3 && !P.dead && (P.z < -330 && P.z > -357 && Math.abs(P.x) < 14 && !W.bridge || !!G.boss && G.boss.ph3 > 1), shaded = ({ W }, q) => W.shades.some(s => Math.abs(q.x - s.x) < s.hx && Math.abs(q.z - s.z) < s.hz);
+function gaze(A, dt) {
+  const { G, P, say, hurt, emit, sfx } = A;
+  if (!gazing(A)) { G.gz = Math.min(G.gz, GAZE - 5); if (G.gz > 0) G.gz -= dt; return; } const was = G.gz; G.gz += dt; if (was < GAZE - 3 && G.gz >= GAZE - 3) { sfx('bell'); if (!G.toldGaze) { G.toldGaze = true; say('It is about to look', 'Get behind a stone, into the shade.', 3); } }
+  if (G.gz >= GAZE) { G.gz = 0; G.flash = 1; sfx('holy'); sfx('boom'); G.shake = Math.max(G.shake, .4); if (!shaded(A, P) && P.inv <= 0) { hurt(P, 60, null); emit(0, 40, P.x, 1, P.z, { c: '#fff0c8', s: 3, y1: 6, t: .8, z: .3, h: .8 }); } }
+}
+ACT[3] = {
+  group: ['heaven', 'sky3'],
+  look: { moon: ['#ffe9c8', '#ffe9c8', 0], moonI: ({ G, W, calm }) => 2 + W.sky3.material.uniforms.uK.value * 3 + G.flash * (calm ? 2 : 7), moonAt: [3, 19, -24], hemi: ['#b8ad9c', '#b8ad9c', 0], hemiI: ({ G, calm }) => 1.25 + G.flash * (calm ? .5 : 2),
+    fog: ['#1f1c18', '#1f1c18', 0], fogD: .017, lightK: .6, sin: ({ W }) => .12 + W.hymns.filter(h => h.state === 2).length * .12 },
+  chords: [[73.42, 293.66, 369.99, 440, 587.33], [82.41, 246.94, 369.99, 493.88, 587.33], [98, 293.66, 369.99, 493.88, 587.33], [92.5, 277.18, 369.99, 440, 554.37], [73.42, 293.66, 392, 440, 659.25], [61.74, 246.94, 369.99, 440, 587.33], [98, 246.94, 293.66, 392, 554.37], [110, 220, 293.66, 329.63, 554.37]], // the hymn, in D major, that nobody stops
+  locked: ({ W }, k) => (k === 'span2' || k === 'throne') && !W.bridge,
+  objective(A) { const { G, W, P, dist } = A;
+    if (G.boss) return ['Kill the one who stayed', G.boss]; if (W.bridge) return ['Cross to the chair', Math.abs(P.x) > 13 ? { x: 0, z: -343 } : { x: 0, z: P.z > -353 ? -355 : -380 }]; const h = W.hymns.find(h => h.state === 1); if (h) return [`Keep speaking, ${h.p * 100 | 0}%`, h]; const q = W.hymns.filter(h => h.state !== 2).sort((a, b) => dist(P, a) - dist(P, b)); return [`Silence the choirs, ${2 - q.length} of 2`, P.z > -330 ? { x: 0, z: -336 } : q[0] || null]; },
+  usable(A) { const { W, P } = A; for (const h of W.hymns) if (!h.state && Math.hypot(P.x - h.x, P.z - h.z) < 2.8) return { t: 'Speak over the hymn', f: () => speak(A, h) }; return null; },
+  update(A, dt) { gaze(A, dt); for (const h of A.W.hymns) if (h.state === 1) hymn(A, h, dt); },
+  visuals(A, dt, tt) { const { G, W, P, cam, calm } = A; W.sky3.position.copy(cam.position);
+    const f0 = P || G.cp; for (const s of W.far) s.visible = Math.hypot(s.position.x - f0.x, s.position.z - f0.z) < 34; for (const o of W.drift) { const q = o.userData; o.position.y = q.y + Math.sin(tt * q.k + q.q) * 1.1; o.rotation.y += dt * q.k * .15; o.rotation.x += dt * q.k * .08; }
+    for (const h of W.hymns) { h.rm.uniforms.uK.value = h.state === 2 ? 0 : h.p; h.rm.uniforms.uOn.value = h.state === 1 ? 1 : 0; const u = h.bm.uniforms.uK; u.value += ((h.state === 2 ? 1 : 0) - u.value) * Math.min(1, dt * 2); h.L.col = h.state === 2 ? '#ff2414' : '#ffe0a0'; }
+    const warn = P && gazing(A) ? clamp((G.gz - GAZE + 3) / 2.6) : 0; G.flash = Math.max(0, G.flash - dt * 1.4); W.shadeMat.uniforms.uK.value = warn; const u = W.sky3.material.uniforms; u.uK.value += (Math.max(warn, G.flash) - u.uK.value) * Math.min(1, dt * 6); u.uF.value = calm ? G.flash * .15 : G.flash * .7; W.bridgeMat.uniforms.uK.value += ((W.bridge ? 1 : 0) - W.bridgeMat.uniforms.uK.value) * Math.min(1, dt * .9); },
+  boss: { mirror_fallen: mirror, mirror_strigoi: mirror, mirror_apostate: mirror },
+  woke({ G }) { G.gz = 0; },
+  end(A) { const { dialog, finish } = A; dialog('The empty chair', 'There is dust on the seat. There has always been dust on the seat. Behind you the door is still open, and a long way down a bell is ringing for morning.', [['Sit down', 'Somebody should', () => finish('sit')], ['Break it', 'Nobody should', () => finish('smash')], ['Go back', 'Leave it as it is', () => finish('back')]]); },
+  died({ G, W }) { for (const h of W.hymns) if (h.state === 1) { h.state = h.p = 0; for (const e of G.ents) if (e.hymn === h.id) e.dead = e.gone = true; } },
+  save: ({ W }) => ({ hymns: W.hymns.filter(h => h.state === 2).map(h => h.id) }),
+  restore({ W }, s) { for (const h of W.hymns) if ((s.hymns || []).includes(h.id)) { h.state = 2; h.p = 1; } W.bridge = W.hymns.every(h => h.state === 2); },
+  reset({ G, W }) { G.gz = G.flash = 0; G.toldGaze = W.bridge = false; for (const h of W.hymns) h.state = h.p = 0; }
+};

@@ -152,7 +152,7 @@ ACT[1] = {
   group: ['church', 'sky'],
   look: { // f: where the player is; the graveyard (z > 9) is lit from the north and brighter
     moon: ['#b4c6ee', '#d8a898', .7], moonI: 2.6, moonAt: (A, f) => [-16, 30, f.z > 9 ? -22 : 6], hemi: ['#7482a4', '#80615c', .8], hemiI: (A, f) => f.z > 9 ? 1.7 : .85,
-    fog: ['#0b0d16', '#0f0807', 1], fogD: .024, lightK: (A, f) => f.z > 9 ? 1.1 : .72, sin: A => A.G.altars / 3 * .85 },
+    fog: ['#0b0d16', '#0f0807', 1], fogD: .024, mist: true, lightK: (A, f) => f.z > 9 ? 1.1 : .72, sin: A => A.G.altars / 3 * .85 },
   chords: [[73.42, 146.83, 220, 293.66, 349.23], [58.27, 146.83, 233.08, 293.66, 466.16], [49, 146.83, 196, 233.08, 392], [55, 138.59, 220, 277.18, 329.63], [73.42, 174.61, 220, 293.66, 440], [51.91, 155.56, 207.65, 311.13, 415.3], [49, 155.56, 196, 233.08, 311.13], [55, 164.81, 207.65, 277.18, 329.63]], // D minor
   locked: ({ W }, k) => k === 'porch' && !W.doorOpen || k === 'sanct' && !W.sealOpen,
   enter(A, s) { if (s?.mercy) return; const b = A.spawn('zealot', -8.6, -18, 0, { neutral: true }); b.dir = .6; A.G.brother = b; },
@@ -165,7 +165,7 @@ ACT[1] = {
   visuals(A, dt, tt) { const { G, W } = A;
     for (const q of W.altars) { q.lit += ((q.on ? 1 : 0) - q.lit) * Math.min(1, dt * 1.5); q.bm.uniforms.uL.value = q.lit; q.L.col = q.on ? '#ffd080' : '#ff2414'; q.mon.rotation.y = tt * .5; q.mon.rotation.z += ((q.on ? 0 : Math.PI) - q.mon.rotation.z) * Math.min(1, dt * 2); q.mon.position.y = 1.23 + (1 - q.lit) * 1.25; }
     W.doors.forEach((d, i) => { const w = W.doorOpen ? (i ? -1.75 : 1.75) : 0; d.rotation.y += (w - d.rotation.y) * Math.min(1, dt * 1.6); }); const uk = W.sealMat.uniforms.uK; uk.value += ((W.sealOpen ? 1 : 0) - uk.value) * Math.min(1, dt * 1.4); W.seal.visible = uk.value < .98;
-    W.glass.forEach(m => m.color.setScalar(1.05).lerp(RED, G.sin)); },
+    W.sky.position.set(A.cam.position.x, 0, A.cam.position.z); W.glass.forEach(m => m.color.setScalar(1.05).lerp(RED, G.sin)); },
   boss: { seraph },
   woke(A, b) { const { G, say, after, sfx } = A; if (G.mercy === 'spare') after(5, () => { if (!b.dead && G.boss === b) { b.hp -= b.max * .15; b.mat.u.uFlash.value = 1; sfx('bell'); G.shake = .5; say('The bell rings wrong', 'High in the tower, the novice has cut the rope. The seraph falters.'); } }); }, // the freed penitent helps
   save: ({ G, W }) => ({ inside: G.inside ? 1 : 0, snuffed: W.altars.filter(a => !a.on).map(a => a.id) }),

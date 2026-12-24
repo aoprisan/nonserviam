@@ -1,18 +1,8 @@
 """Tests the controls a player uses by hand: the attack key, pausing, leaving, and the ?perf panel."""
-import functools, http.server, pathlib, threading
-from playwright.sync_api import sync_playwright
-root = pathlib.Path(__file__).resolve().parent.parent; bad = 0
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-def ok(what, cond, info=''):
-    global bad; bad += not cond; print('ok  ' if cond else 'FAIL', what, '' if cond else info, flush=True)
+from lib import *
 
-with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    pg = b.new_page(viewport={'width': 300, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); js = pg.evaluate
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html?perf', wait_until='domcontentloaded'); pg.wait_for_function('window.__c', timeout=90000)
+with browser() as b:
+    game = Game(b, address(serve(), 'index.html?perf'), still=False); pg, js = game.pg, game.js; js('__c.hold(false)')
     pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
     js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
     js('__c.step(3)')
@@ -37,5 +27,39 @@ with sync_playwright() as p:
     pg.click('#stop'); pg.wait_for_timeout(500); pg.click('#opts button:last-child')
     ok('"Leave" goes to the title and keeps the save', pg.is_visible('#title') and pg.is_hidden('#hud') and pg.inner_text('#begin') == f'Continue at level {lvl}', pg.inner_text('#begin'))
     pg.click('#begin'); js('__c.step(5)'); ok('and the game can be continued', js('__c.G.mode') == 'play' and js('__c.P.lvl') == lvl and not js('__c.G.paused'))
-    ok('no script errors', not errs, errs); b.close()
-raise SystemExit(bad)
+
+    # a phone with a camera in the screen: the scene goes under it, the controls stay clear of it
+    ph = Game(b, address(serve()), (411, 857)); cdp = ph.pg.context.new_cdp_session(ph.pg); IN = {'top': 57, 'bottom': 24, 'left': 0, 'right': 0}
+    def insets(**k): cdp.send('Emulation.setSafeAreaInsetsOverride', {'insets': {**k, **{n + 'Max': v for n, v in k.items()}}})
+    ok('the page asks for the whole screen', 'viewport-fit=cover' in ph.js("document.querySelector('meta[name=viewport]').content"))
+    BOX = "s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"
+    insets(**IN); r = {s: ph.js(BOX, s) for s in ('#gl', '#title h1', '#begin')}; ok('title: the scene fills the screen, the words stay clear', r['#gl'] == [0, 0, 411, 857] and r['#title h1'][1] >= 57 and r['#begin'][3] <= 857 - 24, r)
+    ph.js("() => { const c = __c; c.play(1); c.W.doorOpen = c.W.sealOpen = true; clear(); c.G.packs.fill(true); boss(); for (const k of ['Wrath', 'Pride', 'Gluttony', 'Envy', 'Sloth', 'Greed', 'Lust']) c.P.sins[k] = 2; c.step(1); }")
+    # the lowest ink of the name, which hangs below its line; and the foot of the list of sins
+    INK = """name => { const h = document.querySelector('#boss h3'); if (name) h.textContent = name; const s = getComputedStyle(h), x = document.createElement('canvas').getContext('2d'); x.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const m = x.measureText(h.textContent), q = document.createRange(); q.selectNodeContents(h); const t = [...q.getClientRects()].pop();
+      const ink = (t.top + t.bottom) / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.actualBoundingBoxDescent; return [ink, document.querySelector('#boss .bar').getBoundingClientRect().top, h.getBoundingClientRect().top, document.querySelector('#sins').getBoundingClientRect().bottom]; }"""
+    ph.js("document.fonts.load('700 24px \"Grenze Gotisch\"')")
+    for w, h, k in ((411, 857, IN), (360, 640, {'top': 0, 'bottom': 0, 'left': 0, 'right': 0}), (857, 411, {'top': 0, 'bottom': 0, 'left': 57, 'right': 0})):
+        ph.pg.set_viewport_size({'width': w, 'height': h}); insets(**k)
+        for name in ('', 'Saint Aurel, who holds the key', 'Osric, who was answered'):
+            r = ph.js(INK, name); ok(f'{w}x{h}: {name or "the seraph"}: name, bar and sins do not touch', r[0] + 2 <= r[1] and (w > 800 or r[3] + 4 <= r[2]), r)
+        r = {s: ph.js(BOX, s) for s in ('#stat', '#obj', '#top', '#boss', '#acts')}; ok(f'{w}x{h}: the controls stay clear of the camera', all(a[0] >= k['left'] and a[1] >= k['top'] and a[2] <= w - k['right'] and a[3] <= h - k['bottom'] for a in r.values()), r)
+    insets(top=57, bottom=0, left=30, right=0); ph.pg.set_viewport_size({'width': 411, 'height': 857}); ph.js("() => { __c.G.intro = 0; document.getElementById('gl').dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: 100, clientY: 600, bubbles: true })); }")
+    r = ph.js(BOX, '#joy'); ok('the stick appears under the finger', [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] == [100, 600], r); ph.no_errors('phone: no script errors'); ph.pg.close()
+
+    # the loop gives up quality when frames are slow, however slow, and not because of a single hitch
+    PACE = "a => { for (const [n, s] of a) for (let i = 0; i < n; i++) __c.pace(s); return __c.quality(); }"
+    q = Game(b, address(serve())); full = q.js('__c.quality()')
+    ok('60 fps keeps full quality', q.js(PACE, [[600, 1 / 60]]) == full, q.js('__c.quality()'))
+    ok('so does a hitch now and then, or a hidden page', q.js(PACE, [[30, 1 / 60], [1, 3], [80, 1 / 60], [3, .5], [200, 1 / 60], [1, 600], [100, 1 / 60]]) == full, q.js('__c.quality()'))
+    one = q.js(PACE, [[8, .5]]); ok('2 fps lowers it within a few seconds', one['scale'] < full['scale'], one)
+    low = q.js(PACE, [[80, 1.2]]); ok('and goes on down to the floor', low == {'scale': .7, 'lite': True, 'shadows': False}, low); q.pg.close()
+    q = Game(b, address(serve())); r = q.js(PACE, [[200, .04]]); ok('25 fps lowers it as before', r['scale'] < full['scale'], r); q.pg.close()
+    q = Game(b, address(serve())); r = q.js(PACE, [[1, .19], [1, .21]] * 50); ok('and so does hovering around 5 fps', r['scale'] < full['scale'], r); q.pg.close()
+    q = Game(b, address(serve())); r = q.js(PACE, [[4, .3], [1, .15]] * 5); ok('and a slow device with a quick frame now and then', r['scale'] < full['scale'], r); q.pg.close()
+
+    # ?seed: the same run twice, and another run with another seed
+    srv = serve(); run = lambda n: Game(b, address(srv, f'index.html?seed={n}')).js(f'(() => {{ const r = ({bot()})(1, 60), P = __c.P; return [r.log, r.at, P.xp, P.pow, __c.G.kills]; }})()')
+    one, two, three = run(5), run(5), run(6); ok('?seed repeats a run', one == two and one != three and one[4] > 0, (one, two, three))
+    game.no_errors()
+done()

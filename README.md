@@ -28,7 +28,7 @@ Installing needs HTTPS; localhost is exempt.
 
 Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
 It also updates when a boss dies, at the start of the next act.
-Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with the seraph starts over. Finishing the game clears that character's save.
+Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with a boss starts over. Finishing the game clears that character's save.
 Clearing the site's data deletes saves. They do not move between devices.
 
 ## Files
@@ -45,13 +45,19 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |
-| `test/` | A bot that plays the game through, a test of offline play, saves and updates, a test of controls and pausing, and tests of the second and third acts |
+| `test/` | A bot that plays the game through, tests of offline play, saves and updates, of controls and pausing, and of the second and third acts; `lib.py` is what they share, `saves/` holds old saves that must keep loading |
+| `docs/` | The design of the full game and the plan for building it |
 
 ## Controls
 
 Phone: drag left to walk, drag right to turn the camera, buttons to fight.
 Computer: WASD, J or click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound, Esc or P pause.
 J aims at the nearest enemy; a click aims at the pointer. The game also pauses by itself when its page is hidden.
+
+## Repeat a run, compare the balance
+
+`?seed=5` at the end of the address makes chance run the same way every time. `test/play.py` prints the seed of each run; give it back to repeat that run: `python3 test/play.py strigoi 77`.
+`just balance` plays every character five times and prints time, deaths and growth per act. Run it before and after changing a number.
 
 ## Measure it on a phone
 

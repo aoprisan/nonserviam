@@ -1,7 +1,7 @@
 {
   "name": "Nonserviam",
   "short_name": "Nonserviam",
-  "description": "A dark gothic 3D action RPG. You play one of the damned and take a cathedral.",
+  "description": "A dark gothic 3D action RPG. You play one of the damned: take a cathedral, open what lies under it, and climb into an empty heaven.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

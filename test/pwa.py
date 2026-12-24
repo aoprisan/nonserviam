@@ -1,28 +1,17 @@
 """Tests the published build: it installs, runs with the server gone, keeps progress, and updates.
 Parts: offline, saves, old, story, update. Names as arguments limit it to those, so they can run at the same time."""
-import functools, http.server, json, pathlib, sys, tempfile, threading
-from playwright.sync_api import sync_playwright
-root = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(root / 'tools'))
-import build_site
-tmp = tempfile.TemporaryDirectory(); out = build_site.build(pathlib.Path(tmp.name) / 'nonserviam'); hits, bad = [], 0
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-    def do_GET(self): hits.append(self.path); super().do_GET()
-def serve():
-    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=tmp.name)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
-def stop(s): s.shutdown(); s.server_close()
-def ok(what, cond, info=''):
-    global bad; bad += not cond; print('ok  ' if cond else 'FAIL', what, '' if cond else info, flush=True)
+import json, tempfile
+from lib import *
+sys.path.insert(0, str(root / 'tools')); import build_site
+tmp = tempfile.TemporaryDirectory(); out = build_site.build(pathlib.Path(tmp.name) / 'nonserviam'); hits = []
 STATE = '''() => { const { G, P, W } = __c; return { lvl: P.lvl, max: P.max, pow: P.pow, xp: P.xp, sins: P.sins, picks: P.picks, kills: G.kills, altars: G.altars, cp: G.cp, door: W.doorOpen,
   foes: G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) } }'''
-bot = (root / 'test/bot.js').read_text()
 
 def run(b, part):
-    ctx = b.new_context(viewport={'width': 390, 'height': 700}); ctx.set_default_timeout(90000); errs = []; srv = serve(); url = f'http://127.0.0.1:{srv.server_port}/nonserviam/'
-    def open_page():
-        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(url, wait_until='domcontentloaded'); ready(pg); return pg
-    def again(pg): pg.reload(wait_until='domcontentloaded'); ready(pg)
-    def ready(pg): pg.wait_for_function('window.__c', timeout=90000); pg.evaluate('__c.hold(true)')
+    ctx = b.new_context(); ctx.set_default_timeout(90000); srv = serve(tmp.name, hits); url = address(srv, 'nonserviam/'); errs = []
+    def open_page(): # the offline and update parts draw, as a player's browser would
+        return Game(ctx, url, (390, 700), still=part not in ('offline', 'update'), errs=errs).pg
+    def again(pg): pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('window.__c', polling=50); pg.evaluate(HELP)
     pg = open_page(); pg.evaluate('navigator.serviceWorker.ready.then(() => 1)')
     if part == 'offline':
         r = ctx.new_cdp_session(pg).send('Page.getInstallabilityErrors')['installabilityErrors']; ok('browser finds nothing against installing', not [e for e in r if e['errorId'] != 'in-incognito'], r)
@@ -34,12 +23,12 @@ def run(b, part):
         ok('fonts are there offline', pg.evaluate("Promise.all(['17px Grenze', 'italic 17px Grenze', '700 17px \"Grenze Gotisch\"'].map(f => document.fonts.load(f))).then(a => a.every(x => x.length))"))
     if part == 'saves':
         # play a while, then leave without warning
-        r = pg.evaluate(f'({bot})(1,40)'); a = pg.evaluate(STATE); again(pg)
+        r = pg.evaluate(f'({bot()})(1,40)'); a = pg.evaluate(STATE); again(pg)
         ok('the test got far enough to matter', a['altars'] > 0 and a['lvl'] > 1 and a['kills'] > 0, a)
         ok('title offers to continue', pg.inner_text('#pn') == 'Lady Ruxandra' and pg.inner_text('#begin') == f"Continue at level {a['lvl']}" and pg.is_visible('#anew'), pg.inner_text('#begin'))
         pg.click('#begin'); z = pg.evaluate(STATE); ok('progress comes back whole', a == z, (a, z))
         ok('at the last altar', pg.evaluate('__c.P.x === __c.G.cp.x && __c.P.z === __c.G.cp.z && __c.P.hp === __c.P.max'))
-        again(pg); r = pg.evaluate(f'({bot})(1,900,true)'); ok('a continued game can be finished', r['t'] != 'TIMEOUT', r)
+        again(pg); r = pg.evaluate(f'({bot()})(1,900,true)'); ok('a continued game can be finished', r['t'] != 'TIMEOUT', r)
         ok('finishing clears the save', pg.evaluate('__c.load(1)') is None)
     if part == 'old':
         # saves written by the game before phase 0, one from each act: test/saves/ is never regenerated
@@ -78,8 +67,6 @@ def run(b, part):
         ok('the update is in place on the next launch', pg.title() == 'Nonserviam 2'); stop(srv); again(pg); ok('and works offline', pg.title() == 'Nonserviam 2')
     ok(part + ': no script errors', not errs, errs); ctx.close()
 
-with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+with browser() as b:
     for part in sys.argv[1:] or ['offline', 'saves', 'old', 'story', 'update']: run(b, part)
-    b.close()
-tmp.cleanup(); raise SystemExit(bad)
+tmp.cleanup(); done()

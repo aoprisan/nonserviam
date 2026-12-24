@@ -1,18 +1,8 @@
 """Tests the controls a player uses by hand: the attack key, pausing, leaving, and the ?perf panel."""
-import functools, http.server, pathlib, threading
-from playwright.sync_api import sync_playwright
-root = pathlib.Path(__file__).resolve().parent.parent; bad = 0
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-def ok(what, cond, info=''):
-    global bad; bad += not cond; print('ok  ' if cond else 'FAIL', what, '' if cond else info, flush=True)
+from lib import *
 
-with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    pg = b.new_page(viewport={'width': 300, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); js = pg.evaluate
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html?perf', wait_until='domcontentloaded'); pg.wait_for_function('window.__c', timeout=90000)
+with browser() as b:
+    game = Game(b, address(serve(), 'index.html?perf'), still=False); pg, js = game.pg, game.js; js('__c.hold(false)')
     pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
     js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
     js('__c.step(3)')
@@ -37,5 +27,5 @@ with sync_playwright() as p:
     pg.click('#stop'); pg.wait_for_timeout(500); pg.click('#opts button:last-child')
     ok('"Leave" goes to the title and keeps the save', pg.is_visible('#title') and pg.is_hidden('#hud') and pg.inner_text('#begin') == f'Continue at level {lvl}', pg.inner_text('#begin'))
     pg.click('#begin'); js('__c.step(5)'); ok('and the game can be continued', js('__c.G.mode') == 'play' and js('__c.P.lvl') == lvl and not js('__c.G.paused'))
-    ok('no script errors', not errs, errs); b.close()
-raise SystemExit(bad)
+    game.no_errors()
+done()

@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 6 are built; phase 6 is not published yet. Next is phase 7.
+Phases 0 to 6 are built. Next is phase 7.
 
 ## Phase 0: Solid ground
 
@@ -146,7 +146,6 @@ Phases 0 to 6 are built; phase 6 is not published yet. Next is phase 7.
 - Done when: the criteria in `levels/07-morning.md`.
 - Risk: the nave is already the most expensive view. Check the budget after 6.1.
 - Measured with the bot (seeds 1 to 10, Compline): 75 to 105 s for the act, Old Mercy 27 to 42 s, no deaths in the middle run. Life lost against her is a third or less of what the same bot loses against the last boss of Act III, so she is probably too easy (7.1).
-- Before it is published: add the hash of act 7 to `SHIPPED` in `test/data.py`.
 - **Owner:** play the whole night once, without stopping. Which level was too long?
 
 ## Phase 7: Balance and replay

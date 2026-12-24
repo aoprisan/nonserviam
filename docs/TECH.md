@@ -156,6 +156,8 @@ Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave abo
 
 Measured on one real phone (2026-12-23, Mali-G715, 411x857 at 2.625, drawn at 616x1285), in the seraph fight only: 57 fps, median frame 16.6 ms, slowest 1% 16.8 ms, script 7.0 ms, 200 draw calls, 381k triangles. Quality had not been lowered. The graveyard, the nave, Acts II and III, and weaker phones are still unmeasured.
 
+Fixed after the first play on a phone, each with a test in `test/ui.py`: quality is now lowered below 5 fps too (`pace`); a boss's name no longer touches its life bar; the page asks for the area under the camera cutout, with the HUD kept clear of it. The cutout is tested only in an emulated phone so far.
+
 | Rule | Value |
 | --- | --- |
 | New level | at most the budget in its file |

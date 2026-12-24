@@ -479,9 +479,15 @@ function measure(raw, cpu) { // ?perf in the address: once a second, what a fram
   if (perf.ms < 1000) return; const f = n => n.toFixed(1), i = R.info.render, a = [...perf.all].sort((x, y) => x - y), at = k => f(a[Math.min(a.length - 1, a.length * k | 0)] || 0);
   $('perf').textContent = `${f(1000 * perf.n / perf.ms)} fps, frame ${f(perf.ms / perf.n)} ms, worst ${f(perf.worst)}, script ${f(perf.cpu / perf.n)}\n${i.calls} draw calls, ${(i.triangles / 1000).toFixed()}k triangles\n${R.domElement.width}x${R.domElement.height} on ${VW}x${VH} @${devicePixelRatio}\nplay so far: median ${at(.5)} ms, slowest 1% ${at(.99)} ms (${a.length} frames)\n${perf.steps.slice(-4).join('\n')}\n${perf.gpu}`; perf.n = perf.ms = perf.cpu = perf.worst = 0;
 }
-let last = 0, slow = 0, frames = 0, hold = false;
-function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); if (raw < .2) { frames++; slow += raw; if (frames >= 50) { const a = slow / frames; if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8 && moon.castShadow) { moon.castShadow = false; } resize(); } frames = 0; slow = 0; } } }
+let last = 0, slow = 0, long = 0, frames = 0, hold = false;
+/* Lowers quality when frames are slow. One frame over .2 s is a hitch and is left out; when they outnumber the others by eight, the device is that slow. */
+function pace(raw) {
+  if (!raw || raw >= 8) return; /* longer is loading or a hidden page */ if (raw < .2) { frames++; slow += raw; long = Math.max(0, long - 1); } else long++;
+  if (frames < 50 && long < 8) return; const a = long < 8 ? slow / frames : 1; frames = slow = long = 0;
+  if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8) moon.castShadow = false; resize(); }
+}
+function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); pace(raw); }
 addEventListener('resize', resize); resize(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
-window.__c = { G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing, shaded, GAZE, KEEP, KEEP_DEF, info: () => R.info, CL };
+window.__c = { G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing, shaded, GAZE, pace, quality: () => ({ scale, lite: !!post.lite, shadows: moon.castShadow }), KEEP, KEEP_DEF, info: () => R.info, CL };
 }
 }

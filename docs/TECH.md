@@ -178,7 +178,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 
 Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave about 700k, Act II 380k to 560k, Act III 130k to 240k.
 
-Measured on one real phone (2026-12-23, Mali-G715, 411x857 at 2.625, drawn at 616x1285), in the seraph fight only: 57 fps, median frame 16.6 ms, slowest 1% 16.8 ms, script 7.0 ms, 200 draw calls, 381k triangles. Quality had not been lowered. The graveyard, the nave, Acts II and III, and weaker phones are still unmeasured.
+Measured on one real phone (2026-12-23, Mali-G715, 411x857 at 2.625, drawn at 616x1285), in the seraph fight only: 57 fps, median frame 16.6 ms, slowest 1% 16.8 ms, script 7.0 ms, 200 draw calls, 381k triangles. Quality had not been lowered. The graveyard, the nave, Acts II and III, and weaker phones are still unmeasured. This one measurement showed nothing to fix (2.6), so the list under the table has not been started.
 
 Fixed after the first play on a phone, each with a test in `test/ui.py`: quality is now lowered below 5 fps too (`pace`); a boss's name no longer touches its life bar; the page asks for the area under the camera cutout, with the HUD kept clear of it. The cutout is tested only in an emulated phone so far.
 
@@ -188,7 +188,7 @@ Fixed after the first play on a phone, each with a test in `test/ui.py`: quality
 | Creature | near 15k triangles; the angel is 20k and the player characters more, so at most 2 angels at once in the nave |
 | Lights | the pool stays at 5 on touch, 7 elsewhere |
 | Picture setting | "sharp" holds the scale at its start; "fast" starts with occlusion off and scale 1 |
-| Recovery | today the loop only lowers quality. Let it raise one step after 20 s under 14 ms a frame, once per act, so that one slow moment does not blur the whole game |
+| Recovery | after 20 s of play without a break at 53 fps or more, out of a fight, the loop takes back one step, and later the next, until one has to be given up again; then it stays there for the rest of the act. So one slow moment does not blur the whole game. Built (2.6). The first plan, 14 ms a frame, could never happen on a 60 Hz screen, where the best is 16.7 |
 
 If the phone measurement shows trouble, do in this order: distant creatures cast no shadow; statues leave the shadow pass; a thinner body for enemies from `tools/models.py` (a second, smaller set of `kinds`); fewer grass blades.
 

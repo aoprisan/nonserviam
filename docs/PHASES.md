@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0, phase 1 and tasks 2.1 to 2.5 are built. Next is task 2.6.
+Phases 0, 1 and 2 are built. Next is phase 3, after the owner has played.
 
 ## Phase 0: Solid ground
 
@@ -66,7 +66,7 @@ Phase 0, phase 1 and tasks 2.1 to 2.5 are built. Next is task 2.6.
 | 2.3 | Settings, two volumes, pause menu. Built | DESIGN, Screen; T8 |
 | 2.4 | Gamepad, left hand. Built | DESIGN, Controls |
 | 2.5 | Teaching lines. Built | level 1 |
-| 2.6 | Quality can rise again; fixes from the phone measurement | T9 |
+| 2.6 | Quality can rise again. Built. The one phone measurement so far showed nothing to fix; more are needed | T9 |
 
 - Depends on: phase 1 for 2.1; the rest only on phase 0.
 - Done when: `test/settings.py`, `test/pad.py` and `test/tips.py` cover each setting, the gamepad, and each teaching line; `test/balance.py` shows no character with more deaths than in phase 0.

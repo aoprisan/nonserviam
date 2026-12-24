@@ -211,7 +211,7 @@ function settings() { G.paused = true; for (const k in SET) { const f = $('set')
 function settled() { $('set').hidden = true; G.paused = false; if (G.mode === 'title') { if (by !== 'touch') $('gear').focus(); } else pause(); } // back to where it was opened
 function change(k, v) { SET[k] = v; try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large' || k === 'left') looks(); volumes(); }
 const looks = () => { for (const k of ['large', 'left']) document.documentElement.classList.toggle(k, SET[k]); };
-function picture() { const fast = SET.picture === 'fast'; scale = fast ? Math.min(1, full()) : full(); post.lite = fast; moon.castShadow = true; frames = slow = long = 0; resize(); }
+function picture() { const fast = SET.picture === 'fast'; scale = fast ? Math.min(1, full()) : full(); post.lite = fast; moon.castShadow = true; frames = slow = long = good = 0; given.length = 0; resize(); }
 $('set').addEventListener('input', e => { const x = e.target; change(x.name, x.type === 'checkbox' ? x.checked : x.type === 'radio' ? x.value : +x.value); }); // `change` is not asked for volumes while dragging
 $('set').addEventListener('change', e => { if (e.target.name === 'sfx') { audio(); AC?.resume(); sfx('hit'); } }); $('done').onclick = settled; $('gear').onclick = () => { if (!begin.disabled) settings(); };
 const easier = () => { const all = Object.keys(DIFF); return all[all.indexOf(G.diff) - 1]; };
@@ -275,7 +275,7 @@ const night = () => dialog('How dark is the night?', 'You can lower it later, fr
 begin.onclick = () => { const s = load(G.sel); s ? enter(s) : night(); };
 $('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} has already lived through will be lost.`, [['Keep it', 'Go back', () => { }], ['Begin again', 'Start over at level 1', night]]);
 function play(i, s = null, diff = 'compline') {
-  reseed();   showcase(false); setAct(1); makePlayer(i); G.diff = diff; G.took = []; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
+  reseed();   showcase(false); setAct(1); makePlayer(i); rose = enough = good = 0; G.diff = diff; G.took = []; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
   ACT[G.act].enter?.(A, s); if (s?.servant) arm(G.brother = spawn('zealot', P.x, P.z, 0, { neutral: true }));
   ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + '<u></u><kbd></kbd>'); hints(); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', by === 'touch' ? `Drag on the ${SET.left ? 'right' : 'left'} to walk. Hold the red button to strike.` : by === 'pad' ? `Left stick to walk, ${KEY.pad.bA} to strike, ${KEY.pad.b1} and ${KEY.pad.b2} for rites, ${KEY.pad.bD} to dash, ${KEY.pad.use} to act, Start to pause.` : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
 }
@@ -405,12 +405,15 @@ function measure(raw, cpu) { // ?perf in the address: once a second, what a fram
   if (perf.ms < 1000) return; const f = n => n.toFixed(1), i = R.info.render, a = [...perf.all].sort((x, y) => x - y), at = k => f(a[Math.min(a.length - 1, a.length * k | 0)] || 0);
   $('perf').textContent = `${f(1000 * perf.n / perf.ms)} fps, frame ${f(perf.ms / perf.n)} ms, worst ${f(perf.worst)}, script ${f(perf.cpu / perf.n)}\n${i.calls} draw calls, ${(i.triangles / 1000).toFixed()}k triangles\n${R.domElement.width}x${R.domElement.height} on ${VW}x${VH} @${devicePixelRatio}\nplay so far: median ${at(.5)} ms, slowest 1% ${at(.99)} ms (${a.length} frames)\n${perf.steps.slice(-4).join('\n')}\n${perf.gpu}`; perf.n = perf.ms = perf.cpu = perf.worst = 0;
 }
-let last = 0, slow = 0, long = 0, frames = 0, hold = false;
-/* Lowers quality when frames are slow. One frame over .2 s is a hitch and is left out; when they outnumber the others by eight, the device is that slow. */
+let last = 0, slow = 0, long = 0, frames = 0, good = 0, rose = 0, enough = 0, hold = false; const given = []; // given: the quality before each step down; enough: the act in which a step up was too much
+/* Lowers quality when frames are slow. One frame over .2 s is a hitch and is left out; when they outnumber the others by eight, the device is that slow.
+   After 20 s of play at 53 fps or more it takes back one step, and later the next, until one has to be given up again: then that was enough for this act. (A 60 Hz screen never shows a frame in less than 16.7 ms, so there is no telling how much is to spare without trying.) */
 function pace(raw) {
   if (SET.picture === 'sharp' || !raw || raw >= 8) return; /* longer is loading or a hidden page */ if (raw < .2) { frames++; slow += raw; long = Math.max(0, long - 1); } else long++;
   if (frames < 50 && long < 8) return; const a = long < 8 ? slow / frames : 1; frames = slow = long = 0;
-  if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8) moon.castShadow = false; resize(); }
+  if (G.mode === 'play' && !G.paused) good = a < .019 ? good + a * 50 : 0;
+  if (good >= 20 && given.length && enough !== G.act && !G.boss && !foes(P.x, P.z, 16).some(e => e.awake)) { /* not in a fight: changing it may cost a frame */ const q = given.pop(); scale = q.scale; post.lite = q.lite; moon.castShadow = q.shadows; good = 0; rose = G.act; resize(); }
+  if (a > .026 && scale > .7) { if (rose === G.act) enough = G.act; given.push({ scale, lite: post.lite, shadows: moon.castShadow }); scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8) moon.castShadow = false; resize(); }
 }
 function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); pace(raw); }
 addEventListener('resize', resize); looks(); picture(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);

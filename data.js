@@ -9,18 +9,24 @@ const FOE = {
   priest: { hp: 78, dmg: 17, spd: 2.5, reach: 10, wind: .9, xp: 18, r: .45, rim: '#ffd070', ranged: true }, angel: { hp: 135, dmg: 22, spd: 4.4, reach: 5.5, wind: .75, xp: 28, r: .5, sc: 1.1, rim: '#ffe7b0', fly: true, dive: true },
   thrall: { hp: 60, dmg: 11, spd: 4.4, reach: 1.7, wind: .4, xp: 0, r: .4, rim: '#46ff86' }, seraph: { hp: 4000, dmg: 33, spd: 3.5, reach: 4, wind: .9, xp: 0, r: 1.1, sc: 2.1, rim: '#ffd98a', fly: true, boss: true, lift: .3 },
   // the undercroft. model: whose body; gear, halo, tint: what is changed on it
-  buried: { model: 'thrall', tint: { skin: '#7f9488', cloth: '#a8a898' }, hp: 135, dmg: 25, spd: 4.1, reach: 1.7, wind: .5, xp: 13, r: .42, rim: '#8fe0c0', grave: true, rises: true }, // lies under the floor until woken; gets up once unless a rite kills it
-  cantor: { model: 'priest', gear: 'cantor', tint: { cloth: '#4a5a54', gold: '#7c9088' }, hp: 210, dmg: 28, spd: 2.7, reach: 10, wind: .85, xp: 30, r: .45, rim: '#7fffd0', ranged: true, song: 3 }, // heals the others and wakes the fallen
-  warden: { model: 'templar', gear: 'warden', tint: { cloth: '#4c4a4c', metal: '#7a7470', mail: '#7a7672' }, hp: 640, dmg: 52, spd: 2.5, reach: 3.1, wind: 1.05, xp: 55, r: .75, sc: 1.42, rim: '#ffb070', armor: .6, slam: 2.9, heavy: true },
+  buried: { home: 2, model: 'thrall', tint: { skin: '#7f9488', cloth: '#a8a898' }, hp: 135, dmg: 25, spd: 4.1, reach: 1.7, wind: .5, xp: 13, r: .42, rim: '#8fe0c0', grave: true, rises: true }, // lies under the floor until woken; gets up once unless a rite kills it
+  cantor: { home: 2, model: 'priest', gear: 'cantor', tint: { cloth: '#4a5a54', gold: '#7c9088' }, hp: 210, dmg: 28, spd: 2.7, reach: 10, wind: .85, xp: 30, r: .45, rim: '#7fffd0', ranged: true, song: 3 }, // heals the others and wakes the fallen
+  warden: { home: 2, model: 'templar', gear: 'warden', tint: { cloth: '#4c4a4c', metal: '#7a7470', mail: '#7a7672' }, hp: 640, dmg: 52, spd: 2.5, reach: 3.1, wind: 1.05, xp: 55, r: .75, sc: 1.42, rim: '#ffb070', armor: .6, slam: 2.9, heavy: true },
   saint: { model: 'thrall', gear: 'saint', halo: 2, tint: { skin: '#cfcdb4', cloth: '#d8c8a0' }, hp: 9400, dmg: 46, spd: 2.9, reach: 5, wind: .9, xp: 0, r: 1.1, sc: 2.3, rim: '#ffe6b0', boss: true, heavy: true },
   // behind the door
-  hollow: { model: 'angel', tint: { skin: '#9a958c', gold: '#8f8a80', cloth: '#8a8680', feather: '#77736c' }, hp: 240, dmg: 36, spd: 4.8, reach: 5.5, wind: .7, xp: 34, r: .5, sc: 1.08, rim: '#fff0d0', fly: true, dive: true, bursts: true }, // goes off a moment after it dies
-  elect: { model: 'templar', halo: 1, tint: { metal: [2.2, 1.6, .8], cloth: [1.3, 1.25, 1.1] }, hp: 420, dmg: 44, spd: 3.6, reach: 2.4, wind: .62, xp: 46, r: .55, sc: 1.18, rim: '#ffe6b0', armor: .4 },
-  wheel: { wheel: true, hp: 520, dmg: 48, spd: 2.6, reach: 11, wind: .8, xp: 60, r: .9, rim: '#ffd070', fly: true, heavy: true, roll: true },
+  hollow: { home: 3, model: 'angel', tint: { skin: '#9a958c', gold: '#8f8a80', cloth: '#8a8680', feather: '#77736c' }, hp: 240, dmg: 36, spd: 4.8, reach: 5.5, wind: .7, xp: 34, r: .5, sc: 1.08, rim: '#fff0d0', fly: true, dive: true, bursts: true }, // goes off a moment after it dies
+  elect: { home: 3, model: 'templar', halo: 1, tint: { metal: [2.2, 1.6, .8], cloth: [1.3, 1.25, 1.1] }, hp: 420, dmg: 44, spd: 3.6, reach: 2.4, wind: .62, xp: 46, r: .55, sc: 1.18, rim: '#ffe6b0', armor: .4 },
+  wheel: { home: 3, wheel: true, hp: 520, dmg: 48, spd: 2.6, reach: 11, wind: .8, xp: 60, r: .9, rim: '#ffd070', fly: true, heavy: true, roll: true },
   mirror_fallen: { model: 'fallen', gear: 'seraph', halo: 2, white: true, bleach: .8 }, mirror_strigoi: { model: 'strigoi', halo: 2, bleach: .8 }, mirror_apostate: { model: 'apostate', gear: 'priest', halo: 2, bleach: .8 }
 };
-for (const k of ['fallen', 'strigoi', 'apostate']) { Object.assign(FOE['mirror_' + k], { hp: 11500, dmg: 48, spd: 5.4, reach: 3.4, wind: .7, xp: 0, r: .8, sc: 1.55, rim: '#fff0c8', boss: true, heavy: true }); FOE['echo_' + k] = { ...FOE['mirror_' + k], hp: 260, dmg: 30, spd: 4.4, reach: 2.4, wind: .75, xp: 8, r: .5, sc: 1.05, boss: false, heavy: false }; } // the last boss is what the player would have been; its echoes fall at a touch
-const PACKS = [ // z: wakes when the player walks past it
+for (const k of ['fallen', 'strigoi', 'apostate']) { Object.assign(FOE['mirror_' + k], { hp: 11500, dmg: 48, spd: 5.4, reach: 3.4, wind: .7, xp: 0, r: .8, sc: 1.55, rim: '#fff0c8', boss: true, heavy: true }); FOE['echo_' + k] = { ...FOE['mirror_' + k], home: 3, hp: 260, dmg: 30, spd: 4.4, reach: 2.4, wind: .75, xp: 8, r: .5, sc: 1.05, boss: false, heavy: false }; } // the last boss is what the player would have been; its echoes fall at a touch
+/* An enemy met after its own act (`home` in FOE, 1 if not given) is stronger: how many times its life, damage and experience. By act, from the first. */
+const RANK = { hp: [1, 1.6, 2.2, 2.9, 3.6, 4.2, 4.8], dmg: [1, 1.45, 1.9, 2.1, 2.35, 2.6, 2.9] };
+function rank(home, act) {
+  const late = Math.max(act, home, 3) - 1, of = (t, k) => home > 3 ? t[late] / t[home - 1] : (1 + k * Math.max(0, Math.min(act, 3) - home)) * t[late] / t[2], hp = of(RANK.hp, .6);
+  return { hp, dmg: of(RANK.dmg, .45), xp: act > 3 ? hp : 1 };
+}
+const PACKS = [ // z: wakes when the player walks past it; an enemy may have a fourth value, { hp: 800, ... }, for what is different about it
   { at: p => p.z < 35, u: [['zealot', -2, 27], ['zealot', 2, 26.5], ['zealot', 0, 25], ['zealot', -4, 24]] }, { at: p => p.z < 27, altar: 0, u: [['zealot', -4, 19], ['zealot', 4, 19], ['priest', 1.8, 14.5], ['templar', 0, 20]] },
   { at: p => p.z < 4, u: [['zealot', -1.5, -4], ['zealot', 1.5, -4], ['zealot', -8.5, -8], ['zealot', 8.5, -8]] }, { at: p => p.z < -9, u: [['templar', -1, -18], ['templar', 1.5, -18.5], ['priest', 0, -23], ['zealot', 8, -17], ['zealot', -8, -21]] }, { at: p => p.z < -20, u: [['angel', -8.5, -29], ['angel', 8.5, -29], ['templar', 0, -29], ['templar', -2, -31], ['priest', 3, -33]] },
   { at: p => p.x < -10 && p.z < -34, altar: 1, u: [['templar', -20, -40], ['templar', -20, -44], ['templar', -23, -42], ['priest', -27.5, -39], ['priest', -27.5, -45]] }, { at: p => p.x > 10 && p.z < -34, altar: 2, u: [['angel', 19, -39], ['angel', 19, -45], ['angel', 23, -42], ['priest', 27.5, -39], ['angel', 24, -46], ['priest', 27.5, -45]] },

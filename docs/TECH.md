@@ -87,6 +87,8 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 | Ring zone | takes `dmg`, default 34 |
 | Rites, level curve, gaze damage | move the plain numbers into tables at the top; no change in value |
 
+**Built (1.5):** `rank(home, act)` with `RANK` in `data.js`, `home`, `blaze`, `toll` with `tolls`, `paper`, and the fourth value of a pack entry; `test/rules.py` covers them. `blaze(x, z, r, t, { foe: 0 })` hurts only the player, `{ me: 0 }` only enemies; servants are left alone. A cantor's song also gets up one who waits for the bell (`rouse`). Not built: the higher ranks of servants from Act IV (DESIGN, Servants), which come with Act IV, and the other rows of the table, which come with the task that needs them.
+
 ## T4. Saves
 
 `SAVE_V` stays 1. Every old save must still load.

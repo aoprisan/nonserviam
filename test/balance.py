@@ -10,7 +10,7 @@ COLS = [('t', 'time s'), ('deaths', 'deaths'), ('boss', 'boss s'), ('lvl', 'leve
 def play(job):
     i, seed = job
     with browser() as b:
-        srv = serve(); r = Game(b, address(srv, f'index.html?seed={seed}')).js(f'({bot()})({i},1500,false,{"'vespers'" if EASY else 'undefined'})'); stop(srv); return i, seed, r
+        srv = serve(); r = Game(b, address(srv, f'index.html?seed={seed}')).js(f'({bot()})({i},4000,false,{"'vespers'" if EASY else 'undefined'})'); stop(srv); return i, seed, r
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != 'vespers']; runs = int(args.pop(0)) if args and args[0].isdigit() else 5; who = [i for i, n in enumerate(NAMES) if not args or n in args]
@@ -18,7 +18,7 @@ if __name__ == '__main__':
     print(f'Middle of {runs} runs of the bot (seeds 1 to {runs}); deaths are the total over all runs.\n')
     print('| Character | Act | ' + ' | '.join(h for _, h in COLS) + ' |\n' + '| --- ' * (len(COLS) + 2) + '|')
     for i in who:
-        for act in (1, 2, 3):
+        for act in range(1, 8):
             rows = [a for j, _, r in got if j == i for a in r['acts'] if a['act'] == act]
             if rows: print(f'| {NAMES[i]} | {act} | ' + ' | '.join(f"{(sum if k == 'deaths' else statistics.median)(a[k] for a in rows):g}" for k, _ in COLS) + ' |')
     for i, seed, r in got:

@@ -36,7 +36,19 @@ const ROUTE = {
     [null, stay] ],
     must(P) { // even in a fight: stay in the circle, and out of the sun
       const h = hymn; let to = h && Math.hypot(P.x - h.x, P.z - h.z) > 4.6 ? [h.x, h.z] : null;
-      if (c.gazing() && G.gz > c.GAZE - 2.4) { const s = close(P, W.shades.slice()); to = [s.x, s.z]; } return to; } }
+      if (c.gazing() && G.gz > c.GAZE - 2.4) { const s = close(P, W.shades.slice()); to = [s.x, s.z]; } return to; } },
+  4: { see: P => { const f = W.falls.find(f => !f.burnt), near = l => close(P, l.filter(q => Math.hypot(q.x - P.x, q.z - P.z) < 20)); return { f, n: f ? f.id : 3, lamp: f && !G.lantern && near(G.lamps), man: f && !G.lantern && P.cls !== 'fallen' && near(G.ents.filter(e => e.lantern && !e.dead && e.z > f.z)) }; }, rules: [
+    [s => s.P.z > -463, s => [0, -466]],
+    [s => s.lamp, s => [s.lamp.x, s.lamp.z]],
+    [s => s.man && Math.hypot(s.man.x - s.P.x, s.man.z - s.P.z) > 3, s => [s.man.x, s.man.z]],
+    [s => s.P.z > -474, s => s.n && s.P.x > 19 && s.P.x < 25 ? [22, -480] : [22, -471]],
+    [s => s.P.z > -487, s => [22, -491]],
+    [s => s.P.z > -498 && !G.told.letter && (s.P.x < -15 || s.n > 1), s => [-34, -492.3]],
+    [s => s.P.z > -498, s => s.n < 2 ? [-22, -494.8] : s.P.x > -24.5 && s.P.x < -19.5 ? [-22, -502] : [-22, -493]],
+    [s => s.P.z > -511, s => [-22, -514]],
+    [s => s.P.z > -522, s => s.n < 3 || s.x > 1.5 ? [0, -518.8] : [0, -526]],
+    [null, s => [0, -545]] ],
+    must: P => P.cls === 'fallen' && W.falls.some(f => !f.burnt && Math.hypot(f.x - P.x, f.z - P.z) < 4.5) && P.cds[0] <= 0 && P.mal >= 35 && c.rite(0) || null } // his fire opens the way
 };
 const route = P => { const R = ROUTE[G.act], s = { P, x: Math.abs(P.x), side: Math.sign(P.x), ...R.see?.(P) }; return R.rules.find(([when]) => !when || when(s))[1](s); };
 
@@ -47,12 +59,12 @@ while (t < maxT) {
   if (!document.getElementById('dlg').hidden) { // any choice will do
     const h = document.getElementById('dh').textContent; if (G.next) reached[G.next] ??= Math.round(t); log.push(Math.round(t) + ' ' + h + ' L' + P.lvl + ' hp' + Math.round(P.hp));
     if (G.mode === 'won' && acts.length < G.act) mark(); if (h === 'Compline is over') return { log, acts, deaths, reached, cell: G.cell, t: Math.round(t), bt, kills: G.kills, lvl: P.lvl };
-    G.dlgAt = 0; const o = document.querySelectorAll('#opts button'); o[Math.random() * o.length | 0].click(); c.tick(DT); t += DT; continue;
+    G.dlgAt = 0; const o = document.querySelectorAll('#opts button'), pick = Math.random() * o.length | 0; o[h === 'The empty chair' ? 2 : pick].click(); /* from the chair, always on */ c.tick(DT); t += DT; continue;
   }
   if (G.mode === 'dead' && was !== 'dead') { deaths++; log.push(Math.round(t) + ' DEATH z' + Math.round(P.z) + (G.boss ? ' boss ' + Math.round(G.boss.hp) : '')); } was = G.mode; if (G.boss) bt += DT;
 
   let b = null, bd = 1e9; for (const e of G.ents) if (e.side && !e.dead && e.awake && (Math.hypot(e.x - P.x, e.z - P.z) < 3 || c.inLine(P, e))) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < bd) { bd = d; b = e; } } // the nearest who can be reached
-  hymn = W.hymns.find(h => h.state === 1); const u = c.usable(); if (u && u.f && bd > 9) u.f();
+  hymn = W.hymns.find(h => h.state === 1); const u = c.usable(); if (u && u.f && (bd > 9 || u.t === 'Take the lantern' || u.t === 'Set fire to it' && G.boss) && !(u.waste && !G.boss)) u.f();
   let tx, tz, atk = false;
   if (b && bd < 16) { // fight: close in, or keep away; back off when nearly dead
     const s = bd > (P.ranged ? 8 : 2) ? 1 : P.ranged && bd < 5 ? -1 : 0; tx = (b.x - P.x) * s; tz = (b.z - P.z) * s; atk = bd < (P.ranged ? 12 : 3.2);

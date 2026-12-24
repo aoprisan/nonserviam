@@ -97,14 +97,14 @@ function gaze(A, dt) {
   if (G.gz >= GAZE) { G.gz = 0; G.flash = 1; sfx('holy'); sfx('boom'); G.shake = Math.max(G.shake, .4); if (!shaded(A, P) && P.inv <= 0) { hurt(P, 60, null); emit(0, 40, P.x, 1, P.z, { c: '#fff0c8', s: 3, y1: 6, t: .8, z: .3, h: .8 }); } }
 }
 ACT[3] = {
-  group: ['heaven'], build: buildHeaven,
+  flat: true, group: ['heaven'], build: buildHeaven,
   init(W) { W.hymns = HYMNS.map(h => ({ ...h, state: 0, p: 0, wait: 0 })); W.bridge = false; },
   look: { moon: ['#ffe9c8', '#ffe9c8', 0], moonI: ({ G, W, calm }) => 2 + W.sky3.material.uniforms.uK.value * 3 + G.flash * (calm ? 2 : 7), moonAt: [3, 19, -24], hemi: ['#b8ad9c', '#b8ad9c', 0], hemiI: ({ G, calm }) => 1.25 + G.flash * (calm ? .5 : 2),
     fog: ['#1f1c18', '#1f1c18', 0], fogD: .017, lightK: .6, sin: ({ W }) => .12 + W.hymns.filter(h => h.state === 2).length * .12 },
   chords: [[73.42, 293.66, 369.99, 440, 587.33], [82.41, 246.94, 369.99, 493.88, 587.33], [98, 293.66, 369.99, 493.88, 587.33], [92.5, 277.18, 369.99, 440, 554.37], [73.42, 293.66, 392, 440, 659.25], [61.74, 246.94, 369.99, 440, 587.33], [98, 246.94, 293.66, 392, 554.37], [110, 220, 293.66, 329.63, 554.37]], // the hymn, in D major, that nobody stops
   locked: ({ W }, k) => (k === 'span2' || k === 'throne') && !W.bridge,
   objective(A) { const { G, W, P, dist } = A;
-    if (G.boss) return ['Kill the one who stayed', G.boss]; if (W.bridge) return ['Cross to the chair', Math.abs(P.x) > 13 ? { x: 0, z: -343 } : { x: 0, z: P.z > -353 ? -355 : -380 }]; const h = W.hymns.find(h => h.state === 1); if (h) return [`Keep speaking, ${h.p * 100 | 0}%`, h]; const q = W.hymns.filter(h => h.state !== 2).sort((a, b) => dist(P, a) - dist(P, b)); return [`Silence the choirs, ${2 - q.length} of 2`, P.z > -330 ? { x: 0, z: -336 } : q[0] || null]; },
+    if (G.chair) return ['Decide about the chair', null]; if (G.boss) return ['Kill the one who stayed', G.boss]; if (W.bridge) return ['Cross to the chair', Math.abs(P.x) > 13 ? { x: 0, z: -343 } : { x: 0, z: P.z > -353 ? -355 : -380 }]; const h = W.hymns.find(h => h.state === 1); if (h) return [`Keep speaking, ${h.p * 100 | 0}%`, h]; const q = W.hymns.filter(h => h.state !== 2).sort((a, b) => dist(P, a) - dist(P, b)); return [`Silence the choirs, ${2 - q.length} of 2`, P.z > -330 ? { x: 0, z: -336 } : q[0] || null]; },
   usable(A) { const { W, P } = A; for (const h of W.hymns) if (!h.state && Math.hypot(P.x - h.x, P.z - h.z) < 2.8) return { t: 'Speak over the hymn', f: () => speak(A, h) }; return null; },
   update(A, dt) { gaze(A, dt); for (const h of A.W.hymns) if (h.state === 1) hymn(A, h, dt); },
   visuals(A, dt, tt) { const { G, W, P, cam, calm } = A; W.sky3.position.copy(cam.position);
@@ -113,9 +113,11 @@ ACT[3] = {
     const warn = P && gazing(A) ? clamp((G.gz - GAZE + 3) / 2.6) : 0; G.flash = Math.max(0, G.flash - dt * 1.4); W.shadeMat.uniforms.uK.value = warn; const u = W.sky3.material.uniforms; u.uK.value += (Math.max(warn, G.flash) - u.uK.value) * Math.min(1, dt * 6); u.uF.value = calm ? G.flash * .15 : G.flash * .7; W.bridgeMat.uniforms.uK.value += ((W.bridge ? 1 : 0) - W.bridgeMat.uniforms.uK.value) * Math.min(1, dt * .9); },
   boss: { mirror_fallen: mirror, mirror_strigoi: mirror, mirror_apostate: mirror },
   woke({ G }) { G.gz = 0; },
-  end(A) { const { dialog, finish } = A; dialog('The empty chair', 'There is dust on the seat. There has always been dust on the seat. Behind you the door is still open, and a long way down a bell is ringing for morning.', [['Sit down', 'Somebody should', () => finish('sit')], ['Break it', 'Nobody should', () => finish('smash')], ['Go back', 'Leave it as it is', () => finish('back')]]); },
+  won({ G }) { G.chair = 1; G.cp = { x: 0, z: -396 }; }, // closing the game now comes back to the chair
+  enter(A) { if (A.G.chair) A.after(1.2, () => ACT[3].end(A)); },
+  end(A) { const { dialog, finish, onward } = A; dialog('The empty chair', 'There is dust on the seat. There has always been dust on the seat. Behind you the door is still open, and a long way down a bell is ringing for morning.', [['Sit down', 'Somebody should', () => finish('sit')], ['Break it', 'Nobody should', () => finish('smash')], ['Go back', 'The bell is still ringing', () => onward('back')]]); },
   died({ G, W }) { for (const h of W.hymns) if (h.state === 1) { h.state = h.p = 0; for (const e of G.ents) if (e.hymn === h.id) e.dead = e.gone = true; } },
-  save: ({ W }) => ({ hymns: W.hymns.filter(h => h.state === 2).map(h => h.id) }),
-  restore({ W }, s) { for (const h of W.hymns) if ((s.hymns || []).includes(h.id)) { h.state = 2; h.p = 1; } W.bridge = W.hymns.every(h => h.state === 2); },
+  save: ({ G, W }) => ({ chair: G.chair, hymns: W.hymns.filter(h => h.state === 2).map(h => h.id) }),
+  restore({ G, W }, s) { G.chair = s.chair ? 1 : 0; for (const h of W.hymns) if ((s.hymns || []).includes(h.id)) { h.state = 2; h.p = 1; } W.bridge = W.hymns.every(h => h.state === 2); },
   reset({ G, W }) { G.gz = G.flash = 0; G.toldGaze = W.bridge = false; for (const h of W.hymns) h.state = h.p = 0; }
 };

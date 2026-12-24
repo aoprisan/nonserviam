@@ -130,6 +130,10 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 3. Else, Act VII: "Last words".
 4. Else (the next act is not built yet): `finish('back')`, which shows `CL.end`. This keeps every phase shippable.
 
+**Built (3.1):** `win` starts what an act's `won` asks for, then shows its `end` if it has one, else the door (`door`), else `finish('back')`. `G.chair` is saved beside the hymns; `onward(k)` leaves the chair and notes `told.chair`. The save goes with "Rise again", or at once when no further act exists.
+
+**Built (3.2 to 3.6):** `archive.js`; `told`, `st` and `vows` in the save; servants grow by `RANK` from Act IV on (`aid`); a boss with `xp` pays. Differences from the level file: there is one floor under the whole act, because the camera sees through the shelves behind the player; lamps in the middle of the registry hang higher, out of the boss's face; a folio's blow falls at .62 of its attack, not .5, or it would miss who stands still; a proctor counts as a way to a lantern only on the player's side of the fall (rule 7), or one behind the paper would leave the player stuck; a captain counts as two servants. The act has 42k triangles, not 25k, but the most seen in a frame at 390x780 is 290k of the 480k allowed.
+
 ## T6. Tests
 
 | Piece | What |
@@ -144,6 +148,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |
+| `test/act4.py` | the archive: falls, lanterns, fire, creatures, the vows of the first rites, the letter, the Recorder, saves. Built |
 | `test/tips.py` | each teaching line: when, in which words, once. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |

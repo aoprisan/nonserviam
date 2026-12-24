@@ -4,7 +4,7 @@ from lib import *
 with browser() as b:
     srv = serve(); g = Game(b, address(srv)); js = g.js
     # the rule as it was when three acts were all there was, name by name
-    wrong = js('''() => { const c = __c, bad = []; c.play(0); for (const act of [1, 2, 3]) { c.G.act = act; for (const t in FOE) for (const side of [1, 0]) { const f = FOE[t], e = c.mk(t, 0, 0, side);
+    wrong = js('''() => { const c = __c, bad = []; c.play(0); for (const act of [1, 2, 3]) { c.G.act = act; for (const t in FOE) if (!(FOE[t].home > 3)) for (const side of [1, 0]) { const f = FOE[t], e = c.mk(t, 0, 0, side);
         const n = act > 1 && side && !f.boss ? act - (['hollow', 'elect', 'wheel'].includes(t) || t.startsWith('echo') ? 3 : ['buried', 'cantor', 'warden'].includes(t) ? 2 : 1) : 0, k = Math.max(0, n);
         const near = (a, b) => Math.abs(a - b) < 1e-9 * b + 1e-12; if (!near(e.hp, f.hp * (1 + .6 * k)) || e.max !== e.hp || !near(e.dmg, f.dmg * (1 + .45 * k)) || e.xp !== f.xp) bad.push([t, act, side, e.hp, e.dmg, e.xp]); } } c.G.act = 1; return bad; }''')
     ok('every enemy of the first three acts is as strong as before', not wrong, wrong)

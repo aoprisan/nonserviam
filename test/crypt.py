@@ -29,6 +29,7 @@ with sync_playwright() as p:
     ok('the second time it stays down', js('() => { __c.hurt(f, 1e4, null); return f.dead; }'))
     ok('a rite ends it at once', js("() => { const g = __c.mk('buried', 0, -170, 1, { awake: true }); __c.hurt(g, 1e4, null, { rite: 1 }); return g.dead; }"))
     ok('one still under the floor cannot be hit or seen', js("() => { const c = __c, g = c.mk('buried', 0, -157, 1); c.P.dir = Math.PI; c.attack(); c.step(20); const r = g.hp === g.max && !g.rig.root.visible; g.dead = g.gone = true; c.step(1); return r; }"))
+    ok('one woken behind the camera gets up and comes', js("() => { const c = __c, g = c.mk('buried', 0, c.P.z + 16, 1, { awake: true }); c.G.yaw = 0; c.step(60); const r = !g.rig.root.visible && g.rise === 1 && g.mv > 0; g.dead = g.gone = true; c.step(1); return r; }"))
     ok('a cantor heals and wakes the fallen', js("() => { const c = __c, s = c.mk('cantor', 0, -178, 1, { awake: true, song: .5 }), t = c.mk('templar', 2, -178, 1, { awake: true }), g = c.mk('buried', -2, -178, 1, { awake: true }); c.step(8); t.hp = 10; c.hurt(g, 1e4, null); c.step(14); const r = t.hp > 10 && !(g.down > 0); clear(); return r; }"))
 
     # the anchoress
@@ -54,6 +55,11 @@ with sync_playwright() as p:
     js('__c.G.mode = "title"'); again(); ok('a new night begins at the graveyard', js('() => { __c.play(1); __c.step(3); return __c.G.act === 1 && __c.W.church.visible && !__c.W.crypt.visible && !__c.W.gateOpen && __c.W.coffins.every(c => !c.state); }'))
 
     ok('a boss comes back weaker after the third defeat', js('() => { const c = __c, o = []; c.W.doorOpen = c.W.sealOpen = true; clear(); c.G.packs.fill(true); for (let i = 0; i < 4; i++) { c.P.x = 0; c.P.z = -56; c.step(110); o.push(Math.round(c.G.boss.max)); c.P.inv = 0; c.hurt(c.P, 1e6, null); c.step(100); } return o.join(); }') == '4000,4000,4000,3600'); js('() => { __c.G.mode = "title"; }'); again(); js('() => { __c.play(1); __c.step(3); }')
+
+    # the easing after three defeats outlives closing the game, but not the boss
+    js('() => { const c = __c; c.play(1); clear(); c.G.packs.fill(true); for (const A of c.W.altars) A.on = false; c.G.altars = 3; c.W.doorOpen = c.W.sealOpen = true; for (let i = 0; i < 3; i++) { c.P.x = 0; c.P.z = -56; c.step(110); c.P.inv = 0; c.hurt(c.P, 1e6, null); c.step(100); } }'); again()
+    r = js('() => { const c = __c; c.play(1, c.load(1)); c.P.x = 0; c.P.z = -56; c.step(110); return [c.G.falls, Math.round(c.G.boss.max)]; }'); ok('defeats are remembered after the game is closed', r == [3, 3600], r)
+    js('() => { const c = __c; c.hurt(c.G.boss, 1e6, null); c.step(20); }'); ok('and forgotten once the boss is dead', js('__c.load(1).act === 2 && !__c.load(1).falls'), js('__c.load(1)')); js('() => { __c.G.mode = "title"; localStorage.clear(); }'); again(); js('() => { __c.play(1); __c.step(3); }')
 
     # a save from before there was an undercroft
     js("() => { __c.save(); const k = 'nonserviam.save.strigoi', s = JSON.parse(localStorage.getItem(k)); for (const q of ['act', 'open', 'cell']) delete s[q]; localStorage.setItem(k, JSON.stringify(s)); }"); again(); ok('an older save still loads', js('() => { __c.play(1, __c.load(1)); __c.step(3); return __c.G.act === 1 && foes().length === 33; }'), js('foes().length'))

@@ -44,6 +44,12 @@ with sync_playwright() as p:
         ok(f'{k}: it uses everything it has', sorted(js('Object.keys(kinds)')) == ['fan', 'flurry', 'lunge', 'rite'], js('kinds'))
         js('() => { __c.hurt(__c.G.boss, 1e6, null); }'); ok(f'{k}: the chair is offered', js("until('The empty chair')")); js(f'pick({i})'); js("until('Compline is over', 60)")
         ok(f'{k}: an ending, and the save is cleared', js('title()') == 'Compline is over' and ['It fits him', 'pulls it apart', 'climbs the pulpit'][i] in pg.inner_text('#dp') and js(f'__c.load({i})') is None, pg.inner_text('#dp')); js('pick(0)')
+    # the player dies first, and a servant finishes the double
+    js('() => { const c = __c; bare(2); c.W.bridge = true; go(0, -379); c.step(120); c.P.inv = 0; c.hurt(c.P, 1e6, null); c.step(10); c.hurt(c.G.boss, 1e6, null); c.step(100); }')
+    ok('a boss killed while the player is dead stays beaten', js('__c.G.mode === "won" && !__c.P.dead && __c.P.hp === __c.P.max'), js('[__c.G.mode, __c.P.dead]'))
+    ok('and the end is still offered', js("until('The empty chair')")); js('pick(2)'); js("until('Compline is over', 60)"); js('() => { __c.save(); dispatchEvent(new Event("pagehide")); __c.G.dirty = true; __c.step(3); }')
+    ok('and the finished save is not written again', js('title()') == 'Compline is over' and js('__c.load(2)') is None, js('[title(), __c.load(2)]')); js('pick(0)')
+    ok('the next night can be saved', js('() => { __c.play(2); __c.step(1); __c.save(); return !!__c.load(2); }')); js('() => { __c.G.mode = "title"; localStorage.clear(); }'); again()
     ok('a new night begins at the graveyard', js('() => { __c.play(1); __c.step(3); return __c.G.act === 1 && __c.W.church.visible && !__c.W.heaven.visible && !__c.W.bridge && __c.W.hymns.every(h => !h.state); }'))
     ok('no script errors', not errs, errs); b.close()
 raise SystemExit(bad)

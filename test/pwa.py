@@ -1,13 +1,36 @@
 """Tests the published build: it installs, runs with the server gone, keeps progress, and updates.
-Parts: offline, saves, old, story, update. Names as arguments limit it to those, so they can run at the same time."""
-import json, tempfile
+Parts: offline, saves, old, story, update, last (from the version that players have now, with nights in progress). Names as arguments limit it to those, so they can run at the same time."""
+import json, os, shutil, subprocess, tempfile
 from lib import *
 sys.path.insert(0, str(root / 'tools')); import build_site
 tmp = tempfile.TemporaryDirectory(); out = build_site.build(pathlib.Path(tmp.name) / 'nonserviam'); hits = []
 STATE = '''() => { const { G, P, W } = __c; return { lvl: P.lvl, max: P.max, pow: P.pow, xp: P.xp, sins: P.sins, picks: P.picks, kills: G.kills, altars: G.altars, cp: G.cp, door: W.doorOpen,
   foes: G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) } }'''
 
+def published(to): # builds the version before this one: what main holds, or in CI the first parent of the commit that is tested
+    git = lambda *a: subprocess.run(['git', *a], cwd=root, capture_output=True, text=True); main, head = git('rev-parse', 'origin/main').stdout.strip(), git('rev-parse', 'HEAD').stdout.strip()
+    ref = 'HEAD^1' if os.environ.get('CI') or not main or main == head and not git('status', '--porcelain').stdout else main
+    src = pathlib.Path(tmp.name) / 'src'; shutil.rmtree(src, ignore_errors=True); src.mkdir(); subprocess.run(f'git archive {ref} | tar -x -C "{src}"', shell=True, cwd=root, check=True); subprocess.run([sys.executable, 'tools/build_site.py', str(to)], cwd=src, check=True, capture_output=True); return ref
+
+def last(b): # each character is left somewhere in the night; then the game is updated under them
+    site = pathlib.Path(tmp.name) / 'last'; ref = published(site); ctx = b.new_context(); ctx.set_default_timeout(90000); srv = serve(tmp.name); url = address(srv, 'last/'); errs = []; open_page = lambda: Game(ctx, url, (390, 700), errs=errs).pg
+    CLEAN = "c.G.mode = 'title'; c.G.boss = null; c.G.ents.length = c.G.timers.length = 0;"
+    PAGE = "fetch('./').then(r => r.text())"
+    pg = open_page(); pg.evaluate('navigator.serviceWorker.ready.then(() => 1)'); pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('window.__c', polling=50); pg.evaluate(HELP); was = pg.evaluate(PAGE); acts = pg.evaluate('Object.keys(ACT).length'); left = {}
+    for i, act in enumerate((max(1, acts // 2), acts, max(1, acts - 1))): left[i] = pg.evaluate(f'''([i, act]) => {{ const c = __c, G = c.G; {CLEAN} c.play(i); if (act > 1) c.descend(act); c.P.inv = 1e9; c.P.lvl = 9 + act; c.P.max += 111; c.P.pow *= 1.7; c.P.sins = {{ Wrath: 2, Envy: 1 }}; G.mercy = 'spare'; G.told.letter = 'keep'; foes().slice(0, 4).forEach(e => c.A.kill(e)); c.step(3); c.save(); {CLEAN} c.play(i, c.load(i)); return ({STATE})(); }}''', [i, act])
+    pg.evaluate("() => { __c.G.mode = 'title'; localStorage.setItem('nonserviam.settings', JSON.stringify({ v: 1, music: 3, large: true })); }")
+    shutil.rmtree(site); build_site.build(site); now = (site / 'index.html').read_text(); same = now == was and all((site / f.name).read_bytes() == f.read_bytes() for f in (pathlib.Path(tmp.name) / 'src').glob('*.js'))
+    pg.evaluate('navigator.serviceWorker.getRegistration().then(async r => { await r.update(); for (let i = 0; i < 400 && r.installing; i++) await new Promise(f => setTimeout(f, 50)); })'); ok(f'from {ref[:7]}: no switch while the game is open', pg.evaluate(PAGE) == was); script = "fetch('game.js').then(r => r.text())"; new = (site / 'game.js').read_text()
+    for _ in range(20):
+        pg.close(); pg = open_page()
+        if pg.evaluate(PAGE) == now and pg.evaluate(script) == new: break
+    ok('the new version is there on the next launch', pg.evaluate(PAGE) == now and pg.evaluate(script) == new, 'nothing had changed' if same else ''); stop(srv); pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('window.__c', polling=50); pg.evaluate(HELP)
+    for i, want in left.items(): z = pg.evaluate(f"i => {{ const c = __c; {CLEAN} c.play(i, c.load(i)); return ({STATE})(); }}", i); ok(f'character {i}: the night goes on where it was, without a network', z == want and len(z['foes']) > 0, (want, z))
+    ok('the settings are still there', pg.evaluate("[__c.SET.music, __c.SET.large, __c.SET.sfx].join()") == '3,true,10'); pg.evaluate("__c.G.mode = 'title'"); r = pg.evaluate(f'({bot()})(1,2500,true)'); ok('and it can be played to its end', r['t'] != 'TIMEOUT', r)
+    ok('last: no script errors', not errs, errs); ctx.close()
+
 def run(b, part):
+    if part == 'last': return last(b)
     ctx = b.new_context(); ctx.set_default_timeout(90000); srv = serve(tmp.name, hits); url = address(srv, 'nonserviam/'); errs = []
     def open_page(): # the offline and update parts draw, as a player's browser would
         return Game(ctx, url, (390, 700), still=part not in ('offline', 'update'), errs=errs).pg
@@ -72,5 +95,5 @@ def run(b, part):
     ok(part + ': no script errors', not errs, errs); ctx.close()
 
 with browser() as b:
-    for part in sys.argv[1:] or ['offline', 'saves', 'old', 'story', 'update']: run(b, part)
+    for part in sys.argv[1:] or ['offline', 'saves', 'old', 'story', 'update', 'last']: run(b, part)
 tmp.cleanup(); done()

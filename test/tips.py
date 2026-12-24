@@ -18,7 +18,7 @@ with browser() as b:
 
     # manners
     forget = "() => { __c.SET.tips = []; }"
-    js(forget); r = js("() => { alone(); __c.SET.tips = []; __c.A.say('A story', 'It goes on.', 2); put(3); __c.step(30); const a = said()[0]; __c.step(35); return [a, said()?.[0]]; }"); ok('it waits until the story has spoken', r == ['A story', 'Hold to strike'], r)
+    js(forget); r = js("() => { alone(); __c.SET.tips = []; __c.A.say('A story', 'It goes on.', 2); put(3); __c.step(30); const a = said()[0]; __c.step(45); return [a, said()?.[0]]; }"); ok('it waits until the story has spoken', r == ['A story', 'Hold to strike'], r)
     r = js("() => { alone(); __c.SET.tips = ['strike', 'rite']; const e = put(3, { awake: true, atk: 0, wind: 9, done: true }); __c.step(3); const late = said(); e.atk = -1; e.done = false; __c.step(3); return [late, said()]; }"); ok('nothing about a blow that has fallen', r == [None, None], r)
     r = js("() => { alone(); __c.SET.tips = []; put(3); __c.P.inv = 0; __c.hurt(__c.P, 1e6, null); __c.step(5); return [__c.G.mode, said()[0]]; }"); ok('nor to the dead', r == ['dead', 'Cast out'], r)
     r = js("() => { alone(2); __c.SET.tips = []; put(3, { grave: true }); __c.step(5); return said(); }"); ok('nor about those still under the floor', r is None, r)

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nonserviam</title>
-<meta name="claude:search" content="A dark gothic 3D action RPG played in the browser. The player picks one of three evil characters, a fallen angel, a vampire countess or a heretic bishop, and fights through a graveyard and a cathedral, the undercroft beneath it, and an empty heaven, with a boss at the end of each. It has levels, seven deadly sins as upgrades, story choices, touch and keyboard controls. Similar in mood to classic dungeon hack-and-slash games.">
+<meta name="claude:search" content="A dark gothic 3D action RPG played in the browser. The player picks one of three evil characters, a fallen angel, a vampire countess or a heretic bishop, and plays through one night in seven acts: a cathedral, the undercroft beneath it, an empty heaven, an archive of unanswered prayers, a furnace, a village and the morning after, with a boss at the end of each. It has levels, seven deadly sins as upgrades, story choices, several endings, and touch, keyboard and gamepad controls. Similar in mood to classic dungeon hack-and-slash games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0708">
-<meta name="description" content="A dark gothic 3D action RPG. You play one of the damned: take a cathedral, open what lies under it, and climb into an empty heaven.">
+<meta name="description" content="A dark gothic 3D action RPG. You play one of the damned, for one night in seven acts: take a cathedral, open what lies under it, climb into an empty heaven, and find your way back before morning.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -47,7 +47,7 @@ button:focus-visible,.pad :focus{outline:2px solid var(--holy);outline-offset:3p
 #pick small{display:block;font-size:calc(15px*var(--k));color:var(--dim);min-height:2.8em}
 .go{background:var(--blood);border:0;min-height:54px;width:100%;font:700 27px "Grenze Gotisch",serif;margin-top:12px;color:#fff3e6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
 #anew{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;color:var(--dim);font-size:calc(18px*var(--k));text-shadow:0 1px 6px #000}#anew:hover{color:var(--ink)}
-.go:hover{background:#dd2b24}.go:disabled{background:#3a2522;color:var(--dim)}
+.go:hover{background:#a81a15}.go:disabled{background:#3a2522;color:var(--dim)}
 @media (min-width:800px){#pick p{min-height:2.8em}#pick small{min-height:1.4em}}
 @media (max-height:520px){html.large #title{--k:1}/* no room for more */#title{padding-block:calc(10px + var(--st)) calc(10px + var(--sb))}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:calc(26px*var(--k))}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}#ways{display:flex;gap:8px;align-items:end}#ways .go{font-size:calc(22px*var(--k));white-space:nowrap;padding:0 12px}#anew{width:auto;flex:none;padding:0 4px;margin:0;font-size:calc(16px*var(--k))}}
 @media (max-height:350px){#ps{display:none!important}#rec{white-space:nowrap}}
@@ -93,16 +93,17 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 #joy i{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#eadfce88}
 #use{position:absolute;left:50%;bottom:238px;transform:translateX(-50%);pointer-events:auto;background:var(--panel);border:1px solid var(--holy);color:var(--holy);min-height:46px;padding:6px 20px;font-size:calc(18px*var(--k));white-space:nowrap}
 #say{position:absolute;left:0;right:0;top:25%;text-align:center;padding:0 20px;opacity:0;transition:opacity .5s;text-shadow:0 2px 10px #000,0 0 3px #000}
+#say::before,#ot::before{content:"";position:absolute;z-index:-1;pointer-events:none}#say::before{inset:-34px max(0px,50% - 340px);background:radial-gradient(closest-side,#0b0708d9 35%,#0b07089e 65%,transparent)}#ot{position:relative;isolation:isolate}#ot::before{inset:-3px -16px -3px -14px;background:linear-gradient(90deg,#0b0708c4 60%,transparent)}#ot:empty::before{display:none}
 #say h2{font-size:clamp(30px,4.6vw,48px)}#say p{font-style:italic;font-size:calc(18px*var(--k));max-width:30em;margin:6px auto 0}
 #perf{position:fixed;left:calc(8px + var(--sl));top:calc(190px + var(--st));margin:0;padding:6px 8px;pointer-events:none;background:#000b;color:#bfe8c4;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-width:min(340px,60vw);z-index:5}
 .dn{position:absolute;left:0;top:0;font:700 calc(21px*var(--k)) "Grenze Gotisch",serif;text-shadow:0 1px 3px #000;will-change:transform;opacity:0}
 </style>
 <div id="hud" hidden>
   <div id="nums"></div>
-  <div id="stat"><div id="lv"><b>1</b></div><div class="bar" id="hp" role="img" aria-label="Life"><i></i></div><div class="bar" id="ml" role="img" aria-label="Malice"><i></i></div><div class="bar" id="xp" role="img" aria-label="Experience"><i></i></div></div>
+  <div id="stat"><div id="lv"><b>1</b></div><div class="bar" id="hp" role="progressbar" aria-label="Life"><i></i></div><div class="bar" id="ml" role="progressbar" aria-label="Malice"><i></i></div><div class="bar" id="xp" role="progressbar" aria-label="Experience"><i></i></div></div>
   <div id="under"><div id="obj"><svg id="carry" role="img" aria-label="You carry a lantern" viewBox="0 0 24 24" hidden><path d="M9 6a3 3 0 0 1 6 0M6 9l2-3h8l2 3zM7 9v11h10V9M5 21h14"/><path class="lit" d="M12 11c2 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5.5-2.5 2.5-4.5z"/></svg><div id="ot"></div><div id="horns" role="img" hidden><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg></div><div id="sins"></div></div>
-    <div id="boss" hidden><h3>Ithiriel, the last seraph</h3><div class="bar"><i></i></div></div></div>
-  <div id="top"><button id="stop" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button></div>
+    <div id="boss" hidden><h3 id="bn">Ithiriel, the last seraph</h3><div class="bar" id="bb" role="progressbar" aria-labelledby="bn"><i></i></div></div></div>
+  <div id="top"><button id="stop" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button></div>
   <div id="say" aria-live="polite"><h2></h2><p></p></div>
   <button id="use" hidden></button>
   <div id="joy"><i></i></div>
@@ -125,7 +126,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 #set fieldset{flex-wrap:wrap}#set legend{float:left;padding:0}#set fieldset div{display:flex}#set fieldset label{position:relative;min-height:44px;padding:4px 13px;border:1px solid var(--line);margin-left:-1px;background:#241110}#set fieldset input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#set fieldset label:has(:checked){background:#7c1815}#set fieldset label:has(:focus-visible),.pad #set fieldset label:has(:focus){outline:2px solid var(--holy)}
 #done{margin-top:16px}
 </style>
-<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div><div id="far" hidden><h3>The night so far</h3><ul id="got"></ul></div></div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" aria-describedby="dp" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div><div id="far" hidden><h3>The night so far</h3><ul id="got"></ul></div></div></div>
 <div id="set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div><h2 id="sh">Settings</h2>
   <label>Music<input type="range" name="music" min="0" max="10"></label>
   <label>Effects<input type="range" name="sfx" min="0" max="10"></label>

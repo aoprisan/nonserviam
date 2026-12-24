@@ -381,7 +381,7 @@ All synthesised, as now. Each act has eight chords of five notes; the level file
 ## Accessibility
 
 - Shipped: reduced motion lowers shake and flash; pause at any time; labels on buttons.
-- New: "brighter warnings" draws rings and lanes in white with a dark edge, 1.5 x as strong. "Larger text" is 120%. Every timed warning has a sound as well as a mark. Vespers for whoever wants the story. No text disappears before it can be read: `say` stays at least 3.4 s, plus 1 s for each 40 letters over 60.
+- New: "brighter warnings" draws rings and lanes in white with a dark edge, 1.5 x as strong. "Larger text" is 120%. Every timed warning has a sound as well as a mark. Vespers for whoever wants the story. No text disappears before it can be read: `say` stays 3.4 s, or what is asked, but never less than 1 s plus 1 s for each 15 letters.
 - Text contrast at least 4.5 to 1 on the panel colours.
 
 ## Left out on purpose

@@ -1,8 +1,8 @@
 // Act II, the undercroft: stairs, ossuary, the founders' hall with its two vaults, and the saint's tomb. North is -z, as above.
 Object.assign(ROOMS, { stair: [-3.4, 3.4, -161, -149.5], bones: [-4.4, 4.4, -183, -160], hall: [-15, 15, -214, -182], west: [-34, -14, -204, -190], east: [14, 34, -204, -190], gate: [-2.4, 2.4, -221, -213], tomb: [-13.5, 13.5, -250, -220] });
 const COFFINS = [{ id: 0, x: 0, z: -206, name: 'Matei the Builder' }, { id: 1, x: -29, z: -197, name: 'Radu the Patron' }, { id: 2, x: 29, z: -197, name: 'Mother Iustina' }], CELL = { x: -4.4, z: -171 };
-function buildCrypt(W, { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob, root }) {
-  const box = new T3.Group(); root.add(box); W.crypt = box; W.coffins = []; W.drowned = []; seed = 77;
+function buildCrypt(W, { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob, box }) {
+  W.lids = []; W.drowned = []; seed = 77;
   const st = '#a9b5ad', dk = '#76827c', bone = ['#b9aa8a', '#a39577', '#c8bb9c', '#8d8068'], cold = '#8fd8bc';
   const mB = cutaway(new T3.MeshStandardMaterial({ vertexColors: true, roughness: .78, envMapIntensity: .35 }));
   const put = (g, m, cast) => { const o = g.mesh(m, cast); box.add(o); return o; };
@@ -60,7 +60,7 @@ function buildCrypt(W, { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob, ro
     const h = new Geo(1.7).box(2.2, .24, 3.3, c.x, .12, c.z, dk).box(1.5, .95, 2.7, c.x, .7, c.z, st).box(1.7, .14, 2.9, c.x, .3, c.z, dk); put(h, mR); ob(c.x, c.z, .95, 1.5);
     const dark = new T3.Mesh(new T3.PlaneGeometry(1.2, 2.4), new T3.MeshBasicMaterial({ color: '#010302' })); dark.rotation.x = -Math.PI / 2; dark.position.set(c.x, 1.185, c.z); box.add(dark);
     const lid = new T3.Group(); lid.add(new Geo(1.7).box(1.7, .2, 2.9, 0, 0, 0, st).box(1.5, .1, 2.7, 0, .13, 0, dk).mesh(mR)); const r = makeRig(['templar', 'apostate', 'priest'][c.id], sm, .98 + .06 * (c.id === 0)); for (let i = 0; i < 2; i++) animate(r, { mv: 0 }, 1, 9); r.armL.rotation.set(-.7, 0, -.25); r.armR.rotation.set(-.7, 0, .25); r.foreL.rotation.x = r.foreR.rotation.x = -1.3; if (c.id) r.weap.visible = false; else { r.weap.visible = r.shield.visible = false; } r.root.rotation.x = -Math.PI / 2; r.root.position.set(0, .3, 1.0); lid.add(r.root); lid.position.set(c.x, 1.28, c.z); box.add(lid);
-    W.coffins.push({ ...c, lid, state: 0, k: 0, L: light(c.x, 2.8, c.z + 1.2, 34, { col: '#ffd9a0', altar: true }) });
+    W.lids.push({ lid, L: light(c.x, 2.8, c.z + 1.2, 34, { col: '#ffd9a0', altar: true }) });
   });
 
   /* banners of the patron's line; the abbess's drowned statues */
@@ -116,7 +116,8 @@ function cross(A, e, a, dl) { // four arms of light from where he stands
     for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead) { const dx = q.x - x, dz = q.z - z, s = Math.sin(a), c = Math.cos(a), u = Math.abs(dx * s + dz * c), v = Math.abs(dx * c - dz * s); if (Math.min(u, v) < 1.25 + q.r * .4 && Math.max(u, v) < L) hurt(q, 44, null); } });
 }
 ACT[2] = {
-  group: ['crypt'],
+  group: ['crypt'], build: buildCrypt,
+  init(W) { W.coffins = COFFINS.map(c => ({ ...c, state: 0, k: 0 })); W.gateOpen = false; },
   look: { moon: ['#7fb0a0', '#b07058', 1], moonI: 1.35, moonAt: [-5, 30, 9], hemi: ['#4a6a62', '#6a4640', 1], hemiI: 1.15, fog: ['#030706', '#0a0403', 1], fogD: .034, mist: true, lightK: .8, sin: ({ W }) => .08 + W.coffins.filter(c => c.state === 2).length * .2 },
   chords: [[41.2, 123.47, 164.81, 196, 246.94], [43.65, 130.81, 164.81, 220, 261.63], [41.2, 123.47, 185, 196, 293.66], [55, 130.81, 164.81, 220, 329.63], [46.25, 138.59, 185, 220, 277.18], [43.65, 130.81, 174.61, 207.65, 261.63], [41.2, 123.47, 164.81, 196, 233.08], [61.74, 123.47, 185, 220, 311.13]], // in E, lower
   sounds(A, s, d) { for (let i = 0; i < 3; i++) A.tone(rnd(900, 1700), s + rnd(d), .5, .012, 'sine', { to: 700 }); }, // dripping water
@@ -129,11 +130,11 @@ ACT[2] = {
     if (!G.cell && !G.heard && P.z < -165.5 && P.z > -180) { G.heard = true; say('Someone is whispering', 'It comes from the wall, on the left.'); }
     for (const c of W.coffins) if (c.state === 1 && (c.wait -= dt) <= 0 && !G.ents.some(e => e.founder === c.id && !e.dead)) claim(A, c); },
   visuals(A, dt, tt) { const { G, W, P, dist } = A;
-    const f0 = P || G.cp; for (const s of W.drowned) s.visible = Math.hypot(s.position.x - f0.x, s.position.z - f0.z) < 25; for (const c of W.coffins) { c.k += ((c.state ? 1 : 0) - c.k) * Math.min(1, dt * 3); c.lid.visible = dist(f0, c) < 25; c.lid.position.set(c.x + c.k * 1.25, 1.28 - c.k * .45, c.z); c.lid.rotation.z = -c.k * .75; c.L.col = c.state === 2 ? '#ff2414' : '#ffd9a0'; } W.gate.position.y += ((W.gateOpen ? -5.6 : 0) - W.gate.position.y) * Math.min(1, dt * .9); W.waterN.offset.set(tt * .012, tt * .008); const u = W.doorMat.uniforms.uK, b = G.boss; u.value += ((G.mode === 'won' ? 2.2 : b ? 1 - b.hp / b.max : 0) - u.value) * Math.min(1, dt); },
+    const f0 = P || G.cp; for (const s of W.drowned) s.visible = Math.hypot(s.position.x - f0.x, s.position.z - f0.z) < 25; for (const c of W.coffins) { c.k += ((c.state ? 1 : 0) - c.k) * Math.min(1, dt * 3); const { lid, L } = W.lids[c.id]; lid.visible = dist(f0, c) < 25; lid.position.set(c.x + c.k * 1.25, 1.28 - c.k * .45, c.z); lid.rotation.z = -c.k * .75; L.col = c.state === 2 ? '#ff2414' : '#ffd9a0'; } W.gate.position.y += ((W.gateOpen ? -5.6 : 0) - W.gate.position.y) * Math.min(1, dt * .9); W.waterN.offset.set(tt * .012, tt * .008); const u = W.doorMat.uniforms.uK, b = G.boss; u.value += ((G.mode === 'won' ? 2.2 : b ? 1 - b.hp / b.max : 0) - u.value) * Math.min(1, dt); },
   boss: { saint },
   woke(A, b) { const { G, W, say, after, sfx } = A; W.chains.visible = true; if (G.cell === 'ask') after(5, () => { if (!b.dead && G.boss === b) { b.hp -= b.max * .15; b.mat.u.uFlash.value = 1; sfx('bell'); G.shake = .5; say('“Let someone else hold it”', 'He looks at you as if you had struck him.'); } }); }, // what the anchoress told
   died({ W }) { W.chains.visible = true; },
   save: ({ G, W }) => ({ cell: G.cell || '', open: W.coffins.filter(c => c.state === 2).map(c => c.id) }),
   restore({ G, W }, s) { G.cell = s.cell || ''; for (const c of W.coffins) if ((s.open || []).includes(c.id)) { c.state = 2; c.k = 1; } W.gateOpen = W.coffins.every(c => c.state === 2); },
-  reset({ G, W }) { G.cell = ''; G.heard = W.gateOpen = false; W.chains.visible = true; W.gate.position.y = 0; for (const c of W.coffins) c.state = c.k = 0; }
+  reset({ G, W }) { G.cell = ''; G.heard = W.gateOpen = false; for (const c of W.coffins) c.state = c.k = 0; }
 };

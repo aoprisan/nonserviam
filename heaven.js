@@ -1,9 +1,9 @@
 // Act III, behind the last door: broken islands under a black sun, two choirs, and an empty chair. North is -z.
 Object.assign(ROOMS, { sill: [-8, 8, -318, -300.5], span1: [-1.7, 1.7, -331, -317], quire: [-14, 14, -357, -330], spanL: [-28, -13, -344.7, -341.3], spanR: [13, 28, -344.7, -341.3], isleL: [-44, -27, -352, -334], isleR: [27, 44, -352, -334], span2: [-1.7, 1.7, -373, -356], throne: [-15, 15, -404, -372] });
 const HYMNS = [{ id: 0, x: -35.5, z: -343, name: 'The left choir' }, { id: 1, x: 35.5, z: -343, name: 'The right choir' }], HOLD = 5.6; // metres: how far from the book the player still speaks over it
-function buildHeaven(W, { mC, glow, light, ob, root }) {
+function buildHeaven(W, { mC, glow, light, ob, box }) {
   const pale = new T3.Color(2.3, 2.25, 2.15), mR = stoneMat(pbr('rock'), { color: pale }), mL = stoneMat(pbr('lime'), { color: pale, roughness: .85 }), mF = new T3.MeshStandardMaterial({ ...pbr('floor'), color: new T3.Color(1.5, 1.5, 1.5), roughness: 1, metalness: 0, envMapIntensity: .8, vertexColors: true }); // the same stone, bleached
-  const box = new T3.Group(); root.add(box); W.heaven = box; W.hymns = []; W.shades = []; W.far = []; W.drift = []; W.bridge = false; seed = 131;
+  W.choirs = []; W.shades = []; W.far = []; W.drift = []; seed = 131;
   const st = '#ddd6c8', dk = '#a49c8e', gd = '#c89a48', put = (g, m, cast) => { const o = g.mesh(m, cast); box.add(o); return o; }, pick = a => a[sr(0, a.length) | 0];
 
   /* islands: flags on top, torn masonry round the rim, a root of rock below */
@@ -36,7 +36,7 @@ function buildHeaven(W, { mC, glow, light, ob, root }) {
     const s = Math.sign(H.x); g = new Geo(1.2); g.box(1.3, .25, 1.3, H.x, .12, H.z, st).add(Cy(.14, .2, 1.1, 10), { p: [H.x, .75, H.z] }, st).box(1, .1, .7, H.x, 1.36, H.z, dk, 0, [.35, 0, 0]); put(g, mR); g = new Geo(); for (const q of [-1, 1]) g.box(.44, .05, .6, H.x + q * .22, 1.44, H.z, '#e8dcc0', .12, [.35, 0, q * .12]); put(g, glow); ob(H.x, H.z, .4, .4);
     const bm = addShader(UVV, beam, { uK: { value: 0 } }), b = new T3.Mesh(new T3.CylinderGeometry(.6, .4, 10, 16, 1, true), bm); b.position.set(H.x, 6.4, H.z); box.add(b); const rm = addShader(UVV, ring, { uK: { value: 0 }, uOn: { value: 0 } }), r = new T3.Mesh(new T3.PlaneGeometry(HOLD * 2, HOLD * 2), rm); r.rotation.x = -Math.PI / 2; r.position.set(H.x, .05, H.z); box.add(r);
     for (const [dx, dz, ry] of [[6.6, -5, -2.2], [6.6, 5, -.9]]) { const a = makeRig('angel', W.stone, 1.35), x = H.x + s * dx, z = H.z + dz; for (let i = 0; i < 2; i++) animate(a, { mv: 0 }, 1, 9); a.head.rotation.x = -.5; a.root.position.set(x, .5, z); a.root.rotation.y = s * ry; box.add(a.root); W.far.push(a.root); box.add(new Geo(1.7).box(1.4, .5, 1.4, x, .25, z, dk).mesh(mR)); ob(x, z, .7); }
-    W.hymns.push({ ...H, state: 0, p: 0, wait: 0, bm, rm, L: light(H.x, 2.6, H.z + 1, 56, { col: '#ffe0a0', altar: true }) });
+    W.choirs.push({ bm, rm, L: light(H.x, 2.6, H.z + 1, 56, { col: '#ffe0a0', altar: true }) });
   }
 
   /* the last bridge is only light, and only once nobody is singing */
@@ -57,7 +57,7 @@ function buildHeaven(W, { mC, glow, light, ob, root }) {
   W.sky3 = new T3.Mesh(new T3.SphereGeometry(180, 32, 24), new T3.ShaderMaterial({ uniforms: { uTime: shared.uTime, uK: { value: 0 }, uF: { value: 0 } }, side: T3.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: NOISE + `uniform float uTime,uK,uF;varying vec3 d;void main(){vec3 n=normalize(d),sd=normalize(vec3(0.,.22,-1.));float m=dot(n,sd),y=n.y;vec3 c=mix(vec3(.13,.12,.105),vec3(.018,.018,.024),smoothstep(-.05,.6,y));
     if(y<.05){vec2 q=n.xz/(.12-y);float f=fb(q*1.1+uTime*.02)*.6+fb(q*2.7-uTime*.015)*.4;c=mix(vec3(.035,.034,.036),vec3(.20,.185,.16),smoothstep(.3,.75,f))*smoothstep(-1.1,-.05,y)*(.55+.45*max(m,0.));c=mix(c,vec3(.13,.12,.105),smoothstep(-.12,.05,y));}
     else{float cl=fb(n.xz/(y+.25)*1.6+uTime*.01);c+=vec3(.05,.045,.035)*smoothstep(.45,.8,cl);}
-    float a=acos(clamp(m,-1.,1.)),r=.2,an=atan(n.x-sd.x,n.y-sd.y),ray=.6+.4*ns(vec2(an*7.,uTime*.3));vec3 gold=mix(vec3(1.,.82,.55),vec3(1.4,1.25,1.),uK);c+=gold*(exp(-max(a-r,0.)*16.)*ray*(.8+uK*2.2)+exp(-max(a-r,0.)*3.5)*(.10+uK*.35))*step(r,a);float iris=smoothstep(.02,.0,abs(a-r*.42))*uK*3.+step(a,r*.16)*uK*4.;c=mix(c,gold*iris,step(a,r));gl_FragColor=vec4(c+gold*uF*.5,1.);}` })); root.add(W.sky3);
+    float a=acos(clamp(m,-1.,1.)),r=.2,an=atan(n.x-sd.x,n.y-sd.y),ray=.6+.4*ns(vec2(an*7.,uTime*.3));vec3 gold=mix(vec3(1.,.82,.55),vec3(1.4,1.25,1.),uK);c+=gold*(exp(-max(a-r,0.)*16.)*ray*(.8+uK*2.2)+exp(-max(a-r,0.)*3.5)*(.10+uK*.35))*step(r,a);float iris=smoothstep(.02,.0,abs(a-r*.42))*uK*3.+step(a,r*.16)*uK*4.;c=mix(c,gold*iris,step(a,r));gl_FragColor=vec4(c+gold*uF*.5,1.);}` })); box.add(W.sky3);
 }
 
 /* ================= Act III: the rules of the islands ================= */
@@ -97,7 +97,8 @@ function gaze(A, dt) {
   if (G.gz >= GAZE) { G.gz = 0; G.flash = 1; sfx('holy'); sfx('boom'); G.shake = Math.max(G.shake, .4); if (!shaded(A, P) && P.inv <= 0) { hurt(P, 60, null); emit(0, 40, P.x, 1, P.z, { c: '#fff0c8', s: 3, y1: 6, t: .8, z: .3, h: .8 }); } }
 }
 ACT[3] = {
-  group: ['heaven', 'sky3'],
+  group: ['heaven'], build: buildHeaven,
+  init(W) { W.hymns = HYMNS.map(h => ({ ...h, state: 0, p: 0, wait: 0 })); W.bridge = false; },
   look: { moon: ['#ffe9c8', '#ffe9c8', 0], moonI: ({ G, W, calm }) => 2 + W.sky3.material.uniforms.uK.value * 3 + G.flash * (calm ? 2 : 7), moonAt: [3, 19, -24], hemi: ['#b8ad9c', '#b8ad9c', 0], hemiI: ({ G, calm }) => 1.25 + G.flash * (calm ? .5 : 2),
     fog: ['#1f1c18', '#1f1c18', 0], fogD: .017, lightK: .6, sin: ({ W }) => .12 + W.hymns.filter(h => h.state === 2).length * .12 },
   chords: [[73.42, 293.66, 369.99, 440, 587.33], [82.41, 246.94, 369.99, 493.88, 587.33], [98, 293.66, 369.99, 493.88, 587.33], [92.5, 277.18, 369.99, 440, 554.37], [73.42, 293.66, 392, 440, 659.25], [61.74, 246.94, 369.99, 440, 587.33], [98, 246.94, 293.66, 392, 554.37], [110, 220, 293.66, 329.63, 554.37]], // the hymn, in D major, that nobody stops
@@ -108,7 +109,7 @@ ACT[3] = {
   update(A, dt) { gaze(A, dt); for (const h of A.W.hymns) if (h.state === 1) hymn(A, h, dt); },
   visuals(A, dt, tt) { const { G, W, P, cam, calm } = A; W.sky3.position.copy(cam.position);
     const f0 = P || G.cp; for (const s of W.far) s.visible = Math.hypot(s.position.x - f0.x, s.position.z - f0.z) < 34; for (const o of W.drift) { const q = o.userData; o.position.y = q.y + Math.sin(tt * q.k + q.q) * 1.1; o.rotation.y += dt * q.k * .15; o.rotation.x += dt * q.k * .08; }
-    for (const h of W.hymns) { h.rm.uniforms.uK.value = h.state === 2 ? 0 : h.p; h.rm.uniforms.uOn.value = h.state === 1 ? 1 : 0; const u = h.bm.uniforms.uK; u.value += ((h.state === 2 ? 1 : 0) - u.value) * Math.min(1, dt * 2); h.L.col = h.state === 2 ? '#ff2414' : '#ffe0a0'; }
+    for (const h of W.hymns) { const { bm, rm, L } = W.choirs[h.id]; rm.uniforms.uK.value = h.state === 2 ? 0 : h.p; rm.uniforms.uOn.value = h.state === 1 ? 1 : 0; const u = bm.uniforms.uK; u.value += ((h.state === 2 ? 1 : 0) - u.value) * Math.min(1, dt * 2); L.col = h.state === 2 ? '#ff2414' : '#ffe0a0'; }
     const warn = P && gazing(A) ? clamp((G.gz - GAZE + 3) / 2.6) : 0; G.flash = Math.max(0, G.flash - dt * 1.4); W.shadeMat.uniforms.uK.value = warn; const u = W.sky3.material.uniforms; u.uK.value += (Math.max(warn, G.flash) - u.uK.value) * Math.min(1, dt * 6); u.uF.value = calm ? G.flash * .15 : G.flash * .7; W.bridgeMat.uniforms.uK.value += ((W.bridge ? 1 : 0) - W.bridgeMat.uniforms.uK.value) * Math.min(1, dt * .9); },
   boss: { mirror_fallen: mirror, mirror_strigoi: mirror, mirror_apostate: mirror },
   woke({ G }) { G.gz = 0; },

@@ -12,7 +12,7 @@ const IC = { sword: S('<path d="M20 3l-1 5-9 9-3-3 9-9zM5 12l7 7M8 16l-5 5"/>'),
 /* ================= engine ================= */
 const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Settings: one set for all characters, apart from the saves. What cannot be read falls back to its default, each on its own. */
-const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, picture: 'auto' };
+const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, left: false, picture: 'auto' };
 try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s?.v === SET_V) for (const k in SET) if (typeof SET[k] === 'number' ? Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10 : typeof SET[k] === 'boolean' ? typeof s[k] === 'boolean' : Object.hasOwn(PICTURE, s[k])) SET[k] = s[k]; } catch { }
 const R = new T3.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.info.autoReset = true;
 shared.uPS.value = new T3.Vector2(0, -.1); shared.uRes.value = new T3.Vector2(1, 1);
@@ -195,7 +195,7 @@ function wheel(e, dt, sl, tg, d, a) { // rolls down a marked line, or opens its 
 
 /* ================= story ================= */
 let sayT = 0; function say(h, p = '', t = 3.4) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.style.opacity = 1; sayT = t; }
-function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; G.dlgAt = performance.now(); if (!touch) $('opts').firstChild.focus({ preventScroll: true }); }
+function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; G.dlgAt = performance.now(); if (by !== 'touch') $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
   if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ...(easier() ? [[`Lower to ${DIFF[easier()].name}`, DIFF[easier()].d, lower]] : []), ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
 }
@@ -203,10 +203,10 @@ function soFar() { // under the pause menu: what was taken and what was chosen t
   const l = [...G.took.map(t => { const [k, i, n] = t.split('.'); return GOT[k]?.[i]?.o[n]; }), ...Object.keys(CHOSE).map(k => CHOSE[k][G[k]])].filter(Boolean); $('far').hidden = !l.length;
   $('got').replaceChildren(...l.map(([a, b]) => { const x = document.createElement('li'), q = document.createElement('b'); q.textContent = a; x.append(q, ' ' + b); return x; }));
 }
-function settings() { G.paused = true; for (const k in SET) { const f = $('set').querySelectorAll(`[name=${k}]`); for (const x of f) x.type === 'radio' ? x.checked = x.value === SET[k] : x.type === 'checkbox' ? x.checked = SET[k] : x.value = SET[k]; } $('set').hidden = false; $('set').firstElementChild.scrollTop = 0; if (!touch) $('done').focus({ preventScroll: true }); }
-function settled() { $('set').hidden = true; G.paused = false; if (G.mode === 'title') { if (!touch) $('gear').focus(); } else pause(); } // back to where it was opened
-function change(k, v) { SET[k] = v; try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large') large(); volumes(); }
-const large = () => document.documentElement.classList.toggle('large', SET.large);
+function settings() { G.paused = true; for (const k in SET) { const f = $('set').querySelectorAll(`[name=${k}]`); for (const x of f) x.type === 'radio' ? x.checked = x.value === SET[k] : x.type === 'checkbox' ? x.checked = SET[k] : x.value = SET[k]; } $('set').hidden = false; $('set').firstElementChild.scrollTop = 0; if (by !== 'touch') $('done').focus({ preventScroll: true }); }
+function settled() { $('set').hidden = true; G.paused = false; if (G.mode === 'title') { if (by !== 'touch') $('gear').focus(); } else pause(); } // back to where it was opened
+function change(k, v) { SET[k] = v; try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large' || k === 'left') looks(); volumes(); }
+const looks = () => { for (const k of ['large', 'left']) document.documentElement.classList.toggle(k, SET[k]); };
 function picture() { const fast = SET.picture === 'fast'; scale = fast ? Math.min(1, full()) : full(); post.lite = fast; moon.castShadow = true; frames = slow = long = 0; resize(); }
 $('set').addEventListener('input', e => { const x = e.target; change(x.name, x.type === 'checkbox' ? x.checked : x.type === 'radio' ? x.value : +x.value); }); // `change` is not asked for volumes while dragging
 $('set').addEventListener('change', e => { if (e.target.name === 'sfx') { audio(); AC?.resume(); sfx('hit'); } }); $('done').onclick = settled; $('gear').onclick = () => { if (!begin.disabled) settings(); };
@@ -273,13 +273,48 @@ $('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} ha
 function play(i, s = null, diff = 'compline') {
   reseed();   showcase(false); setAct(1); makePlayer(i); G.diff = diff; G.took = []; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
   ACT[G.act].enter?.(A, s); if (s?.servant) arm(G.brother = spawn('zealot', P.x, P.z, 0, { neutral: true }));
-  ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + `<u></u><kbd>${['J or click', 'Q', 'E'][n]}</kbd>`); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; document.body.classList.toggle('keys', !touch); sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', touch ? 'Drag on the left to walk. Hold the red button to strike.' : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
+  ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + '<u></u><kbd></kbd>'); hints(); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', by === 'touch' ? `Drag on the ${SET.left ? 'right' : 'left'} to walk. Hold the red button to strike.` : by === 'pad' ? `Left stick to walk, ${KEY.pad.bA} to strike, ${KEY.pad.b1} and ${KEY.pad.b2} for rites, ${KEY.pad.bD} to dash, ${KEY.pad.use} to act, Start to pause.` : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
 }
 
 /* ================= input ================= */
+/* What the player holds: it decides which names of buttons are shown, and whether a dialog marks its first choice. */
+let by = touch ? 'touch' : 'keys'; const PAD = [['A', 'X', 'Y', 'B', 'RB'], ['✕', '□', '△', '○', 'R1']], KEY = { keys: { bA: 'J or click', b1: 'Q', b2: 'E', bD: 'Space', use: 'F' }, pad: {} };
+function hints() { for (const k of ['bA', 'b1', 'b2', 'bD']) { const x = $(k).querySelector('kbd'); if (x) x.textContent = KEY[by]?.[k] || ''; } document.body.classList.toggle('keys', by !== 'touch'); document.body.classList.toggle('pad', by === 'pad'); }
+function holds(k) { if (by !== k) { by = k; hints(); } }
+addEventListener('pointerdown', e => { holds(e.pointerType === 'mouse' ? 'keys' : 'touch'); wake(); }, true); addEventListener('keydown', () => { holds('keys'); wake(); }, true);
+const wake = () => { if (AC?.state === 'suspended' && !document.hidden) AC.resume(); }; // a night begun with a gamepad may have to wait for this to be heard
+/* Gamepads: read once a frame, all of them as one. `was`: what was down in the last frame; `free`: the strike button has been let go since it last answered something. */
+const pad = { was: [], free: true, dir: '', t: 0 }, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
+function gamepad(dt) {
+  const all = [...navigator.getGamepads?.() || []].filter(p => p?.connected && p.mapping === 'standard'); inp.gx = inp.gy = 0; inp.atkG = false; if (!all.length) { pad.was = []; return; }
+  const down = i => all.some(p => p.buttons[i]?.pressed || p.buttons[i]?.value > .5), stick = i => { let x = 0, y = 0, l = 0; for (const p of all) { const m = Math.hypot(p.axes[i], p.axes[i + 1]); if (m > l) { x = p.axes[i]; y = p.axes[i + 1]; l = m; } } const k = l > .2 ? Math.min(1, (l - .2) / .75) / l : 0; return [x * k, y * k]; }; // the rest of a worn stick is not a step
+  const now = Array.from({ length: 16 }, (_, i) => down(i)), hit = i => now[i] && !pad.was[i], [lx, ly] = stick(0), [rx, ry] = stick(2), any = now.some((v, i) => v && !pad.was[i]) || lx || ly || rx || ry;
+  if (any) { if (by !== 'pad') { const n = PAD[+/054c|sony|playstation|dualsense|dualshock/i.test(all.map(p => p.id).join())]; ['bA', 'b1', 'b2', 'bD', 'use'].forEach((k, i) => KEY.pad[k] = n[i]); holds('pad'); } inp.keyAim = true; }
+  if (!now[0] && !now[7]) pad.free = true;
+  if (G.mode === 'title' || G.paused) menu(dt, now, hit, lx, ly, ry);
+  else {
+    inp.gx = lx; inp.gy = ly; G.yaw -= rx * dt * 2.6; inp.atkG = (now[0] || now[7]) && pad.free;
+    if (hit(9)) pause(); else if (live()) { if (hit(1)) dash(); if (hit(2)) rite(0); if (hit(3)) rite(1); if (hit(5)) U?.f?.(); }
+  }
+  pad.was = now;
+}
+function menu(dt, now, hit, lx, ly, ry) { // the D-pad or the left stick moves, A chooses, B or Start goes back where Esc would
+  const set = !$('set').hidden, box = set ? $('set') : !$('dlg').hidden ? $('dlg') : null; if (!box && begin.disabled) return;
+  const d = now[UP] || ly < -.6 ? 'up' : now[DOWN] || ly > .6 ? 'down' : now[LEFT] || lx < -.6 ? 'left' : now[RIGHT] || lx > .6 ? 'right' : ''; let go = '';
+  if (d !== pad.dir) { pad.dir = go = d; pad.t = .4; } else if (d && (pad.t -= dt) <= 0) { go = d; pad.t = .12; } // held: again, after a moment
+  const list = box ? [...box.querySelectorAll('button, input')].filter(x => x.type !== 'radio' || x.checked) : [begin, $('anew'), $('gear')].filter(x => !x.hidden), at = list.indexOf(document.activeElement), x = list[at];
+  if (by === 'pad' && at < 0) list[0].focus({ preventScroll: true });
+  if (box && ry) box.firstElementChild.scrollTop += ry * dt * 900;
+  if ((go === 'up' || go === 'down') && at >= 0) list[clamp(at + (go === 'up' ? -1 : 1), 0, list.length - 1)].focus();
+  else if (go === 'left' || go === 'right') { const s = go === 'left' ? -1 : 1;
+    if (!box) choose((G.sel + s + CL.length) % CL.length); else if (x?.type === 'range') { x.value = +x.value + s; for (const k of ['input', 'change']) x.dispatchEvent(new Event(k, { bubbles: true })); }
+    else if (x?.type === 'radio') { const r = [...box.querySelectorAll(`[name=${x.name}]`)], n = r[r.indexOf(x) + s]; if (n) { n.focus(); n.click(); } } }
+  if (hit(0)) { pad.free = false; if (x && x.type !== 'range' && x.type !== 'radio') x.click(); } else if (hit(1) || hit(9)) { if (set) settled(); else if (G.resting) unpause(); }
+}
+addEventListener('gamepaddisconnected', () => { if (by === 'pad') pause(); });
 const joy = $('joy'), J = { id: null, x: 0, y: 0 }, D = { id: null, x: 0 }; function joyEnd() { J.id = null; inp.jx = inp.jy = 0; joy.style.display = 'none'; }
 const cv = $('gl'); cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('pointerdown', e => { if (G.mode === 'title') return; if (e.pointerType === 'mouse') { inp.mouse = true; inp.keyAim = false; if (e.button === 0) inp.atk = true; else { D.id = e.pointerId; D.x = e.clientX; } } else { inp.mouse = false; if (e.clientX < VW * .5 && J.id === null) { J.id = e.pointerId; J.x = e.clientX; J.y = e.clientY; joy.style.display = 'block'; joy.style.left = J.x + 'px'; joy.style.top = J.y + 'px'; joy.firstChild.style.transform = ''; } else { D.id = e.pointerId; D.x = e.clientX; } } });
+cv.addEventListener('pointerdown', e => { if (G.mode === 'title') return; if (e.pointerType === 'mouse') { inp.mouse = true; inp.keyAim = false; if (e.button === 0) inp.atk = true; else { D.id = e.pointerId; D.x = e.clientX; } } else { inp.mouse = false; if (e.clientX < VW * .5 !== SET.left && J.id === null) { J.id = e.pointerId; J.x = e.clientX; J.y = e.clientY; joy.style.display = 'block'; joy.style.left = J.x + 'px'; joy.style.top = J.y + 'px'; joy.firstChild.style.transform = ''; } else { D.id = e.pointerId; D.x = e.clientX; } } });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { inp.mx = e.clientX / VW * 2 - 1; inp.my = 1 - e.clientY / VH * 2; if (!touch) inp.mouse = true; } if (e.pointerId === J.id) { let x = (e.clientX - J.x) / 48, y = (e.clientY - J.y) / 48; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } inp.jx = x; inp.jy = y; joy.firstChild.style.transform = `translate(${x * 40}px,${y * 40}px)`; } if (e.pointerId === D.id) { G.yaw -= (e.clientX - D.x) * .006; D.x = e.clientX; } });
 const up = e => { if (e.pointerId === J.id) joyEnd(); if (e.pointerId === D.id) D.id = null; if (e.pointerType === 'mouse' && e.button === 0) inp.atk = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 const live = () => G.mode === 'play' && !G.paused && !G.intro;
@@ -292,13 +327,13 @@ $('snd').onclick = e => { muted = !muted; $('wav').style.display = muted ? 'none
 /* ================= update ================= */
 function update(dt) {
   G.t += dt; for (const t of [...G.timers]) if ((t.t -= dt) <= 0) { G.timers.splice(G.timers.indexOf(t), 1); t.f(); } if (sayT > 0 && (sayT -= dt) <= 0) $('say').style.opacity = 0;
-  const K = inp.keys; inp.x = (inp.jx || 0) + (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); inp.y = (inp.jy || 0) + (K.s || K.arrowdown ? 1 : 0) - (K.w || K.arrowup ? 1 : 0); const l = Math.hypot(inp.x, inp.y); if (l > 1) { inp.x /= l; inp.y /= l; }
+  const K = inp.keys; inp.x = (inp.jx || 0) + (inp.gx || 0) + (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); inp.y = (inp.jy || 0) + (inp.gy || 0) + (K.s || K.arrowdown ? 1 : 0) - (K.w || K.arrowup ? 1 : 0); const l = Math.hypot(inp.x, inp.y); if (l > 1) { inp.x /= l; inp.y /= l; }
   if (G.intro > 0 && (G.intro -= dt) <= 0) G.intro = 0;
   if (!P.dead) {
     P.inv -= dt; P.cool -= dt; P.comT -= dt; P.hitT -= dt; P.dcd -= dt; P.cds = P.cds.map(c => c - dt); P.mal = Math.min(100, P.mal + dt * 3.2 * P.greed); P.mat.u.uFlash.value = Math.max(0, P.mat.u.uFlash.value - dt * 6);
     if (P.kx || P.kz) { P.kx *= Math.exp(-dt * 11); P.kz *= Math.exp(-dt * 11); move(P, P.kx * dt, P.kz * dt); }
     if (P.dash > 0) { P.dash -= dt; const n = 3; for (let i = 0; i < n; i++) step(P, 21 * dt / n); emit(0, 4, P.x, 1, P.z, { c: P.c, s: .6, z: .36, t: .45, h: .8, g: 0, y1: .6 }); P.mv = 1; }
-    else if (!G.intro) { const m = Math.min(1, l), sp = P.spd * m * (P.atk >= 0 ? .35 : 1); P.mv += (m * (P.atk >= 0 ? .4 : 1) - P.mv) * Math.min(1, dt * 12); if (m > .08) { const a = moveDir(); if (P.atk < 0) P.dir += wrap(a - P.dir) * Math.min(1, dt * 14); move(P, Math.sin(a) * sp * dt, Math.cos(a) * sp * dt); } if ((inp.atk || inp.atkB || K.j) && G.mode === 'play') attack(); } else P.mv *= .9;
+    else if (!G.intro) { const m = Math.min(1, l), sp = P.spd * m * (P.atk >= 0 ? .35 : 1); P.mv += (m * (P.atk >= 0 ? .4 : 1) - P.mv) * Math.min(1, dt * 12); if (m > .08) { const a = moveDir(); if (P.atk < 0) P.dir += wrap(a - P.dir) * Math.min(1, dt * 14); move(P, Math.sin(a) * sp * dt, Math.cos(a) * sp * dt); } if ((inp.atk || inp.atkB || inp.atkG || K.j) && G.mode === 'play') attack(); } else P.mv *= .9;
     if (P.atk >= 0) { P.atk += dt / P.adur; if (!P.done && P.atk > .44) { P.done = true; strike(); } if (P.atk >= 1) P.atk = -1; }
     for (let i = 0; i < PACKS.length; i++) if (!G.packs[i] && (PACKS[i].act || 1) === G.act && PACKS[i].at(P)) { G.packs[i] = true; for (const e of G.ents) if (e.pack === i) after(rnd(.1, .7), () => e.awake = true); }
     if (!G.boss && G.mode === 'play' && BOSS[G.act].open(A) && P.z < BOSS[G.act].at) bossIn(); ACT[G.act].update?.(A, dt);
@@ -351,13 +386,13 @@ let sinsShown = ''; function sinList() { // a pip for each time a sin was taken,
   const key = JSON.stringify(P.sins); if (key === sinsShown) return; sinsShown = key;
   $('sins').replaceChildren(...Object.entries(P.sins).map(([k, n]) => { const s = document.createElement('span'); s.textContent = k; s.classList.toggle('mortal', n >= 3); s.setAttribute('role', 'img'); s.setAttribute('aria-label', n >= 3 ? k + ', mortal' : `${k}, ${n} of 3`); for (let i = 0; i < Math.min(3, n); i++) s.append(document.createElement('i')); return s; }));
 }
-function hud() { if (!P) return; bar('hp', P.hp / P.max); bar('ml', P.mal / 100); bar('xp', P.xp / P.need); $('lv').firstChild.textContent = P.lvl; sinList(); for (const [k, c, m, low] of [['b1', P.cds[0], wait(0), P.mal < cost(0)], ['b2', P.cds[1], wait(1), P.mal < cost(1)], ['bD', P.dcd, 1.05, false]]) { $(k).querySelector('u').style.transform = `scaleY(${clamp(c / m)})`; $(k).classList.toggle('low', low); } if (G.boss) $('boss').querySelector('i').style.transform = `scaleX(${clamp(G.boss.hp / G.boss.max)})`; U = live() ? usable() : null; $('use').hidden = !U; if (U) { const t = U.t + (!touch && !U.no ? ' (F)' : ''); if ($('use').textContent !== t) $('use').textContent = t; } }
+function hud() { if (!P) return; bar('hp', P.hp / P.max); bar('ml', P.mal / 100); bar('xp', P.xp / P.need); $('lv').firstChild.textContent = P.lvl; sinList(); for (const [k, c, m, low] of [['b1', P.cds[0], wait(0), P.mal < cost(0)], ['b2', P.cds[1], wait(1), P.mal < cost(1)], ['bD', P.dcd, 1.05, false]]) { $(k).querySelector('u').style.transform = `scaleY(${clamp(c / m)})`; $(k).classList.toggle('low', low); } if (G.boss) $('boss').querySelector('i').style.transform = `scaleX(${clamp(G.boss.hp / G.boss.max)})`; U = live() ? usable() : null; $('use').hidden = !U; if (U) { const t = U.t + (by !== 'touch' && !U.no ? ` (${KEY[by].use})` : ''); if ($('use').textContent !== t) $('use').textContent = t; } }
 
 /* ================= what the tables and the acts see of the game ================= */
 const A = { G, W, get P() { return P; }, say, dialog, spawn, hurt, kill, after, emit, mark, slash, burst, stain, sfx, tone, hiss, pillar, blaze, shoot, near, foes, dist, ang, wrap, move, step, inRoom, inLine, gainXP, guard, arm, camSnap, descend, toll, finish, cam, calm };
 
 /* ================= loop ================= */
-function tick(dt) { let g = dt; if (G.stop > 0) { G.stop -= dt; g = dt * .08; } if (G.mode !== 'title' && !G.paused) update(g); visuals(G.paused ? dt * .15 : g); hud(); if (G.dirty) save(); }
+function tick(dt) { gamepad(dt); let g = dt; if (G.stop > 0) { G.stop -= dt; g = dt * .08; } if (G.mode !== 'title' && !G.paused) update(g); visuals(G.paused ? dt * .15 : g); hud(); if (G.dirty) save(); }
 const perf = new URLSearchParams(location.search).has('perf') && { n: 0, ms: 0, cpu: 0, worst: 0, all: [], steps: [], t0: performance.now(), gpu: (() => { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); })() };
 if (perf) { R.info.autoReset = false; $('perf').hidden = false; }
 function measure(raw, cpu) { // ?perf in the address: once a second, what a frame costs and what the loop has given up to keep pace
@@ -374,7 +409,7 @@ function pace(raw) {
   if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8) moon.castShadow = false; resize(); }
 }
 function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); pace(raw); }
-addEventListener('resize', resize); large(); picture(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
+addEventListener('resize', resize); looks(); picture(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
 window.__c = { A, G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing: () => gazing(A), shaded: q => shaded(A, q), GAZE, pace, quality: () => ({ scale, lite: !!post.lite, shadows: moon.castShadow }), KEEP, KEEP_DEF, SET, sound: () => ({ AC, chan, audio, music, sfx }), info: () => R.info, CL };
 }
 }

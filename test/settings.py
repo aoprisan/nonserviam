@@ -10,7 +10,7 @@ with browser() as b:
     names = lambda: js("() => [...document.querySelectorAll('#opts b')].map(b => b.textContent)"); kept = lambda: js(f"JSON.parse(localStorage.getItem('{KEY}'))")
     pick = lambda name: (pg.wait_for_timeout(480), pg.locator('#opts button', has=pg.locator('b', has_text=name)).first.click())
     drag = lambda name, v: pg.locator(f'[name={name}]').fill(str(v)); look = lambda: js('__c.quality()'); start = look()
-    DEF = {'music': 10, 'sfx': 10, 'shake': True, 'bright': False, 'large': False, 'picture': 'auto'}
+    DEF = {'music': 10, 'sfx': 10, 'shake': True, 'bright': False, 'large': False, 'left': False, 'picture': 'auto'}
 
     # opened from the title and from the pause menu, closed back to where it came from
     ok('before anything is changed nothing is written', kept() is None and js('__c.SET') == DEF, js('__c.SET'))
@@ -50,9 +50,9 @@ with browser() as b:
     pg.check('[name=picture][value=fast]')
 
     # kept for everyone, over a reload
-    drag('music', 3); drag('sfx', 0); want = {'music': 3, 'sfx': 0, 'shake': False, 'bright': True, 'large': True, 'picture': 'fast'}; ok('kept apart from the saves', kept() == {'v': 1, **want}, kept())
+    drag('music', 3); drag('sfx', 0); want = {'music': 3, 'sfx': 0, 'shake': False, 'bright': True, 'large': True, 'left': False, 'picture': 'fast'}; ok('kept apart from the saves', kept() == {'v': 1, **want}, kept())
     g.reload(); ok('all are there after a reload', js('__c.SET') == want and look()['lite'] and look()['scale'] <= 1 and size('body') > 20, (js('__c.SET'), look()))
-    pg.click('#gear'); r = js("() => ({ music: +document.querySelector('[name=music]').value, sfx: +document.querySelector('[name=sfx]').value, shake: document.querySelector('[name=shake]').checked, bright: document.querySelector('[name=bright]').checked, large: document.querySelector('[name=large]').checked, picture: document.querySelector('[name=picture]:checked').value })"); ok('and shown as they are', r == want, r); pg.click('#done')
+    pg.click('#gear'); r = js("() => ({ music: +document.querySelector('[name=music]').value, sfx: +document.querySelector('[name=sfx]').value, shake: document.querySelector('[name=shake]').checked, bright: document.querySelector('[name=bright]').checked, large: document.querySelector('[name=large]').checked, left: document.querySelector('[name=left]').checked, picture: document.querySelector('[name=picture]:checked').value })"); ok('and shown as they are', r == want, r); pg.click('#done')
     for bad_, good in (('{"v":1,"music":99,"sfx":4,"shake":"no","bright":1,"large":null,"picture":"toString"}', {**DEF, 'sfx': 4}), ('{"v":2,"music":1}', DEF), ('not json', DEF), ('null', DEF)):
         js("([k, v]) => localStorage.setItem(k, v)", [KEY, bad_]); g.reload(); ok(f'a bad value is left out: {bad_[:28]}', js('__c.SET') == good, js('__c.SET'))
     g.no_errors(); pg.close()

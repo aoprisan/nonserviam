@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0, phase 1 and tasks 2.1 to 2.3 are built. Next is task 2.4.
+Phase 0, phase 1 and tasks 2.1 to 2.4 are built. Next is task 2.5.
 
 ## Phase 0: Solid ground
 
@@ -63,8 +63,8 @@ Phase 0, phase 1 and tasks 2.1 to 2.3 are built. Next is task 2.4.
 | --- | --- | --- |
 | 2.1 | Caps, the level curve, mortal sins, pips. Built | DESIGN, Combat, Growth |
 | 2.2 | Difficulty: Vespers and Compline. Built | DESIGN, Difficulty |
-| 2.3 | Settings, two volumes, pause menu. Built; the left hand comes with 2.4 | DESIGN, Screen; T8 |
-| 2.4 | Gamepad, left hand | DESIGN, Controls |
+| 2.3 | Settings, two volumes, pause menu. Built | DESIGN, Screen; T8 |
+| 2.4 | Gamepad, left hand. Built | DESIGN, Controls |
 | 2.5 | Teaching lines | level 1 |
 | 2.6 | Quality can rise again; fixes from the phone measurement | T9 |
 

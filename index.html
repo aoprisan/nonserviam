@@ -23,7 +23,7 @@ html.large{--k:1.2}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:calc(17px*var(--k))/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 h1,h2,h3{font-family:"Grenze Gotisch",Grenze,serif;font-weight:700;margin:0;line-height:1}
 p{margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
+button:focus-visible,.pad :focus{outline:2px solid var(--holy);outline-offset:3px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -82,6 +82,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 .keys #acts kbd{display:block}
 #bA{right:0;bottom:0;width:92px!important;height:92px!important;padding:22px!important;border-color:var(--blood)!important}
 #b1{right:104px;bottom:4px}#b2{right:84px;bottom:78px}#bD{right:10px;bottom:106px}
+.left #acts{right:auto;left:14px}.left #bA{right:auto;left:0}.left #b1{right:auto;left:104px}.left #b2{right:auto;left:84px}.left #bD{right:auto;left:10px} /* for the left hand, mirrored */
 #joy{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #eadfce44;background:#0004;display:none}
 #joy i{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#eadfce88}
 #use{position:absolute;left:50%;bottom:238px;transform:translateX(-50%);pointer-events:auto;background:var(--panel);border:1px solid var(--holy);color:var(--holy);min-height:46px;padding:6px 20px;font-size:calc(18px*var(--k));white-space:nowrap}
@@ -115,7 +116,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 #set label,#set fieldset{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;border:0;border-bottom:1px solid #5b3a3066;margin:0;padding:4px 0}
 #set input{accent-color:var(--blood);margin:0}#set [type=range]{width:min(220px,50%);height:44px;touch-action:pan-y}#set [type=checkbox]{width:26px;height:26px;flex:none}
 #set :focus-visible{outline:2px solid var(--holy);outline-offset:3px}#set small{display:block;color:var(--dim);font-size:calc(15px*var(--k));line-height:1.25}
-#set fieldset{flex-wrap:wrap}#set legend{float:left;padding:0}#set fieldset div{display:flex}#set fieldset label{position:relative;min-height:44px;padding:4px 13px;border:1px solid var(--line);margin-left:-1px;background:#241110}#set fieldset input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#set fieldset label:has(:checked){background:#7c1815}#set fieldset label:has(:focus-visible){outline:2px solid var(--holy)}
+#set fieldset{flex-wrap:wrap}#set legend{float:left;padding:0}#set fieldset div{display:flex}#set fieldset label{position:relative;min-height:44px;padding:4px 13px;border:1px solid var(--line);margin-left:-1px;background:#241110}#set fieldset input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#set fieldset label:has(:checked){background:#7c1815}#set fieldset label:has(:focus-visible),.pad #set fieldset label:has(:focus){outline:2px solid var(--holy)}
 #done{margin-top:16px}
 </style>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div><div id="far" hidden><h3>The night so far</h3><ul id="got"></ul></div></div></div>
@@ -125,6 +126,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
   <label>The screen shakes<input type="checkbox" name="shake"></label>
   <label><span>Brighter warnings<small>Where a blow will land is drawn in white</small></span><input type="checkbox" name="bright"></label>
   <label>Larger text<input type="checkbox" name="large"></label>
+  <label><span>Left hand<small>On a touch screen: walk on the right, strike on the left</small></span><input type="checkbox" name="left"></label>
   <fieldset><legend>Picture<small>Automatic gives up detail when the game is slow</small></legend><div><label>Automatic<input type="radio" name="picture" value="auto"></label><label>Sharp<input type="radio" name="picture" value="sharp"></label><label>Fast<input type="radio" name="picture" value="fast"></label></div></fieldset>
   <button class="go" id="done">Done</button></div></div>
 

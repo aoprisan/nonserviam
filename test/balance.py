@@ -1,0 +1,24 @@
+"""How hard is each act? The bot plays the whole game a few times as each character; prints the middle run per act.
+Not a pass or fail test. Runs are seeded, so the same code gives the same table: change one number and compare.
+Usage: python3 test/balance.py [runs, default 5] [characters...]"""
+import concurrent.futures, os, statistics
+from lib import *
+NAMES = ['fallen', 'strigoi', 'apostate']
+COLS = [('t', 'time s'), ('deaths', 'deaths'), ('boss', 'boss s'), ('lvl', 'level'), ('max', 'life'), ('pow', 'pow'), ('crit', 'crit')]
+
+def play(job):
+    i, seed = job
+    with browser() as b:
+        srv = serve(); r = Game(b, address(srv, f'index.html?seed={seed}')).js(f'({bot()})({i},1500)'); stop(srv); return i, seed, r
+
+if __name__ == '__main__':
+    args = sys.argv[1:]; runs = int(args.pop(0)) if args and args[0].isdigit() else 5; who = [i for i, n in enumerate(NAMES) if not args or n in args]
+    with concurrent.futures.ProcessPoolExecutor(max(1, min(4, (os.cpu_count() or 2) - 1))) as pool: got = list(pool.map(play, [(i, s) for i in who for s in range(1, runs + 1)]))
+    print(f'Middle of {runs} runs of the bot (seeds 1 to {runs}); deaths are the total over all runs.\n')
+    print('| Character | Act | ' + ' | '.join(h for _, h in COLS) + ' |\n' + '| --- ' * (len(COLS) + 2) + '|')
+    for i in who:
+        for act in (1, 2, 3):
+            rows = [a for j, _, r in got if j == i for a in r['acts'] if a['act'] == act]
+            if rows: print(f'| {NAMES[i]} | {act} | ' + ' | '.join(f"{(sum if k == 'deaths' else statistics.median)(a[k] for a in rows):g}" for k, _ in COLS) + ' |')
+    for i, seed, r in got:
+        if r['t'] == 'TIMEOUT': print(f'\nNot finished: {NAMES[i]}, seed {seed}, act {len(r["acts"]) + 1}, at {[round(v) for v in r["at"]]}')

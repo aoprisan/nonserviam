@@ -1,5 +1,9 @@
 // Textures, shaders, geometry building and character rigs. Everything is procedural.
 const T3 = window.THREE;
+// ?seed=n in the address: chance runs the same way every time, so a run of the bot can be repeated. `play` starts it over.
+const SEED = new URLSearchParams(location.search).get('seed');
+function reseed(n = SEED) { if (n === null) return; let a = n >>> 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } // mulberry32
+reseed();
 const V3 = (x, y, z) => new T3.Vector3(x, y, z);
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const pickOf = a => a[Math.random() * a.length | 0];

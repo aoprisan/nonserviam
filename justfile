@@ -19,6 +19,10 @@ test:
     python3 test/crypt.py
     python3 test/heaven.py
 
+# how hard each act is for the bot: time, deaths and growth per act (python3 test/balance.py 10 fallen for more runs of one)
+balance:
+    python3 test/balance.py
+
 # build the published site in _site/, with offline support switched on
 site:
     python3 tools/build_site.py

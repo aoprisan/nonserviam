@@ -27,5 +27,9 @@ with browser() as b:
     pg.click('#stop'); pg.wait_for_timeout(500); pg.click('#opts button:last-child')
     ok('"Leave" goes to the title and keeps the save', pg.is_visible('#title') and pg.is_hidden('#hud') and pg.inner_text('#begin') == f'Continue at level {lvl}', pg.inner_text('#begin'))
     pg.click('#begin'); js('__c.step(5)'); ok('and the game can be continued', js('__c.G.mode') == 'play' and js('__c.P.lvl') == lvl and not js('__c.G.paused'))
+
+    # ?seed: the same run twice, and another run with another seed
+    srv = serve(); run = lambda n: Game(b, address(srv, f'index.html?seed={n}')).js(f'(() => {{ const r = ({bot()})(1, 60), P = __c.P; return [r.log, r.at, P.xp, P.pow, __c.G.kills]; }})()')
+    one, two, three = run(5), run(5), run(6); ok('?seed repeats a run', one == two and one != three and one[4] > 0, (one, two, three))
     game.no_errors()
 done()

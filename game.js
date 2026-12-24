@@ -388,7 +388,7 @@ const enter = s => { audio(); AC?.resume(); if (!matchMedia('(display-mode: brow
 begin.onclick = () => enter(load(G.sel));
 $('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} has already lived through will be lost.`, [['Keep it', 'Go back', () => { }], ['Begin again', 'Start over at level 1', () => { wipe(G.sel); enter(null); }]]);
 function play(i, s = null) {
-  showcase(false); setAct(1); makePlayer(i); if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
+  reseed();   showcase(false); setAct(1); makePlayer(i); if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
   if (G.act === 1 && (!s || !s.mercy)) { const b = spawn('zealot', -8.6, -18, 0, { neutral: true }); b.dir = .6; G.brother = b; } else if (s?.servant) arm(G.brother = spawn('zealot', P.x, P.z, 0, { neutral: true }));
   ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + `<u></u><kbd>${['J or click', 'Q', 'E'][n]}</kbd>`); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; document.body.classList.toggle('keys', !touch); sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', touch ? 'Drag on the left to walk. Hold the red button to strike.' : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
 }

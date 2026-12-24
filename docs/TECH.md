@@ -50,6 +50,8 @@ Move Acts I to III first, with no change in play. The five test scripts are the 
 
 `ACT` files cannot see `P` or `spawn` directly: those live in the block of `game.js`. That is why `A` exists. `FOE`, `PACKS`, `BOSS`, `ACTS` and `DOORS` are inside that block today. Move them to a new `data.js`, loaded before `world.js`, so that act files can add to them. The functions in `BOSS` use `W` and `P`: change them to take `A`.
 
+**Built (1.1):** `data.js` holds those five and `CL`, `CHORUS`, `FOUNDERS`, `GIFTS`, `VOICES`, `ENDS`, `BOONS`, `SINS`. `BOSS` takes `A`, which so far has only `G`, `W` and `P`; 1.2 adds the rest.
+
 Load order afterwards: three, art, rig, data, world, crypt, heaven, archive, pit, village, prime, game.
 
 **In the level files the data block is written for that arrangement.** `W` in `open: () => W...` and `p` in `at: p => ...` are as in the code today; when `BOSS` takes `A`, write `open: A => A.W...`.

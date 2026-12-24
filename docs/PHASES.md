@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0 is built. Next is phase 1.
+Phase 0 and task 1.1 are built. Next is task 1.2.
 
 ## Phase 0: Solid ground
 
@@ -43,7 +43,7 @@ Phase 0 is built. Next is phase 1.
 
 | Task | What | Reference |
 | --- | --- | --- |
-| 1.1 | `data.js`; tables moved, values unchanged | T1 |
+| 1.1 | `data.js`; tables moved, values unchanged. Built | T1 |
 | 1.2 | `ACT` registry and `A`; move Act I | T1 |
 | 1.3 | Move Acts II and III | T1 |
 | 1.4 | Build acts when needed; dispose of old ones | T2 |

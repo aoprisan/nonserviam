@@ -1,8 +1,8 @@
 # Nonserviam: notes for Claude Code
 
-- Plain browser scripts loaded in order: three, art, rig, world, crypt, heaven, game. Top-level names are shared globals; `game.js` is wrapped in a block. No bundler.
+- Plain browser scripts loaded in order: three, art, rig, data, world, crypt, heaven, game. Top-level names are shared globals; `game.js` is wrapped in a block. No bundler.
 - Units are metres, north is -z, characters face +z at rotation 0.
-- Tuning lives at the top of `game.js`: `CL` (players), `FOE` (enemies), `PACKS` (encounters), `BOONS`, `SINS`; for the undercroft also `FOUNDERS` (coffin ambushes), `GIFTS`, `BOSS`, `ACTS`; for the third act `CHORUS`, `VOICES`, `ENDS`. `DOORS` is what is said between acts. Not there but inside functions: the rites (`rite`), the bosses' attacks (`seraph`, `saint`, `mirror`), the level curve (`gainXP`) and the damage of the sun (`gaze`).
+- Tuning lives in `data.js`: `CL` (players), `FOE` (enemies), `PACKS` (encounters), `BOONS`, `SINS`; for the undercroft also `FOUNDERS` (coffin ambushes), `GIFTS`, `BOSS`, `ACTS`; for the third act `CHORUS`, `VOICES`, `ENDS`. `DOORS` is what is said between acts. A table entry that depends on the game is a function of `A` (`G`, `W`, `P`), built in `game.js`. Not in `data.js` but inside functions of `game.js`: the rites (`rite`), the bosses' attacks (`seraph`, `saint`, `mirror`), the level curve (`gainXP`) and the damage of the sun (`gaze`).
 - Walkable space is the union of `ROOMS` in `world.js`; the porch, sanctuary, gate, tomb, last bridge and throne count only when opened. Obstacles are `W.obst`.
 - Three acts share one space: the church (`W.church`, z > -80), the undercroft (`W.crypt`, `crypt.js`, z -149 to -251) and the islands (`W.heaven`, `heaven.js`, z < -300). `G.act` says which is live, `setAct` shows one and hides the others, and only the live act's `PACKS` (those with its `act`; none means 1) are spawned. Another act needs an entry in `ACTS`, `DOORS` and `BOSS`, its rooms, and a branch in `objective`, `usable` and `visuals`.
 - A new enemy can reuse a body: `model`, `gear`, `tint`, `bleach` and `halo` in `FOE`. The wheel has no bones: `wheelRig` in `rig.js`.

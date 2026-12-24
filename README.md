@@ -38,10 +38,11 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `index.html` | Page, HUD, styles |
 | `art.js` | Geometry builder, texture loading, materials, reflections, post-processing |
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
+| `data.js` | Tables: characters, enemies, encounters, bosses, gifts, sins, and what is said |
 | `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
 | `crypt.js` | The undercroft |
 | `heaven.js` | The islands behind the last door |
-| `game.js` | Characters, enemies, combat, boss, story, input, sound, camera, loop |
+| `game.js` | Combat, how enemies and bosses fight, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |

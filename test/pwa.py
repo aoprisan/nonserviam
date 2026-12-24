@@ -1,6 +1,6 @@
 """Tests the published build: it installs, runs with the server gone, keeps progress, and updates.
-Parts: offline, saves, story, update. Names as arguments limit it to those, so they can run at the same time."""
-import functools, http.server, pathlib, sys, tempfile, threading
+Parts: offline, saves, old, story, update. Names as arguments limit it to those, so they can run at the same time."""
+import functools, http.server, json, pathlib, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(root / 'tools'))
 import build_site
@@ -41,6 +41,20 @@ def run(b, part):
         ok('at the last altar', pg.evaluate('__c.P.x === __c.G.cp.x && __c.P.z === __c.G.cp.z && __c.P.hp === __c.P.max'))
         again(pg); r = pg.evaluate(f'({bot})(1,900,true)'); ok('a continued game can be finished', r['t'] != 'TIMEOUT', r)
         ok('finishing clears the save', pg.evaluate('__c.load(1)') is None)
+    if part == 'old':
+        # saves written by the game before phase 0, one from each act: test/saves/ is never regenerated
+        for i, (f, lvl, act, seen) in enumerate([('act1-fallen', 7, 1, 1), ('act2-strigoi', 9, 2, 0), ('act3-apostate', 13, 3, 4)]):
+            raw = (root / f'test/saves/{f}.json').read_text().strip(); old = json.loads(raw); key = 'nonserviam.save.' + f.split('-')[1]
+            pg.evaluate("([k, v]) => { __c.G.mode = 'title'; localStorage.clear(); localStorage.setItem(k, v); }", [key, raw]); again(pg)
+            ok(f'{f}: the title offers it', pg.inner_text('#begin') == f'Continue at level {lvl}', pg.inner_text('#begin')); pg.click('#begin')
+            z = pg.evaluate(f'(() => {{ const g = ({STATE})(), c = __c; return {{ ...g, act: c.G.act, falls: c.G.falls, stats: Object.fromEntries(c.KEEP.map(k => [k, c.P[k]])) }}; }})()')
+            ok(f'{f}: nothing is lost', z['act'] == act and z['stats'] == old['p'] and z['sins'] == old['sins'] and z['kills'] == old['kills'] and z['falls'] == 0 and z['cp'] == old['cp'] and sorted(z['foes']) == sorted(old['alive']) and len(z['foes']) == seen, z)
+            ok(f'{f}: it can be played and saved', pg.evaluate(f'(() => {{ __c.step(30); __c.save(); return __c.G.mode === "play" && __c.load({i}).act === {act}; }})()'))
+        # what a later version may do to them
+        ok('a stat added later takes its default', pg.evaluate("() => { const c = __c; c.KEEP.push('luck'); const none = c.load(2); c.KEEP_DEF.luck = 2; const s = c.load(2); return none === null && s.p.luck === 2 && s.p.lvl === 13; }"))
+        ok('and is kept once it is there', pg.evaluate("() => { const c = __c; c.P.luck = 5; c.save(); return c.load(2).p.luck === 5; }"))
+        pg.evaluate("() => { const k = 'nonserviam.save.apostate', s = JSON.parse(localStorage.getItem(k)); s.act = 99; __c.G.mode = 'title'; localStorage.setItem(k, JSON.stringify(s)); }"); again(pg)
+        ok('a save from a later game is ignored, not deleted', pg.inner_text('#begin') == 'Go to the cathedral' and pg.evaluate("JSON.parse(localStorage.getItem('nonserviam.save.apostate')).act") == 99)
     if part == 'story':
         # penitent, owed sins, seal: set up directly, since the bot reaches them only by chance
         again(pg)
@@ -66,6 +80,6 @@ def run(b, part):
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    for part in sys.argv[1:] or ['offline', 'saves', 'story', 'update']: run(b, part)
+    for part in sys.argv[1:] or ['offline', 'saves', 'old', 'story', 'update']: run(b, part)
     b.close()
 tmp.cleanup(); raise SystemExit(bad)

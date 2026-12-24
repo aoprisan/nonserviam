@@ -12,7 +12,7 @@
 - `models.json` is generated. Change `tools/models.py`, never the file. Bones and their order are `BONES` in `rig.js` and `B` in `models.py`; keep them equal.
 - Walls between camera and player are cut in the shader (`cutaway` in `art.js`).
 - Phones: the loop lowers resolution, then ambient occlusion, then shadows. Keep enemies near 15k triangles.
-- Saves: `save()`/`load()`/`restore()` in `game.js`, one per character. Set `G.dirty = true` after changing anything that must last. A new lasting player stat goes in `KEEP`. Enemies are saved by their place in `PACKS`; only append to it. New save fields need a default for saves without them; raise `SAVE_V` only if an old save cannot be read (it is then ignored).
+- Saves: `save()`/`load()`/`restore()` in `game.js`, one per character. Set `G.dirty = true` after changing anything that must last. A new lasting player stat goes in `KEEP`, with its starting value in `KEEP_DEF` so that older saves still load. Enemies are saved by their place in `PACKS`; only append to it. New save fields need a default for saves without them; raise `SAVE_V` only if an old save cannot be read (it is then ignored). `test/saves/` holds real old saves that must keep loading; add to it, never rewrite it.
 - `sw.js` in the repo has an empty `FILES` and is network-first, so edits show at once. `tools/build_site.py` builds `_site/` and fills in the hashes; only that build is cache-first. A new kind of shipped file or folder goes in `SHIP` there. Load nothing from other sites: it would be missing offline.
 - In the story, "Compline" is the name of the prayer hour, not the game. Leave it in the dialogue.
 - After changing logic run `just check` and `just test`.

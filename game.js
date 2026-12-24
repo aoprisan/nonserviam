@@ -361,14 +361,15 @@ function objective() { if (!P) return ['', null];
 
 /* ================= saved progress =================
    One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the seraph start afresh. */
-const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], saveKey = i => 'nonserviam.save.' + CL[i].id;
+// A stat added to KEEP later needs its starting value in KEEP_DEF: saves without it get that.
+const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => 'nonserviam.save.' + CL[i].id;
 function save() {
   G.dirty = false; if (!P || G.over || (G.mode !== 'play' && G.mode !== 'dead' && !G.next)) return; const b = G.brother, act = G.next || G.act; // once a boss is dead the save already stands in the next act
   const s = { v: SAVE_V, act, cell: G.cell || '', open: W.coffins.filter(c => c.state === 2).map(c => c.id), hymns: W.hymns.filter(h => h.state === 2).map(h => h.id), at: Date.now(), p: Object.fromEntries(KEEP.map(k => [k, P[k]])), sins: P.sins, cp: G.next ? ACTS[act] : G.cp, kills: G.kills, falls: G.next ? 0 : G.falls, mercy: G.mercy, servant: G.mercy === 'turn' && !!b && !b.dead, inside: G.inside ? 1 : 0, snuffed: W.altars.filter(a => !a.on).map(a => a.id), alive: G.next ? PACKS.flatMap((p, i) => p.act === act ? p.u.map((_, k) => i + '.' + k) : []) : G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) };
   try { localStorage.setItem(saveKey(CL.findIndex(c => c.id === P.cls)), JSON.stringify(s)); } catch (e) { console.warn('Progress not saved:', e); }
 }
 function load(i) { // a save that is damaged or from another version counts as none
-  try { const s = JSON.parse(localStorage.getItem(saveKey(i))); return s.v === SAVE_V && [...KEEP.map(k => s.p[k]), s.at, s.cp.x, s.cp.z, s.kills, s.falls ?? 0].every(Number.isFinite) && Object.values(s.sins).every(Number.isFinite) && Array.isArray(s.snuffed) && Array.isArray(s.alive) && ACTS[s.act ?? 1] && Array.isArray(s.open ?? []) && Array.isArray(s.hymns ?? []) ? s : null; } catch { return null; }
+  try { const s = JSON.parse(localStorage.getItem(saveKey(i))); s.p = { ...KEEP_DEF, ...s.p }; return s.v === SAVE_V && [...KEEP.map(k => s.p[k]), s.at, s.cp.x, s.cp.z, s.kills, s.falls ?? 0].every(Number.isFinite) && Object.values(s.sins).every(Number.isFinite) && Array.isArray(s.snuffed) && Array.isArray(s.alive) && ACTS[s.act ?? 1] && Array.isArray(s.open ?? []) && Array.isArray(s.hymns ?? []) ? s : null; } catch { return null; }
 }
 function wipe(i) { try { localStorage.removeItem(saveKey(i)); } catch { } }
 function restore(s) { // after makePlayer, before anyone is spawned
@@ -481,6 +482,6 @@ function measure(raw, cpu) { // ?perf in the address: once a second, what a fram
 let last = 0, slow = 0, frames = 0, hold = false;
 function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); if (raw < .2) { frames++; slow += raw; if (frames >= 50) { const a = slow / frames; if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8 && moon.castShadow) { moon.castShadow = false; } resize(); } frames = 0; slow = 0; } } }
 addEventListener('resize', resize); resize(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
-window.__c = { G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing, shaded, GAZE, info: () => R.info, CL };
+window.__c = { G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing, shaded, GAZE, KEEP, KEEP_DEF, info: () => R.info, CL };
 }
 }

@@ -39,7 +39,7 @@ Clearing the site's data deletes saves. They do not move between devices.
 | `art.js` | Geometry builder, texture loading, materials, reflections, post-processing |
 | `rig.js` | Model loading, wings, weapons, skeleton, animation |
 | `data.js` | Tables: characters, enemies, encounters, bosses, gifts, sins, and what is said |
-| `world.js` | Graveyard, cathedral, lights, flames, mist, sky |
+| `world.js` | The first act and its rules: graveyard, cathedral, lights, flames, mist, sky |
 | `crypt.js` | The undercroft |
 | `heaven.js` | The islands behind the last door |
 | `game.js` | Combat, how enemies and bosses fight, story, input, sound, camera, loop |

@@ -1,5 +1,6 @@
 // The graveyard, the cathedral, and its lights. North is -z. Units are metres.
 const ROOMS = { yard: [-15.5, 15.5, 9.6, 44], porch: [-1.9, 1.9, 5, 11], nave: [-11, 11, -35, 7], trans: [-29, 29, -49.5, -34.5], sanct: [-11, 11, -78, -48] };
+const ACT = {}; // the rules of each act, by number; docs/TECH.md, T1. Each act's file adds its own, and game.js calls the live one with A
 const ALTARS = [
   { id: 0, x: 0, z: 17, name: 'Shrine of the Pilgrims' }, { id: 1, x: -25.5, z: -42, name: 'Chapel of the Martyrs' }, { id: 2, x: 25.5, z: -42, name: 'Chapel of the Choir' }];
 function buildWorld(root) { // the graveyard and cathedral go in W.church, the undercroft in W.crypt, the islands in W.heaven; the game shows one at a time
@@ -124,3 +125,50 @@ function buildWorld(root) { // the graveyard and cathedral go in W.church, the u
     vec2 q=n.xz/(n.y+.22);float cl=smoothstep(.42,.8,fb(q*1.3+uTime*.012));c=mix(c,vec3(.024,.028,.038)+mc*pow(max(m,0.),12.)*.16,cl*.8*smoothstep(.0,.16,y));c*=smoothstep(-.12,.02,n.y);gl_FragColor=vec4(c,1.);}` })); W.sky.position.z = 0; root.add(W.sky);
   return W;
 }
+
+/* ================= Act I: the rules of the graveyard and the cathedral ================= */
+function snuff(A, q) { const { G, W, P, say, dialog, after, emit, mark, burst, sfx } = A; const b = BOONS[q.id]; dialog(q.name, b.h, b.o.map(([a, d, f]) => [a, d, () => { f(P); q.on = false; G.altars++; G.dirty = true; G.cp = { x: q.x, z: q.z + (q.id ? 0 : 2.5) }; if (q.id) G.cp.x -= Math.sign(q.x) * 3; sfx('bell'); G.shake = .7; burst(q.x, q.z, '#ff3018', 220); emit(0, 120, q.x, 1.8, q.z, { c: '#ff3a18', s: 5, y1: 7, t: 1.3, z: .34 }); mark(q.x, q.z, { k: 2, r: 13, dur: 1, c: '#ff3018' });
+  if (!q.id) { W.doorOpen = true; after(1, () => { sfx('boom'); say('The doors give way', 'Inside, they are singing louder.'); }); } else if (G.altars === 3) { after(1.2, () => { sfx('boom'); W.sealOpen = true; G.shake = .8; say('The seal is broken', 'Something under the rose window opens its eyes.'); }); } else say('A light goes out', 'One more, across the transept.'); }])); }
+function talk(A) { const { G, P, say, dialog, kill, sfx, gainXP, arm } = A; const b = G.brother; dialog('The penitent', 'A novice kneels where the others left him, chained for doubting. He looks at you and does not scream. “I prayed for someone to come,” he says.', [['Devour him', 'Heal fully and gain experience', () => { b.done = true; G.mercy = 'devour'; P.hp = P.max; kill(b); gainXP(40); say('He forgives you', 'It tastes of nothing.'); }], ['Give him a sword', 'He rises as your servant for the rest of the night', () => { G.mercy = 'turn'; arm(b); sfx('bell'); say('He takes your name', '“Show me where they are.”'); }], ['Break the chain', 'Let him go. You gain nothing', () => { b.done = true; G.mercy = 'spare'; b.leave = walkOut; G.dirty = true; say('He runs for the doors', 'He looks back once.'); }]]); }
+function walkOut(A, e, dt) { e.dir += A.wrap(A.ang(e, { x: 0, z: e.z > 2 ? 40 : 6 }) - e.dir) * dt * 5; A.step(e, 5 * dt); e.mv = 1; if (e.z > 8) e.gone = true; } // the freed penitent
+function seraph(A, e, dt, sl) {
+  const { G, P, say, spawn, hurt, after, emit, mark, slash, sfx, pillar, shoot, dist, ang, wrap, move, step } = A;
+  if (G.intro) { e.mv = 0; return; } const d = dist(e, P), a = ang(e, P), ph = e.hp > e.max * .66 ? 1 : e.hp > e.max * .33 ? 2 : 3;
+  if (ph !== e.ph3) { if (e.ph3) { sfx('bell'); say(ph === 2 ? 'The choir answers' : 'The seraph burns', ph === 2 ? '“Host of heaven, to me.”' : '“Then we fall together.”'); mark(e.x, e.z, { k: 2, r: 9, dur: .7, c: '#ffd98a' }); for (const s of [-1, 1]) spawn(ph === 2 ? 'angel' : 'templar', s * 8, -60, 1, { awake: true }); } e.ph3 = ph; }
+  if (e.atk >= 0) {
+    e.mv = 0; e.atk += dt / e.dur * sl; if (e.mvk === 'sweep' && e.atk < .35) e.dir += wrap(a - e.dir) * dt * 5;
+    if (!e.done && e.atk > .5) { e.done = true; const s = Math.sin(e.dir), c = Math.cos(e.dir);
+      if (e.mvk === 'sweep') { sfx('swing'); sfx('boom'); slash(e.x, e.z, e.dir, 5.4, '#ffd070', e.combo === 1, 1.4); G.shake = .4; for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead && dist(e, q) < 5.3 && Math.abs(wrap(ang(e, q) - e.dir)) < 1.3) hurt(q, e.dmg, e); }
+      if (e.mvk === 'spears') { sfx('holy'); const n = ph + 2; for (let k = -n; k <= n; k++) { const b = e.dir + k * .2; shoot({ x: e.x + s, z: e.z + c, vx: Math.sin(b) * 10, vz: Math.cos(b) * 10, side: 1, dmg: 22, c: '#ffcf6a', life: 2.6, sz: 1.5 }); } }
+      if (e.mvk === 'ring') { sfx('boom'); mark(e.x, e.z, { k: 2, r: 16, dur: 1.7, c: '#ffcf70' }); G.zones.push({ kind: 'ring', x: e.x, z: e.z, t: 1.7, T: 1.7, R: 16 }); } }
+    if (e.mvk === 'charge' && e.atk > .5 && e.atk < .82) { step(e, 26 * dt); emit(0, 3, e.x, 1, e.z, { c: '#ffd98a', s: 1, z: .4 }); if (!e.hitc && dist(e, P) < 2.1) { e.hitc = true; hurt(P, 38, e); } } if (e.atk >= 1) { e.atk = -1; e.cd = rnd(.5, 1.1) / (1 + ph * .15); } return;
+  }
+  e.cd -= dt * sl; e.dir += wrap(a - e.dir) * Math.min(1, dt * 4); e.mv = d > 4 ? 1 : 0; if (d > 4) move(e, Math.sin(a) * e.spd * sl * dt, Math.cos(a) * e.spd * sl * dt);
+  if (e.cd <= 0) { const o = d < 5 ? ['sweep', 'sweep', 'pillars', ph > 2 ? 'ring' : 'spears'] : ['spears', 'charge', 'pillars', ph > 1 ? 'ring' : 'charge']; let k = pickOf(o); if (k === e.mvk) k = pickOf(o); e.mvk = k; e.atk = 0; e.done = false; e.hitc = false; e.cast = k !== 'sweep' && k !== 'charge'; e.combo = Math.random() * 2 | 0; e.dir = a; e.dur = k === 'charge' ? 1.7 : 1.5;
+    if (k === 'sweep') mark(e.x + Math.sin(a) * 2.4, e.z + Math.cos(a) * 2.4, { r: 3.1, dur: .75, c: '#ffb648' }); if (k === 'charge') mark(e.x + Math.sin(a) * 7, e.z + Math.cos(a) * 7, { k: 1, w: 3, l: 14, a: a + Math.PI, dur: .85, c: '#ffb648' }); if (k === 'pillars') { pillar(P.x, P.z); for (let i = 0; i < 4 + ph * 2; i++) after(i * .16, () => { const x = clamp(P.x + rnd(-6, 6), -10, 10), z = clamp(P.z + rnd(-6, 6), -73, -50); pillar(x, z); }); } }
+}
+const RED = new T3.Color(.95, .42, .34); // the glass, once the altars are out
+ACT[1] = {
+  group: ['church', 'sky'],
+  look: { // f: where the player is; the graveyard (z > 9) is lit from the north and brighter
+    moon: ['#b4c6ee', '#d8a898', .7], moonI: 2.6, moonAt: (A, f) => [-16, 30, f.z > 9 ? -22 : 6], hemi: ['#7482a4', '#80615c', .8], hemiI: (A, f) => f.z > 9 ? 1.7 : .85,
+    fog: ['#0b0d16', '#0f0807', 1], fogD: .024, lightK: (A, f) => f.z > 9 ? 1.1 : .72, sin: A => A.G.altars / 3 * .85 },
+  chords: [[73.42, 146.83, 220, 293.66, 349.23], [58.27, 146.83, 233.08, 293.66, 466.16], [49, 146.83, 196, 233.08, 392], [55, 138.59, 220, 277.18, 329.63], [73.42, 174.61, 220, 293.66, 440], [51.91, 155.56, 207.65, 311.13, 415.3], [49, 155.56, 196, 233.08, 311.13], [55, 164.81, 207.65, 277.18, 329.63]], // D minor
+  locked: ({ W }, k) => k === 'porch' && !W.doorOpen || k === 'sanct' && !W.sealOpen,
+  enter(A, s) { if (s?.mercy) return; const b = A.spawn('zealot', -8.6, -18, 0, { neutral: true }); b.dir = .6; A.G.brother = b; },
+  objective(A) { const { G, W, P, dist } = A;
+    if (!W.doorOpen) return ['Put out the pilgrims’ light', W.altars[0]]; if (!W.sealOpen) { const l = W.altars.filter(a => a.on).sort((a, b) => dist(P, a) - dist(P, b)); return [`Put out the altar lights in the transept, ${G.altars - 1} of 2`, P.z > 4 ? { x: 0, z: 0 } : P.z > -34 && l[0] ? { x: 0, z: -40 } : l[0]]; } if (G.boss) return ['Kill the seraph', G.boss]; return ['Go up to the sanctuary', { x: 0, z: -58 }]; },
+  usable(A) { const { G, W, P, dist, guard } = A;
+    for (const q of W.altars) if (q.on && Math.hypot(P.x - q.x, P.z - q.z) < 3) return guard(q.id) ? { t: 'Silence the guardians first', no: 1 } : { t: 'Snuff the altar light', f: () => snuff(A, q) };
+    const b = G.brother; return b && !b.done && dist(P, b) < 2.6 ? { t: 'Speak to the penitent', f: () => talk(A) } : null; },
+  update(A) { const { G, W, P, say } = A; if (W.doorOpen && !G.inside && P.z < 5) { G.inside = 1; say('The Cathedral of Saint Aurel', 'Two altars still burn in the transept.'); } },
+  visuals(A, dt, tt) { const { G, W } = A;
+    for (const q of W.altars) { q.lit += ((q.on ? 1 : 0) - q.lit) * Math.min(1, dt * 1.5); q.bm.uniforms.uL.value = q.lit; q.L.col = q.on ? '#ffd080' : '#ff2414'; q.mon.rotation.y = tt * .5; q.mon.rotation.z += ((q.on ? 0 : Math.PI) - q.mon.rotation.z) * Math.min(1, dt * 2); q.mon.position.y = 1.23 + (1 - q.lit) * 1.25; }
+    W.doors.forEach((d, i) => { const w = W.doorOpen ? (i ? -1.75 : 1.75) : 0; d.rotation.y += (w - d.rotation.y) * Math.min(1, dt * 1.6); }); const uk = W.sealMat.uniforms.uK; uk.value += ((W.sealOpen ? 1 : 0) - uk.value) * Math.min(1, dt * 1.4); W.seal.visible = uk.value < .98;
+    W.glass.forEach(m => m.color.setScalar(1.05).lerp(RED, G.sin)); },
+  boss: { seraph },
+  woke(A, b) { const { G, say, after, sfx } = A; if (G.mercy === 'spare') after(5, () => { if (!b.dead && G.boss === b) { b.hp -= b.max * .15; b.mat.u.uFlash.value = 1; sfx('bell'); G.shake = .5; say('The bell rings wrong', 'High in the tower, the novice has cut the rope. The seraph falters.'); } }); }, // the freed penitent helps
+  save: ({ G, W }) => ({ inside: G.inside ? 1 : 0, snuffed: W.altars.filter(a => !a.on).map(a => a.id) }),
+  restore({ G, W }, s) { G.inside = s.inside; G.altars = s.snuffed.length; for (const q of W.altars) if (s.snuffed.includes(q.id)) { q.on = false; q.lit = 0; } W.doorOpen = !W.altars[0].on; W.sealOpen = W.altars.every(a => !a.on); },
+  reset({ G, W }) { G.altars = G.inside = 0; G.brother = null; W.doorOpen = W.sealOpen = false; W.sealMat.uniforms.uK.value = 0; for (const q of W.altars) { q.on = true; q.lit = 1; } }
+};

@@ -50,7 +50,9 @@ Move Acts I to III first, with no change in play. The five test scripts are the 
 
 `ACT` files cannot see `P` or `spawn` directly: those live in the block of `game.js`. That is why `A` exists. `FOE`, `PACKS`, `BOSS`, `ACTS` and `DOORS` are inside that block today. Move them to a new `data.js`, loaded before `world.js`, so that act files can add to them. The functions in `BOSS` use `W` and `P`: change them to take `A`.
 
-**Built (1.1):** `data.js` holds those five and `CL`, `CHORUS`, `FOUNDERS`, `GIFTS`, `VOICES`, `ENDS`, `BOONS`, `SINS`. `BOSS` takes `A`, which so far has only `G`, `W` and `P`; 1.2 adds the rest.
+**Built (1.2):** `ACT` in `world.js`, with Act I in `ACT[1]` below its geometry; `A` in `game.js`, also on `window.__c`. Acts II and III are still branches in `game.js` until 1.3. Differences from the plan: `locked` takes `(A, room)`; `group` is a list; `look` has colours as `[from, to, how far]` turned by `G.sin`, and entries may be functions of `(A, f)`, `f` being where the player is; `woke(A, boss)` is called when the boss appears; what the first three acts save goes straight into the save, not into `st`, so that old saves stay valid; `enter` gets the save as its second argument and is called by `play` only (`descend` when an act needs it). `OBST` comes with 1.4.
+
+**Built (1.1):** `data.js` holds those five and `CL`, `CHORUS`, `FOUNDERS`, `GIFTS`, `VOICES`, `ENDS`, `BOONS`, `SINS`. `BOSS` takes `A`.
 
 Load order afterwards: three, art, rig, data, world, crypt, heaven, archive, pit, village, prime, game.
 

@@ -1,7 +1,7 @@
 (cls, maxT, resume, diff) => { // plays the whole game; used by play.py and balance.py. Acts are taught in ROUTE.
 const c = __c, G = c.G, W = c.W, inp = c.inp, DT = 1 / 30;
 if (G.mode !== 'title') location.reload();
-c.play(cls, resume ? c.load(cls) : null, diff); let hymn; // the choir being spoken over, as the frame began
+c.play(cls, resume ? c.load(cls) : null, diff); let plan; let hymn; // the choir being spoken over, as the frame began
 
 /* Where to go in each act while nobody is near: the first rule whose test holds gives the point to walk to. In a rule, s is
    { P, x: how far from the middle, side: -1 or 1, ... what the act's `see` adds }. A rule without a test always holds. */
@@ -59,7 +59,10 @@ const ROUTE = {
     [s => s.P.z > -746, s => s.x > 5 && s.P.z < -706.5 && s.P.z > -732 ? [s.P.x, -733] : s.x > 2 && s.P.z < -720 ? [0, -732.5] : [0, -748]],
     [null, s => [0, -756]] ],
     must(P) { // off the grates before they burn: to the nearest edge
-      for (const f of W.fires) for (const [x0, x1, z0, z1] of BREATH[f.room][f.i]) if (P.x > x0 - .1 && P.x < x1 + .1 && P.z > z0 - .1 && P.z < z1 + .1) { const free = (x, z) => c.A.inRoom(x, z), o = [[x0 - .6, P.z], [x1 + .6, P.z], [P.x, z0 - .6], [P.x, z1 + .6]].filter(q => free(...q)).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z)); if (o.length) return o[0]; } return null; } }
+      for (const f of W.fires) for (const [x0, x1, z0, z1] of BREATH[f.room][f.i]) if (P.x > x0 - .1 && P.x < x1 + .1 && P.z > z0 - .1 && P.z < z1 + .1) { const free = (x, z) => c.A.inRoom(x, z), o = [[x0 - .6, P.z], [x1 + .6, P.z], [P.x, z0 - .6], [P.x, z1 + .6]].filter(q => free(...q)).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z)); if (o.length) return o[0]; } return null; } },
+  6: { see: P => { plan ??= Math.random() < .5 ? [0, 3] : [0, 2, 1]; const h = plan.find(i => !G.told.doors?.[i]), shut = !hillOpen(c.A); return { to: !shut ? null : h !== undefined ? HOUSES[h] : HOUSES[3] }; }, rules: [ // quietly by the widow and the miller, or loudly through three doors
+    [s => s.to, s => { const q = c.A.way(s.P, { x: s.to.x - Math.sign(s.to.x) * (s.to.x === 26 ? 0 : .9), z: s.to.z + (s.to.x === 26 ? .9 : 0) }); return [q.x, q.z]; }],
+    [null, s => { const q = c.A.way(s.P, { x: 0, z: -948 }); return [q.x, q.z]; }] ] }
 };
 const route = P => { const R = ROUTE[G.act], s = { P, x: Math.abs(P.x), side: Math.sign(P.x), ...R.see?.(P) }; return R.rules.find(([when]) => !when || when(s))[1](s); };
 
@@ -70,7 +73,7 @@ while (t < maxT) {
   if (!document.getElementById('dlg').hidden) { // any choice will do
     const h = document.getElementById('dh').textContent; if (G.next) reached[G.next] ??= Math.round(t); log.push(Math.round(t) + ' ' + h + ' L' + P.lvl + ' hp' + Math.round(P.hp));
     if (G.mode === 'won' && acts.length < G.act) mark(); if (h === 'Compline is over') return { log, acts, deaths, reached, cell: G.cell, t: Math.round(t), bt, kills: G.kills, lvl: P.lvl };
-    G.dlgAt = 0; const o = document.querySelectorAll('#opts button'), pick = Math.random() * o.length | 0; o[h === 'The empty chair' ? 2 : pick].click(); /* from the chair, always on */ c.tick(DT); t += DT; continue;
+    G.dlgAt = 0; const o = document.querySelectorAll('#opts button'), pick = Math.random() * o.length | 0; o[h === 'The empty chair' ? 2 : HOUSES.some(q => q.name === h) ? (plan?.length > 2 ? 1 : 0) : pick].click(); /* from the chair, always on */ c.tick(DT); t += DT; continue;
   }
   if (G.mode === 'dead' && was !== 'dead') { deaths++; log.push(Math.round(t) + ' DEATH z' + Math.round(P.z) + (G.boss ? ' boss ' + Math.round(G.boss.hp) : '')); } was = G.mode; if (G.boss) bt += DT;
 

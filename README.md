@@ -7,6 +7,7 @@ A dark gothic 3D action RPG for the browser. You play one of the damned and take
 - Act III: behind the last door. Hold your ground to silence two choirs, hide behind the stones when the black sun looks, and meet the one you would have been. Three endings for each character, or get up from the chair and go on.
 - Act IV: under the chair, an archive of every prayer that nobody opened. Paper shuts the way, and paper burns: take a lantern, and choose what to spend it on.
 - Act V: down the chute, to what the paper is burned for. The floor breathes fire in time, a barge crosses the river, and everyone you have killed tonight is standing in line.
+- Act VI: out of the well, into the village, before light. Knock at the doors or break them, be quiet or be heard, and find a way up the hill.
 Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
 
 ## Run
@@ -48,11 +49,12 @@ Clearing the site's data deletes saves and settings. They do not move between de
 | `heaven.js` | The islands behind the last door and their rules |
 | `archive.js` | The archive under the chair and its rules |
 | `pit.js` | The furnace and its rules |
+| `village.js` | The village and its rules |
 | `game.js` | Combat, how enemies and bosses fight, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
 | `tools/` | Scripts that build those assets, the icons and the published site |
-| `test/` | A bot that plays the game through, tests of offline play, saves and updates, of controls and pausing, and of the second to fifth acts; `lib.py` is what they share, `saves/` holds old saves that must keep loading |
+| `test/` | A bot that plays the game through, tests of offline play, saves and updates, of controls and pausing, and of the second to sixth acts; `lib.py` is what they share, `saves/` holds old saves that must keep loading |
 | `docs/` | The design of the full game and the plan for building it |
 
 ## Controls

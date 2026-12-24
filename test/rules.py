@@ -29,6 +29,9 @@ with browser() as b:
     ok('not from too far away; a cantor can wake it too', r == [True, True], r)
     r = js('() => { ' + FALLEN + 'c.hurt(e, 1e4, null, { rite: 1 }); return e.dead; }'); ok('a rite ends it where it lies', r, r)
 
+    r = js('''() => { const c = __c; bare(1, 2); go(24, -191); const list = [-.9, 0, .9].map(x => c.mk('cantor', 24 + x, -203.9, 1, { awake: true, spd: 0, dmg: 0, cd: 1e9, song: 1e9 })).concat(c.mk('buried', 24, -203, 1, { awake: true, spd: 0, dmg: 0, cd: 1e9 })); c.step(90); return list.map(e => [e.x, e.z, c.A.inRoom(e.x, e.z)]); }''')
+    ok('a crowd never pushes one of its own through a wall', all(q[2] for q in r), r)
+
     r = js('''() => { const c = __c, n = PACKS.length; PACKS.push({ at: () => false, u: [['zealot', 0, 30], ['templar', 1, 30, { hp: 800, sc: 1.4, link: 3 }]] }); c.play(1); const [a, b] = c.G.ents.filter(e => e.pack === n);
         const plain = a.hp === 64 && a.link === undefined; c.hurt(a, 1e6, null); c.save(); c.G.ents.length = 0; c.play(1, c.load(1)); const back = c.G.ents.filter(e => e.pack === n).map(e => [e.type, e.hp, e.max, e.sc, e.link, e.slot === n + '.1']); PACKS.pop(); return [plain, [b.hp, b.max, b.sc, b.link], back]; }''')
     ok('a pack can change one enemy, and a save keeps it', r[0] and r[1] == [800, 800, 1.4, 3] and r[2] == [['templar', 800, 800, 1.4, 3, True]], r)

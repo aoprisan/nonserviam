@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 4 are built. Next is phase 5.
+Phases 0 to 5 are built; phase 5 is not published yet. Next is phase 6.
 
 ## Phase 0: Solid ground
 
@@ -116,17 +116,19 @@ Phases 0 to 4 are built. Next is phase 5.
 
 | Task | What |
 | --- | --- |
-| 5.1 | `village.js`: rooms, houses, light, sound |
-| 5.2 | Alarm, mobs, the gate |
-| 5.3 | Villager, hunter, crier: gear, `call`, `aimed` |
-| 5.4 | Five doors and the four texts of the mother |
-| 5.5 | Group boss, the vigil |
-| 5.6 | Vow for rite 2; bot routes, quiet and loud; `test/act6.py` |
+| 5.1 | `village.js`: rooms, houses, light, sound. Built |
+| 5.2 | Alarm, mobs, the gate. Built |
+| 5.3 | Villager, hunter, crier: gear, `call`, `aimed`. Built |
+| 5.4 | Five doors and the four texts of the mother. Built |
+| 5.5 | Group boss, the vigil. Built |
+| 5.6 | Vow for rite 2; bot routes, quiet and loud; `test/act6.py`. Built |
 
 - **Goal:** a place with people in it, and two ways through.
 - Depends on: phase 4.
 - Done when: the criteria in `levels/06-village.md`.
 - Risk: open ground is the hardest view to keep cheap. Measure after 5.1.
+- Measured with the bot (seeds 1 to 10, Compline): about 85 s from the well to the last blow (80 to 87), the vigil 25 to 34 s, no deaths in the middle run.
+- Before it is published: add the hash of act 6 to `SHIPPED` in `test/data.py`.
 - **Owner:** go through once quietly and once loudly. Read the five doors aloud: is it the right voice?
 
 ## Phase 6: Level 7, Morning

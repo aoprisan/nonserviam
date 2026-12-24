@@ -22,7 +22,7 @@ Text that no longer matched, corrected in phase 0: `README.md:31` says that a fi
 
 Today each act is written by name into `inRoom`, `spawn`, `usable`, `update`, `visuals`, `objective`, `save`, `load`, `restore`, `reset`, `setAct`, `descend` and `die`. Four more that way would not be manageable.
 
-- `world.js` declares `const ACT = {}, OBST = {};` beside `ROOMS`.
+- `world.js` declares `const ACT = {}` beside `ROOMS`, and `OBST = {}` once an act needs it (T2).
 - Each act file adds `ACT[n] = { ... }`. It is loaded before `game.js`.
 - `game.js` builds one object `A` with what acts need and passes it in:
   `A = { G, W, get P, say, dialog, spawn, hurt, kill, after, emit, mark, slash, burst, stain, sfx, tone, hiss, pillar, blaze, shoot, near, foes, dist, ang, wrap, move, step, inRoom, inLine, gainXP, guard, camSnap, descend, toll }`.
@@ -50,13 +50,19 @@ Move Acts I to III first, with no change in play. The five test scripts are the 
 
 `ACT` files cannot see `P` or `spawn` directly: those live in the block of `game.js`. That is why `A` exists. `FOE`, `PACKS`, `BOSS`, `ACTS` and `DOORS` are inside that block today. Move them to a new `data.js`, loaded before `world.js`, so that act files can add to them. The functions in `BOSS` use `W` and `P`: change them to take `A`.
 
+**Built (1.2, 1.3):** `ACT` in `world.js`, with Act I in `ACT[1]` below its geometry; `A` in `game.js`, also on `window.__c`. Act II's is in `crypt.js`, Act III's in `heaven.js` (1.3). Differences from the plan: `locked` takes `(A, room)`; `group` is a list; `look` has colours as `[from, to, how far]` turned by `G.sin`, and entries may be functions of `(A, f)`, `f` being where the player is; `woke(A, boss)` is called when the boss appears; what the first three acts save goes straight into the save, not into `st`, so that old saves stay valid; `enter` gets the save as its second argument and is called by `play` and `descend`. `sounds(A, s, d)` adds to the music between bosses; `end(A)` is what the last act shows when its boss is dead; `look.mist` shows the ground mist. `A` also has `finish`, `cam` and `calm`. `build(W, kit)` and `init(W)` came with 1.4 (T2).
+
+**Built (1.1):** `data.js` holds those five and `CL`, `CHORUS`, `FOUNDERS`, `GIFTS`, `VOICES`, `ENDS`, `BOONS`, `SINS`. `BOSS` takes `A`.
+
 Load order afterwards: three, art, rig, data, world, crypt, heaven, archive, pit, village, prime, game.
 
 **In the level files the data block is written for that arrangement.** `W` in `open: () => W...` and `p` in `at: p => ...` are as in the code today; when `BOSS` takes `A`, write `open: A => A.W...`.
 
 ## T2. Build an act when it is needed
 
-Today `buildWorld` builds all acts before the title appears. Seven would make every start slow and hold memory on phones for nothing.
+**Built (1.4).** `buildWorld` makes the church and, for every act with a `build`, an empty group (`W.crypt`). `W.raise(n)` fills it, `W.raze(n)` empties it and frees what is not shared; `ready(n)` in `game.js` raises and compiles, and `setAct(n)` does both, so an act is there whenever it is live. `win` calls `ready` 3 s after a boss dies. Each act has its own `W.own[n]` with `lights` and `obst`; `W.lights` and `W.obst` are the live act's, so there is no `act` field. A new act's `build` passes its table `OBST[n]` to `ob`; `const OBST = {}` goes beside `ACT` with the first act that has one. What must outlast the stone (`W.coffins`, `W.hymns`, `W.bridge`) is made by `ACT[n].init(W)`; all a `build` puts on `W` is removed by `raze`. A return to the title also throws the act away. On the test machine the title comes after 0.96 s instead of 1.11 s, and an act takes about 0.1 s to build; not measured on a phone. One picture changed: chandelier flames in front of the far rose window are no longer painted over by it. An act that uses the church again (Act VII) must have the church's `own[1]` as its lights and obstacles, which `setAct` does not do yet.
+
+Before, `buildWorld` built all acts before the title appeared. Seven would make every start slow and hold memory on phones for nothing.
 
 - Build Act I's church at start: the title needs it.
 - Build another act on `play` with a save in it, or when a boss dies. The 4.2 s before the door dialog hide it. Call `R.compile(scene, cam)` after it.
@@ -80,6 +86,8 @@ Today `buildWorld` builds all acts before the title appears. Seven would make ev
 | `kill` | a boss with `xp` pays before `win()` |
 | Ring zone | takes `dmg`, default 34 |
 | Rites, level curve, gaze damage | move the plain numbers into tables at the top; no change in value |
+
+**Built (1.5):** `rank(home, act)` with `RANK` in `data.js`, `home`, `blaze`, `toll` with `tolls`, `paper`, and the fourth value of a pack entry; `test/rules.py` covers them. `blaze(x, z, r, t, { foe: 0 })` hurts only the player, `{ me: 0 }` only enemies; servants are left alone. A cantor's song also gets up one who waits for the bell (`rouse`). Not built: the higher ranks of servants from Act IV (DESIGN, Servants), which come with Act IV, and the other rows of the table, which come with the task that needs them.
 
 ## T4. Saves
 
@@ -123,10 +131,10 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | --- | --- |
 | `test/lib.py` | built: the server, browser start, `ok`, and the page helpers `pick`, `title`, `clear`, `foes`, `go`, `settle`, `until`, `bare`. `Game(..., still=True)` draws no frames, which makes a test of the rules several times faster |
 | `test/act4.py` to `act7.py` | one per new level; the criteria are in the level files |
-| `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files |
+| `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files. The table is built: rules `[when, where]`, `see` for what they need to know, `must` for what goes before a fight |
 | Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated. Built; `play.py` prints its seed and takes it as an argument |
 | `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
-| `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash) |
+| `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 

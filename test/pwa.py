@@ -51,6 +51,10 @@ def run(b, part):
           c.P.picks = 1; for (const A of c.W.altars) A.on = false; c.G.altars = 3; c.G.cp = { x: 0, z: -46 }; c.save(); }'''); again(pg)
         r = pg.evaluate('''() => { const c = __c; c.play(0, c.load(0)); const b = c.G.brother, o = { serves: b.done && b.max === 260 && b.side === 0, seal: c.W.sealOpen, z: c.P.z }; c.step(60); o.owed = document.getElementById('dh').textContent; return o; }''')
         ok('the servant, the seal and an owed sin come back', r == {'serves': True, 'seal': True, 'z': -46, 'owed': 'Choose a sin'}, r)
+        # the penitent set free leaves by the doors, and later helps against the seraph
+        again(pg); r = pg.evaluate('''() => { const c = __c; c.play(0); c.W.doorOpen = true; clear(); c.G.packs.fill(true); go(-8, -17); c.usable().f(); pick(2); c.P.inv = 1e9; c.step(30); const o = { leaves: c.G.brother.z > -17 }; c.step(300); o.gone = !c.G.ents.includes(c.G.brother);
+          c.W.doorOpen = c.W.sealOpen = true; const b = boss(); o.before = b.hp === b.max; c.step(150); o.after = Math.abs(b.hp / b.max - .85) < 1e-6; c.G.mode = 'title'; return o; }'''); ok('the freed penitent leaves, and the seraph falters', all(r.values()), r)
+        pg.evaluate("localStorage.removeItem('nonserviam.save.strigoi')")
         again(pg); pg.click('#anew'); pg.wait_for_timeout(500); pg.click('#opts button:first-child'); ok('"Keep it" keeps the save', pg.evaluate('!!__c.load(0)'))
         pg.click('#anew'); pg.wait_for_timeout(500); pg.click('#opts button:last-child'); ok('"Begin again" starts over', pg.evaluate('__c.P.lvl === 1 && !__c.W.sealOpen && __c.G.kills === 0'))
         pg.evaluate("localStorage.setItem('nonserviam.save.fallen', '{\"v\":1,\"p\":{}}'); __c.G.mode = 'title'"); again(pg); ok('a damaged save is ignored', pg.inner_text('#begin') == 'Go to the cathedral')

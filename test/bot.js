@@ -1,11 +1,71 @@
-(cls,maxT,resume)=>{const c=__c,G=c.G;if(G.mode!=='title')location.reload();c.play(cls,resume?c.load(cls):null);const log=[],acts=[];let at=0,ad=0,ab=0;const mark=()=>{const P=c.P,r=(v,n=2)=>+v.toFixed(n);acts.push({act:G.act,t:Math.round(t-at),deaths:deaths-ad,boss:Math.round(bt-ab),lvl:P.lvl,max:Math.round(P.max),pow:r(P.pow),crit:r(P.crit)});at=t;ad=deaths;ab=bt;};let act2=0,act3=0,deaths=0,pm='play',lastA=0,stuck=0,px=0,pz=0,t=0,bt=0;const inp=c.inp;
-while(t<maxT){const P=c.P;if(!P)break;const dlg=document.getElementById('dlg');if(!dlg.hidden){const h=document.getElementById('dh').textContent;if(G.next===2&&!act2)act2=Math.round(t);if(G.next===3&&!act3)act3=Math.round(t);log.push(Math.round(t)+' '+h+' L'+P.lvl+' hp'+Math.round(P.hp));if(G.mode==='won'&&acts.length<G.act)mark();if(h==='Compline is over')return {log,acts,deaths,act2,act3,cell:G.cell,t:Math.round(t),bt,kills:G.kills,lvl:P.lvl};c.G.dlgAt=0;const o=document.querySelectorAll('#opts button');o[Math.random()*o.length|0].click();c.tick(1/30);t+=1/30;continue;}
-if(G.mode==='dead'&&pm!=='dead'){deaths++;log.push(Math.round(t)+' DEATH z'+Math.round(P.z)+(G.boss?' boss '+Math.round(G.boss.hp):''));}pm=G.mode;if(G.boss)bt+=1/30;
-let es=G.ents.filter(e=>e.side&&!e.dead&&e.awake&&(Math.hypot(e.x-P.x,e.z-P.z)<3||c.inLine(P,e))),b=null,bd=1e9;for(const e of es){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e;}}
-let tx,tz,atk=false;const hm=c.W.hymns.find(h=>h.state===1);const u=c.usable();if(u&&u.f&&bd>9){u.f();}
-if(b&&bd<16){const w=P.ranged?8:2;const s=bd>w?1:(P.ranged&&bd<5?-1:0);tx=(b.x-P.x)*s;tz=(b.z-P.z)*s;atk=bd<(P.ranged?12:3.2);if(P.hp/P.max<.35&&bd<5&&!P.ranged){tx=-(b.x-P.x);tz=-(b.z-P.z)}
- if(bd<6||P.ranged&&bd<12){if(Math.random()<.05)c.rite(0);if(Math.random()<.05)c.rite(1);} if(b.atk>.25&&b.atk<.45&&bd<4&&Math.random()<.10)c.dash();}
-else{const near=c.W.coffins.filter(q=>!q.state).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];const sx=Math.sign(P.x),off=()=>Math.abs(P.x)>35?(Math.abs(P.z+343)<2?[P.x,P.z<-343?-346:-340]:[sx*32,P.z<-343?-346:-340]):Math.abs(P.x)>28&&Math.abs(P.z+343)>1.2?[sx*30,-343]:[sx*11,-343];const hn=c.W.hymns.filter(h=>!h.state).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];const o=G.act===3?(P.z>-330?[0,-335]:hm?[hm.x-Math.sign(hm.x)*2,hm.z]:c.W.bridge?(P.z<-354?[0,-385]:Math.abs(P.x)>13?off():Math.abs(P.x)>1.2?[0,-352.5]:[0,-357]):hn?(Math.abs(P.x)<13&&Math.abs(P.z+343)>1.2?[P.x,-343]:hn.x*P.x<0&&Math.abs(P.x)>13?off():[hn.x,hn.z]):[P.x,P.z]):G.act===2?(P.z>-182?[0,-186]:Math.abs(P.x)>27&&(c.W.gateOpen||near&&Math.hypot(near.x-P.x,near.z-P.z)>12)?(P.z<-194.4?[P.x,-193]:[Math.sign(P.x)*25,-194]):c.W.gateOpen?(P.z<-213?[0,-232]:Math.abs(P.x)>13.5?[0,-197]:Math.abs(P.x)>2&&P.z>-210?[Math.sign(P.x)*3.5,-211]:[0,-216]):near&&near.x*P.x<0&&Math.abs(P.x)>4?[0,-197]:near?[near.x,near.z]:[P.x,P.z]):!c.W.doorOpen?[0,17]:!c.W.sealOpen?(P.z>-36&&Math.abs(P.x)<13?[0,-41.5]:c.W.altars[1].on?[-25,-42]:[25,-42]):(Math.abs(P.x)>4&&P.z>-49?[0,-42]:[0,-66]);tx=o[0]-P.x;tz=o[1]-P.z;}
-if(hm&&Math.hypot(P.x-hm.x,P.z-hm.z)>4.6){tx=hm.x-P.x;tz=hm.z-P.z;}if(c.gazing()&&G.gz>c.GAZE-2.4){const s=c.W.shades.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];tx=s.x-P.x;tz=s.z-P.z;}const l=Math.hypot(tx,tz)||1;let x=tx/l,z=tz/l;if(tx===0&&tz===0)x=z=0;if(Math.hypot(P.x-px,P.z-pz)<.02&&l>1)stuck++;else stuck=Math.max(0,stuck-1);if(stuck>8){const a=(Math.floor(t)%2?1:-1)*1.3;[x,z]=[x*Math.cos(a)-z*Math.sin(a),x*Math.sin(a)+z*Math.cos(a)];if(stuck>25)stuck=0}px=P.x;pz=P.z;
-inp.jx=x;inp.jy=z;inp.atkB=atk;c.tick(1/30);t+=1/30;}
-const P=c.P;return {log,acts,deaths,t:'TIMEOUT',act2,act3,hymns:c.W.hymns.map(h=>[h.state,h.p]),open:c.W.coffins.map(q=>q.state),at:[P.x,P.z,P.hp],mode:G.mode,ents:G.ents.filter(e=>e.side&&!e.dead).map(e=>[e.type,Math.round(e.x),Math.round(e.z),e.awake,e.altar])};}
+(cls, maxT, resume) => { // plays the whole game; used by play.py and balance.py. Acts are taught in ROUTE.
+const c = __c, G = c.G, W = c.W, inp = c.inp, DT = 1 / 30;
+if (G.mode !== 'title') location.reload();
+c.play(cls, resume ? c.load(cls) : null); let hymn; // the choir being spoken over, as the frame began
+
+/* Where to go in each act while nobody is near: the first rule whose test holds gives the point to walk to. In a rule, s is
+   { P, x: how far from the middle, side: -1 or 1, ... what the act's `see` adds }. A rule without a test always holds. */
+const stay = s => [s.P.x, s.P.z], close = (P, list) => list.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
+const off = ({ P, x, side }) => x > 35 ? (Math.abs(P.z + 343) < 2 ? [P.x, P.z < -343 ? -346 : -340] : [side * 32, P.z < -343 ? -346 : -340]) : x > 28 && Math.abs(P.z + 343) > 1.2 ? [side * 30, -343] : [side * 11, -343]; // act 3: from a side island back to the middle, round the book
+const ROUTE = {
+  1: { rules: [
+    [s => !W.doorOpen, s => [0, 17]],
+    [s => !W.sealOpen && s.P.z > -36 && s.x < 13, s => [0, -41.5]],
+    [s => !W.sealOpen, s => W.altars[1].on ? [-25, -42] : [25, -42]],
+    [s => s.x > 4 && s.P.z > -49, s => [0, -42]],
+    [null, s => [0, -66]] ] },
+  2: { see: P => ({ tomb: close(P, W.coffins.filter(q => !q.state)) }), rules: [
+    [s => s.P.z > -182, s => [0, -186]],
+    [s => s.x > 27 && (W.gateOpen || s.tomb && Math.hypot(s.tomb.x - s.P.x, s.tomb.z - s.P.z) > 12), s => s.P.z < -194.4 ? [s.P.x, -193] : [s.side * 25, -194]], // out of a vault, round the founder's tomb
+    [s => W.gateOpen && s.P.z < -213, s => [0, -232]],
+    [s => W.gateOpen && s.x > 13.5, s => [0, -197]],
+    [s => W.gateOpen && s.x > 2 && s.P.z > -210, s => [s.side * 3.5, -211]],
+    [s => W.gateOpen, s => [0, -216]],
+    [s => s.tomb && s.tomb.x * s.P.x < 0 && s.x > 4, s => [0, -197]],
+    [s => s.tomb, s => [s.tomb.x, s.tomb.z]],
+    [null, stay] ] },
+  3: { see: P => ({ next: W.hymns.filter(h => !h.state).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0], now: hymn }), rules: [
+    [s => s.P.z > -330, s => [0, -335]],
+    [s => s.now, s => [s.now.x - Math.sign(s.now.x) * 2, s.now.z]],
+    [s => W.bridge && s.P.z < -354, s => [0, -385]],
+    [s => W.bridge && s.x > 13, off],
+    [s => W.bridge, s => s.x > 1.2 ? [0, -352.5] : [0, -357]],
+    [s => s.next && s.x < 13 && Math.abs(s.P.z + 343) > 1.2, s => [s.P.x, -343]],
+    [s => s.next && s.next.x * s.P.x < 0 && s.x > 13, off],
+    [s => s.next, s => [s.next.x, s.next.z]],
+    [null, stay] ],
+    must(P) { // even in a fight: stay in the circle, and out of the sun
+      const h = hymn; let to = h && Math.hypot(P.x - h.x, P.z - h.z) > 4.6 ? [h.x, h.z] : null;
+      if (c.gazing() && G.gz > c.GAZE - 2.4) { const s = close(P, W.shades.slice()); to = [s.x, s.z]; } return to; } }
+};
+const route = P => { const R = ROUTE[G.act], s = { P, x: Math.abs(P.x), side: Math.sign(P.x), ...R.see?.(P) }; return R.rules.find(([when]) => !when || when(s))[1](s); };
+
+let t = 0, bt = 0, deaths = 0, was = 'play', stuck = 0, px = 0, pz = 0; const log = [], acts = [], reached = {}; let at = 0, ad = 0, ab = 0;
+const mark = () => { const P = c.P, r = (v, n = 2) => +v.toFixed(n); acts.push({ act: G.act, t: Math.round(t - at), deaths: deaths - ad, boss: Math.round(bt - ab), lvl: P.lvl, max: Math.round(P.max), pow: r(P.pow), crit: r(P.crit) }); at = t; ad = deaths; ab = bt; };
+while (t < maxT) {
+  const P = c.P; if (!P) break;
+  if (!document.getElementById('dlg').hidden) { // any choice will do
+    const h = document.getElementById('dh').textContent; if (G.next) reached[G.next] ??= Math.round(t); log.push(Math.round(t) + ' ' + h + ' L' + P.lvl + ' hp' + Math.round(P.hp));
+    if (G.mode === 'won' && acts.length < G.act) mark(); if (h === 'Compline is over') return { log, acts, deaths, reached, cell: G.cell, t: Math.round(t), bt, kills: G.kills, lvl: P.lvl };
+    G.dlgAt = 0; const o = document.querySelectorAll('#opts button'); o[Math.random() * o.length | 0].click(); c.tick(DT); t += DT; continue;
+  }
+  if (G.mode === 'dead' && was !== 'dead') { deaths++; log.push(Math.round(t) + ' DEATH z' + Math.round(P.z) + (G.boss ? ' boss ' + Math.round(G.boss.hp) : '')); } was = G.mode; if (G.boss) bt += DT;
+
+  let b = null, bd = 1e9; for (const e of G.ents) if (e.side && !e.dead && e.awake && (Math.hypot(e.x - P.x, e.z - P.z) < 3 || c.inLine(P, e))) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < bd) { bd = d; b = e; } } // the nearest who can be reached
+  hymn = W.hymns.find(h => h.state === 1); const u = c.usable(); if (u && u.f && bd > 9) u.f();
+  let tx, tz, atk = false;
+  if (b && bd < 16) { // fight: close in, or keep away; back off when nearly dead
+    const s = bd > (P.ranged ? 8 : 2) ? 1 : P.ranged && bd < 5 ? -1 : 0; tx = (b.x - P.x) * s; tz = (b.z - P.z) * s; atk = bd < (P.ranged ? 12 : 3.2);
+    if (P.hp / P.max < .35 && bd < 5 && !P.ranged) { tx = P.x - b.x; tz = P.z - b.z; }
+    if (bd < 6 || P.ranged && bd < 12) { if (Math.random() < .05) c.rite(0); if (Math.random() < .05) c.rite(1); }
+    if (b.atk > .25 && b.atk < .45 && bd < 4 && Math.random() < .10) c.dash();
+  } else { const o = route(P); tx = o[0] - P.x; tz = o[1] - P.z; }
+  const o = ROUTE[G.act].must?.(P); if (o) { tx = o[0] - P.x; tz = o[1] - P.z; }
+
+  const l = Math.hypot(tx, tz) || 1; let x = tx / l, z = tz / l; if (tx === 0 && tz === 0) x = z = 0;
+  if (Math.hypot(P.x - px, P.z - pz) < .02 && l > 1) stuck++; else stuck = Math.max(0, stuck - 1); // caught on something: try to one side, then the other
+  if (stuck > 8) { const a = (Math.floor(t) % 2 ? 1 : -1) * 1.3; [x, z] = [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)]; if (stuck > 25) stuck = 0; } px = P.x; pz = P.z;
+  inp.jx = x; inp.jy = z; inp.atkB = atk; c.tick(DT); t += DT;
+}
+const P = c.P; return { log, acts, deaths, t: 'TIMEOUT', reached, hymns: W.hymns.map(h => [h.state, h.p]), open: W.coffins.map(q => q.state), at: [P.x, P.z, P.hp], mode: G.mode, ents: G.ents.filter(e => e.side && !e.dead).map(e => [e.type, Math.round(e.x), Math.round(e.z), e.awake, e.altar]) };
+}

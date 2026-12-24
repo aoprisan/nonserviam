@@ -1,14 +1,16 @@
 // The graveyard, the cathedral, and its lights. North is -z. Units are metres.
 const ROOMS = { yard: [-15.5, 15.5, 9.6, 44], porch: [-1.9, 1.9, 5, 11], nave: [-11, 11, -35, 7], trans: [-29, 29, -49.5, -34.5], sanct: [-11, 11, -78, -48] };
+const ACT = {}; // the rules of each act, by number; docs/TECH.md, T1. Each act's file adds its own, and game.js calls the live one with A
 const ALTARS = [
   { id: 0, x: 0, z: 17, name: 'Shrine of the Pilgrims' }, { id: 1, x: -25.5, z: -42, name: 'Chapel of the Martyrs' }, { id: 2, x: 25.5, z: -42, name: 'Chapel of the Choir' }];
-function buildWorld(root) { // the graveyard and cathedral go in W.church, the undercroft in W.crypt, the islands in W.heaven; the game shows one at a time
-  const scene = new T3.Group(); root.add(scene); const W = { church: scene, obst: [], flames: [], lights: [], altars: [], doorOpen: false, sealOpen: false, gateOpen: false }, ob = (x, z, hx, hz = hx, r = 0) => W.obst.push({ x, z, hx, hz, r });
+function buildWorld(root) { // the graveyard and cathedral are built at once, in W.church; every other act by W.raise, in the first group its ACT[n] names; the game shows one at a time
+  const scene = new T3.Group(); root.add(scene); const W = { church: scene, own: {}, altars: [], doorOpen: false, sealOpen: false }, bare = () => ({ obst: [], lights: [], flames: [] }); let now = W.own[1] = bare(); // now: the act being built
+  const ob = (x, z, hx, hz = hx, r = 0) => now.obst.push({ x, z, hx, hz, r });
   const mW = stoneMat(pbr('wall')), mR = stoneMat(pbr('rock')), mL = stoneMat(pbr('lime'), { roughness: .85 }), mF = new T3.MeshStandardMaterial({ ...pbr('floor'), roughness: 1, metalness: 0, envMapIntensity: 1.1, vertexColors: true }), mD = new T3.MeshStandardMaterial({ ...pbr('ground'), roughness: .96, envMapIntensity: .4, vertexColors: true });
   const mO = cutaway(new T3.MeshStandardMaterial({ ...pbr('wood'), color: new T3.Color(1.6, 1.6, 1.6), roughness: .62, vertexColors: true })), mI = cutaway(new T3.MeshStandardMaterial({ ...pbr('metal'), roughness: 1, metalness: .85, envMapIntensity: 1.2, vertexColors: true })), mP = mO, glow = charMat('#000000', { roughness: .5, envMapIntensity: .8 }), mG = charMat('#000000', { ...pbr('metal'), roughness: .9, metalness: .92, envMapIntensity: 1.6 }), mC = charMat('#000000', { ...pbr('cloth'), color: new T3.Color(2.2, 2.2, 2.2), roughness: .95 }); glow.side = T3.FrontSide;
   const put = (g, m, cast) => { const o = g.mesh(m, cast); scene.add(o); return o; };
-  const candle = (g, x, y, z, h) => { g.add(La([[.05, 0], [.034, .012], [.031, h * .55], [.033, h * .8], [.028, h - .004], [.018, h - .012], [0, h - .014]], 9), { p: [x, y, z] }, '#c9b48c', .13); g.add(Cy(.0025, .0025, .03, 4), { p: [x, y + h, z] }, '#120c08'); W.flames.push(x, y + h + .1, z, sr(.8, 1.15)); };
-  const light = (x, y, z, i = 30, o = {}) => { const l = { x, y, z, i, col: '#ffba88', ...o }; W.lights.push(l); return l; };
+  const candle = (g, x, y, z, h) => { g.add(La([[.05, 0], [.034, .012], [.031, h * .55], [.033, h * .8], [.028, h - .004], [.018, h - .012], [0, h - .014]], 9), { p: [x, y, z] }, '#c9b48c', .13); g.add(Cy(.0025, .0025, .03, 4), { p: [x, y + h, z] }, '#120c08'); now.flames.push(x, y + h + .1, z, sr(.8, 1.15)); };
+  const light = (x, y, z, i = 30, o = {}) => { const l = { x, y, z, i, col: '#ffba88', ...o }; now.lights.push(l); return l; };
   seed = 5;
 
   /* graveyard */
@@ -111,16 +113,76 @@ function buildWorld(root) { // the graveyard and cathedral go in W.church, the u
   W.sealMat = addShader(UVV, NOISE + 'uniform float uTime,uK;varying vec2 vU;void main(){vec2 p=vU*vec2(12.,7.);float n=fb(p+vec2(0,-uTime*.5));vec2 q=vU-.5;q.x*=1.6;float a=atan(q.y,q.x),r=length(q);float ring=smoothstep(.012,0.,abs(r-.34))+smoothstep(.01,0.,abs(r-.27))+smoothstep(.02,0.,abs(sin(a*6.+uTime*.3))*r-.004)*step(r,.34)*step(.27,r);float cr=(step(abs(q.x),.018)*step(abs(q.y),.24)+step(abs(q.y-.07),.02)*step(abs(q.x),.14));float d=step(uK,n+.12);gl_FragColor=vec4(vec3(1.1,.78,.38)*(n*n*.32+ring*.55+cr*.5)*d*(1.-uK),1.);}', { uK: { value: 0 } });
   m = new T3.Mesh(new T3.PlaneGeometry(13, 9), W.sealMat); m.position.set(0, 4.5, -49.6); scene.add(m); W.seal = m; g = new Geo(3); for (const s of [-1, 1]) { g.box(5.5, 3.2, .7, s * 9.2, 1.6, -49.9, st); } put(g, mW); for (const s of [-1, 1]) ob(s * 9.3, -49.9, 2.7, .4);
 
-  const kit = { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob, root }; buildCrypt(W, kit); buildHeaven(W, kit);
+  const kit = { mW, mR, mL, mF, mI, mC, mO, glow, candle, light, ob };
 
   /* flames, mist, ash, sky, moon: these follow the player into every act */
-  const fg = new T3.BufferGeometry(), fp = [], fs = []; for (let i = 0; i < W.flames.length; i += 4) { fp.push(W.flames[i], W.flames[i + 1], W.flames[i + 2]); fs.push(W.flames[i + 3]); } fg.setAttribute('position', new T3.Float32BufferAttribute(fp, 3)); fg.setAttribute('s', new T3.Float32BufferAttribute(fs, 1));
-  W.flameMat = addShader('attribute float s;uniform float uTime,uH;varying float f;void main(){f=.8+.2*sin(uTime*11.*s+position.x*31.+position.z*17.);vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=uH*.24*s/-v.z;}', 'uniform float uSin,uTime;varying float f;void main(){vec2 p=gl_PointCoord*2.-1.;float y=.62-p.y;p.x+=sin(uTime*7.+f*40.+y*3.)*.05*y;float w=.17*sqrt(clamp(y*1.7,0.,1.))*(1.-smoothstep(.1,1.25*f,y));float c=(1.-smoothstep(w*.25,w+.002,abs(p.x)))*step(.002,y)*step(.002,w);float hl=exp(-dot(p-vec2(0.,.25),p-vec2(0.,.25))*5.);vec3 k=mix(vec3(1.,.50,.14),vec3(1.,.86,.55),1.-smoothstep(0.,w*.9+.002,abs(p.x)));k=mix(k,vec3(.12,.2,.7),(1.-smoothstep(0.,.14,y))*.7);k=mix(k,k*vec3(1.1,.45,.3),uSin*.7);gl_FragColor=vec4(k*c*3.4+vec3(1.,.48,.16)*hl*hl*.16*f,1.);}', { uH: { value: 800 } }); m = new T3.Points(fg, W.flameMat); m.frustumCulled = false; root.add(m);
+  W.flameMat = addShader('attribute float s;uniform float uTime,uH;varying float f;void main(){f=.8+.2*sin(uTime*11.*s+position.x*31.+position.z*17.);vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=uH*.24*s/-v.z;}', 'uniform float uSin,uTime;varying float f;void main(){vec2 p=gl_PointCoord*2.-1.;float y=.62-p.y;p.x+=sin(uTime*7.+f*40.+y*3.)*.05*y;float w=.17*sqrt(clamp(y*1.7,0.,1.))*(1.-smoothstep(.1,1.25*f,y));float c=(1.-smoothstep(w*.25,w+.002,abs(p.x)))*step(.002,y)*step(.002,w);float hl=exp(-dot(p-vec2(0.,.25),p-vec2(0.,.25))*5.);vec3 k=mix(vec3(1.,.50,.14),vec3(1.,.86,.55),1.-smoothstep(0.,w*.9+.002,abs(p.x)));k=mix(k,vec3(.12,.2,.7),(1.-smoothstep(0.,.14,y))*.7);k=mix(k,k*vec3(1.1,.45,.3),uSin*.7);gl_FragColor=vec4(k*c*3.4+vec3(1.,.48,.16)*hl*hl*.16*f,1.);}', { uH: { value: 800 } }); const burn = box => { const f = now.flames, fg = new T3.BufferGeometry(), fp = [], fs = []; for (let i = 0; i < f.length; i += 4) { fp.push(f[i], f[i + 1], f[i + 2]); fs.push(f[i + 3]); } fg.setAttribute('position', new T3.Float32BufferAttribute(fp, 3)); fg.setAttribute('s', new T3.Float32BufferAttribute(fs, 1)); const m = new T3.Points(fg, W.flameMat); m.frustumCulled = false; box.add(m); }; burn(scene);
   W.mist = new T3.Mesh(new T3.PlaneGeometry(80, 80), addShader('varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', NOISE + 'uniform float uTime,uSin;varying vec3 w;void main(){float n=fb(w.xz*.22+vec2(uTime*.05,uTime*.03))*fb(w.xz*.5-vec2(uTime*.06,0.));float d=distance(w.xz,cameraPosition.xz);vec3 c=mix(vec3(.070,.080,.10),vec3(.075,.05,.047),uSin);if(w.z<-100.&&(w.z>-149.||abs(w.x)>(w.z>-182.?4.:w.z>-189.||w.z<-205.&&w.z>-214.5?15.4:w.z<-214.5?14.:34.5)))discard;if(w.z>-100.&&w.z<7.4&&abs(w.x)>(w.z<-33.8&&w.z>-50.3?29.7:11.6))discard;gl_FragColor=vec4(c,smoothstep(.06,.55,n)*.27*smoothstep(38.,14.,d)*smoothstep(3.,8.,d)*(w.z<8.?.55:1.));}', {}, { blending: T3.NormalBlending })); W.mist.rotation.x = -Math.PI / 2; W.mist.position.y = .2; root.add(W.mist); for (const y of [.09, -.1]) { const q = new T3.Mesh(W.mist.geometry, W.mist.material); q.position.z = y; W.mist.add(q); }
   const ag = new T3.BufferGeometry(), ap = []; for (let i = 0; i < 420; i++) ap.push(rnd(30), rnd(12), rnd(30)); ag.setAttribute('position', new T3.Float32BufferAttribute(ap, 3));
   W.ash = new T3.Points(ag, addShader('uniform float uTime,uH;uniform vec3 uO;varying float a;void main(){vec3 p=position;p.y-=uTime*.22;p.x+=sin(uTime*.4+position.z)*.7;p=mod(p-uO,vec3(30.,12.,30.))-vec3(15.,0.,15.);p+=uO;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=uH*.035/-v.z;a=.45+.3*sin(position.x*9.+uTime);}', 'uniform float uSin;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.75,.7,.6),vec3(1.5,.35,.12),uSin)*smoothstep(.5,.0,d)*a*.32,1.);}', { uH: { value: 800 }, uO: { value: V3() } })); W.ash.frustumCulled = false; root.add(W.ash);
   W.sky = new T3.Mesh(new T3.SphereGeometry(170, 24, 16), new T3.ShaderMaterial({ uniforms: { uTime: shared.uTime, uSin: shared.uSin }, side: T3.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: NOISE + `uniform float uTime,uSin;varying vec3 d;void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(vec3(.020,.024,.036),vec3(.007,.009,.018),smoothstep(0.,.5,y));
     vec3 md=normalize(vec3(-.30,.36,-1.));float m=dot(n,md);float disc=smoothstep(.9958,.9964,m);float cr=ns(n.xy*42.)*.45+ns(n.xy*90.)*.2;vec3 mc=mix(vec3(1.25,1.2,1.05),vec3(1.4,.3,.18),uSin);c+=mc*disc*(1.-cr*.55)+mc*(pow(max(m,0.),260.)*.35+pow(max(m,0.),30.)*.10);
     vec2 q=n.xz/(n.y+.22);float cl=smoothstep(.42,.8,fb(q*1.3+uTime*.012));c=mix(c,vec3(.024,.028,.038)+mc*pow(max(m,0.),12.)*.16,cl*.8*smoothstep(.0,.16,y));c*=smoothstep(-.12,.02,n.y);gl_FragColor=vec4(c,1.);}` })); W.sky.position.z = 0; root.add(W.sky);
+
+  /* The other acts. What has happened in one (`init`) is kept all night; its stone, lights and obstacles are made by `raise` and thrown away by `raze`.
+     Everything a build puts on W is taken off again, so nothing that must last belongs there. */
+  Object.assign(W, { lights: now.lights, obst: now.obst }); for (const n in ACT) { ACT[n].init?.(W); if (ACT[n].build) for (const k of ACT[n].group) root.add(W[k] = new T3.Group()); }
+  const lent = new Set([...Object.values(kit).filter(m => m.isMaterial), W.stone, W.flameMat]), stock = new Set(Object.values(TX));
+  W.raise = n => { // true if there was something to build
+    if (W.own[n]) return false; const had = new Set(Object.keys(W)), box = W[ACT[n].group[0]]; now = W.own[n] = bare(); ACT[n].build(W, { ...kit, box }); burn(box); now.keys = Object.keys(W).filter(k => !had.has(k)); return true;
+  };
+  W.raze = n => {
+    if (n < 2 || !W.own[n]) return; const box = W[ACT[n].group[0]], clean = o => {
+      if (o.children.some(c => c.isSkinnedMesh)) return o.children.forEach(c => c.skeleton?.dispose()); // a statue: its body and stone are shared with every other
+      o.geometry?.dispose(); for (const m of o.material ? [o.material].flat() : []) if (!lent.has(m)) { for (const t of Object.values(m)) if (t?.isTexture && !stock.has(t)) t.dispose(); m.dispose(); } o.children.forEach(clean);
+    }; clean(box); box.clear(); for (const k of W.own[n].keys) delete W[k]; delete W.own[n];
+  };
   return W;
 }
+
+/* ================= Act I: the rules of the graveyard and the cathedral ================= */
+function snuff(A, q) { const { G, W, P, say, dialog, after, emit, mark, burst, sfx } = A; const b = BOONS[q.id]; dialog(q.name, b.h, b.o.map(([a, d, f]) => [a, d, () => { f(P); q.on = false; G.altars++; G.dirty = true; G.cp = { x: q.x, z: q.z + (q.id ? 0 : 2.5) }; if (q.id) G.cp.x -= Math.sign(q.x) * 3; sfx('bell'); G.shake = .7; burst(q.x, q.z, '#ff3018', 220); emit(0, 120, q.x, 1.8, q.z, { c: '#ff3a18', s: 5, y1: 7, t: 1.3, z: .34 }); mark(q.x, q.z, { k: 2, r: 13, dur: 1, c: '#ff3018' });
+  if (!q.id) { W.doorOpen = true; after(1, () => { sfx('boom'); say('The doors give way', 'Inside, they are singing louder.'); }); } else if (G.altars === 3) { after(1.2, () => { sfx('boom'); W.sealOpen = true; G.shake = .8; say('The seal is broken', 'Something under the rose window opens its eyes.'); }); } else say('A light goes out', 'One more, across the transept.'); }])); }
+function talk(A) { const { G, P, say, dialog, kill, sfx, gainXP, arm } = A; const b = G.brother; dialog('The penitent', 'A novice kneels where the others left him, chained for doubting. He looks at you and does not scream. “I prayed for someone to come,” he says.', [['Devour him', 'Heal fully and gain experience', () => { b.done = true; G.mercy = 'devour'; P.hp = P.max; kill(b); gainXP(40); say('He forgives you', 'It tastes of nothing.'); }], ['Give him a sword', 'He rises as your servant for the rest of the night', () => { G.mercy = 'turn'; arm(b); sfx('bell'); say('He takes your name', '“Show me where they are.”'); }], ['Break the chain', 'Let him go. You gain nothing', () => { b.done = true; G.mercy = 'spare'; b.leave = walkOut; G.dirty = true; say('He runs for the doors', 'He looks back once.'); }]]); }
+function walkOut(A, e, dt) { e.dir += A.wrap(A.ang(e, { x: 0, z: e.z > 2 ? 40 : 6 }) - e.dir) * dt * 5; A.step(e, 5 * dt); e.mv = 1; if (e.z > 8) e.gone = true; } // the freed penitent
+function seraph(A, e, dt, sl) {
+  const { G, P, say, spawn, hurt, after, emit, mark, slash, sfx, pillar, shoot, dist, ang, wrap, move, step } = A;
+  if (G.intro) { e.mv = 0; return; } const d = dist(e, P), a = ang(e, P), ph = e.hp > e.max * .66 ? 1 : e.hp > e.max * .33 ? 2 : 3;
+  if (ph !== e.ph3) { if (e.ph3) { sfx('bell'); say(ph === 2 ? 'The choir answers' : 'The seraph burns', ph === 2 ? '“Host of heaven, to me.”' : '“Then we fall together.”'); mark(e.x, e.z, { k: 2, r: 9, dur: .7, c: '#ffd98a' }); for (const s of [-1, 1]) spawn(ph === 2 ? 'angel' : 'templar', s * 8, -60, 1, { awake: true }); } e.ph3 = ph; }
+  if (e.atk >= 0) {
+    e.mv = 0; e.atk += dt / e.dur * sl; if (e.mvk === 'sweep' && e.atk < .35) e.dir += wrap(a - e.dir) * dt * 5;
+    if (!e.done && e.atk > .5) { e.done = true; const s = Math.sin(e.dir), c = Math.cos(e.dir);
+      if (e.mvk === 'sweep') { sfx('swing'); sfx('boom'); slash(e.x, e.z, e.dir, 5.4, '#ffd070', e.combo === 1, 1.4); G.shake = .4; for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead && dist(e, q) < 5.3 && Math.abs(wrap(ang(e, q) - e.dir)) < 1.3) hurt(q, e.dmg, e); }
+      if (e.mvk === 'spears') { sfx('holy'); const n = ph + 2; for (let k = -n; k <= n; k++) { const b = e.dir + k * .2; shoot({ x: e.x + s, z: e.z + c, vx: Math.sin(b) * 10, vz: Math.cos(b) * 10, side: 1, dmg: 22, c: '#ffcf6a', life: 2.6, sz: 1.5 }); } }
+      if (e.mvk === 'ring') { sfx('boom'); mark(e.x, e.z, { k: 2, r: 16, dur: 1.7, c: '#ffcf70' }); G.zones.push({ kind: 'ring', x: e.x, z: e.z, t: 1.7, T: 1.7, R: 16 }); } }
+    if (e.mvk === 'charge' && e.atk > .5 && e.atk < .82) { step(e, 26 * dt); emit(0, 3, e.x, 1, e.z, { c: '#ffd98a', s: 1, z: .4 }); if (!e.hitc && dist(e, P) < 2.1) { e.hitc = true; hurt(P, 38, e); } } if (e.atk >= 1) { e.atk = -1; e.cd = rnd(.5, 1.1) / (1 + ph * .15); } return;
+  }
+  e.cd -= dt * sl; e.dir += wrap(a - e.dir) * Math.min(1, dt * 4); e.mv = d > 4 ? 1 : 0; if (d > 4) move(e, Math.sin(a) * e.spd * sl * dt, Math.cos(a) * e.spd * sl * dt);
+  if (e.cd <= 0) { const o = d < 5 ? ['sweep', 'sweep', 'pillars', ph > 2 ? 'ring' : 'spears'] : ['spears', 'charge', 'pillars', ph > 1 ? 'ring' : 'charge']; let k = pickOf(o); if (k === e.mvk) k = pickOf(o); e.mvk = k; e.atk = 0; e.done = false; e.hitc = false; e.cast = k !== 'sweep' && k !== 'charge'; e.combo = Math.random() * 2 | 0; e.dir = a; e.dur = k === 'charge' ? 1.7 : 1.5;
+    if (k === 'sweep') mark(e.x + Math.sin(a) * 2.4, e.z + Math.cos(a) * 2.4, { r: 3.1, dur: .75, c: '#ffb648' }); if (k === 'charge') mark(e.x + Math.sin(a) * 7, e.z + Math.cos(a) * 7, { k: 1, w: 3, l: 14, a: a + Math.PI, dur: .85, c: '#ffb648' }); if (k === 'pillars') { pillar(P.x, P.z); for (let i = 0; i < 4 + ph * 2; i++) after(i * .16, () => { const x = clamp(P.x + rnd(-6, 6), -10, 10), z = clamp(P.z + rnd(-6, 6), -73, -50); pillar(x, z); }); } }
+}
+const RED = new T3.Color(.95, .42, .34); // the glass, once the altars are out
+ACT[1] = {
+  group: ['church', 'sky'],
+  look: { // f: where the player is; the graveyard (z > 9) is lit from the north and brighter
+    moon: ['#b4c6ee', '#d8a898', .7], moonI: 2.6, moonAt: (A, f) => [-16, 30, f.z > 9 ? -22 : 6], hemi: ['#7482a4', '#80615c', .8], hemiI: (A, f) => f.z > 9 ? 1.7 : .85,
+    fog: ['#0b0d16', '#0f0807', 1], fogD: .024, mist: true, lightK: (A, f) => f.z > 9 ? 1.1 : .72, sin: A => A.G.altars / 3 * .85 },
+  chords: [[73.42, 146.83, 220, 293.66, 349.23], [58.27, 146.83, 233.08, 293.66, 466.16], [49, 146.83, 196, 233.08, 392], [55, 138.59, 220, 277.18, 329.63], [73.42, 174.61, 220, 293.66, 440], [51.91, 155.56, 207.65, 311.13, 415.3], [49, 155.56, 196, 233.08, 311.13], [55, 164.81, 207.65, 277.18, 329.63]], // D minor
+  locked: ({ W }, k) => k === 'porch' && !W.doorOpen || k === 'sanct' && !W.sealOpen,
+  enter(A, s) { if (s?.mercy) return; const b = A.spawn('zealot', -8.6, -18, 0, { neutral: true }); b.dir = .6; A.G.brother = b; },
+  objective(A) { const { G, W, P, dist } = A;
+    if (!W.doorOpen) return ['Put out the pilgrims’ light', W.altars[0]]; if (!W.sealOpen) { const l = W.altars.filter(a => a.on).sort((a, b) => dist(P, a) - dist(P, b)); return [`Put out the altar lights in the transept, ${G.altars - 1} of 2`, P.z > 4 ? { x: 0, z: 0 } : P.z > -34 && l[0] ? { x: 0, z: -40 } : l[0]]; } if (G.boss) return ['Kill the seraph', G.boss]; return ['Go up to the sanctuary', { x: 0, z: -58 }]; },
+  usable(A) { const { G, W, P, dist, guard } = A;
+    for (const q of W.altars) if (q.on && Math.hypot(P.x - q.x, P.z - q.z) < 3) return guard(q.id) ? { t: 'Silence the guardians first', no: 1 } : { t: 'Snuff the altar light', f: () => snuff(A, q) };
+    const b = G.brother; return b && !b.done && dist(P, b) < 2.6 ? { t: 'Speak to the penitent', f: () => talk(A) } : null; },
+  update(A) { const { G, W, P, say } = A; if (W.doorOpen && !G.inside && P.z < 5) { G.inside = 1; say('The Cathedral of Saint Aurel', 'Two altars still burn in the transept.'); } },
+  visuals(A, dt, tt) { const { G, W } = A;
+    for (const q of W.altars) { q.lit += ((q.on ? 1 : 0) - q.lit) * Math.min(1, dt * 1.5); q.bm.uniforms.uL.value = q.lit; q.L.col = q.on ? '#ffd080' : '#ff2414'; q.mon.rotation.y = tt * .5; q.mon.rotation.z += ((q.on ? 0 : Math.PI) - q.mon.rotation.z) * Math.min(1, dt * 2); q.mon.position.y = 1.23 + (1 - q.lit) * 1.25; }
+    W.doors.forEach((d, i) => { const w = W.doorOpen ? (i ? -1.75 : 1.75) : 0; d.rotation.y += (w - d.rotation.y) * Math.min(1, dt * 1.6); }); const uk = W.sealMat.uniforms.uK; uk.value += ((W.sealOpen ? 1 : 0) - uk.value) * Math.min(1, dt * 1.4); W.seal.visible = uk.value < .98;
+    W.sky.position.set(A.cam.position.x, 0, A.cam.position.z); W.glass.forEach(m => m.color.setScalar(1.05).lerp(RED, G.sin)); },
+  boss: { seraph },
+  woke(A, b) { const { G, say, after, sfx } = A; if (G.mercy === 'spare') after(5, () => { if (!b.dead && G.boss === b) { b.hp -= b.max * .15; b.mat.u.uFlash.value = 1; sfx('bell'); G.shake = .5; say('The bell rings wrong', 'High in the tower, the novice has cut the rope. The seraph falters.'); } }); }, // the freed penitent helps
+  save: ({ G, W }) => ({ inside: G.inside ? 1 : 0, snuffed: W.altars.filter(a => !a.on).map(a => a.id) }),
+  restore({ G, W }, s) { G.inside = s.inside; G.altars = s.snuffed.length; for (const q of W.altars) if (s.snuffed.includes(q.id)) { q.on = false; q.lit = 0; } W.doorOpen = !W.altars[0].on; W.sealOpen = W.altars.every(a => !a.on); },
+  reset({ G, W }) { G.altars = G.inside = 0; G.brother = null; W.doorOpen = W.sealOpen = false; W.sealMat.uniforms.uK.value = 0; for (const q of W.altars) { q.on = true; q.lit = 1; } }
+};

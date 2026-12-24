@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 4 are built; phase 4 is not published yet. Next is phase 5, after the owner has played.
+Phases 0 to 4 are built. Next is phase 5.
 
 ## Phase 0: Solid ground
 
@@ -110,7 +110,6 @@ Phases 0 to 4 are built; phase 4 is not published yet. Next is phase 5, after th
 - Done when: the criteria in `levels/05-furnace.md`.
 - Risk: the ride is the most unusual piece. Build 4.3 with plain boxes first and play it.
 - Measured with the bot (seeds 1 to 10, Compline): two deaths in Act V in 30 nights, both as the Fallen; 140 to 155 s for the act, 70 of them the ride, and 30 to 45 s for the Stoker. For each minute with him the player loses 1.2 to 2 lives' worth of damage (the double: 2.7 to 3.2). The bot steps off the grates in time and does not know that a cinder opens him. The numbers are the plan's, unchanged.
-- Before it is published: add the hash of act 5 to `SHIPPED` in `test/data.py`.
 - **Owner:** play it with the sound off, then on. Can you feel the beat both ways?
 
 ## Phase 5: Level 6, The Village

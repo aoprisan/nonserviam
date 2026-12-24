@@ -156,6 +156,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/act5.py` | the furnace: lanes, chained enemies, the hook, the cinders, the ride, the line, the Stoker, saves. Built |
 | `test/act6.py` | the village: horns, the alarm and who comes, the gate, the five doors, the hunter's line, the vigil, the second vows, saves. Built |
 | `test/act7.py` | the morning: strokes, those who wait for them, the ray, the sun, the altars, the stair, Old Mercy, all nine endings and the record, saves. Built |
+| `test/access.py words\|sound` | contrast on the panels and over the brightest scenes, how long words stay, names and values for a screen reader, focus, a sound before every blow of a boss. Built |
+| `test/pwa.py last` | updates from the version before this one with a night of each character in progress, then plays on offline. Built |
 | `test/tips.py` | each teaching line: when, in which words, once. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
@@ -205,6 +207,10 @@ Fixed after the first play on a phone, each with a test in `test/ui.py`: quality
 | Lights | the pool stays at 5 on touch, 7 elsewhere |
 | Picture setting | "sharp" holds the scale at its start; "fast" starts with occlusion off and scale 1 |
 | Recovery | after 20 s of play without a break at 53 fps or more, out of a fight, the loop takes back one step, and later the next, until one has to be given up again; then it stays there for the rest of the act. So one slow moment does not blur the whole game. Built (2.6). The first plan, 14 ms a frame, could never happen on a 60 Hz screen, where the best is 16.7 |
+
+**To measure a whole night (8.1):** open the game with `?perf=new`, then play with `?perf` in the address. The last lines give for each act the median frame, the slowest 1%, the most triangles, and what the picture was lowered to, if it was. They are kept over a reload, so one picture of the screen at the end holds all seven acts.
+
+**Built (8.2):** `warn` in `sfx`, played whenever a boss begins an attack and for the slams, hooks, shots, rays and fuses of others; `veil()` makes what lies behind a dialog inert; `bar()` tells a bar's value. Words said over the scene have a dark ground, since the sky of Acts III and VII is bright.
 
 If the phone measurement shows trouble, do in this order: distant creatures cast no shadow; statues leave the shadow pass; a thinner body for enemies from `tools/models.py` (a second, smaller set of `kinds`); fewer grass blades.
 

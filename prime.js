@@ -40,7 +40,7 @@ function sunny(A) { // the room whose windows are at work now: null, or { room, 
 }
 const inBand = (s, q, pad = 0) => s && SUN[s.room].sets[s.set].find(z => Math.abs(q.z - z) < SUN[s.room].w / 2 + pad); // the band of the set at work that q stands in: its middle
 function sunlight(A, dt) {
-  const { G, W, P, hurt, emit } = A; W.sunT += dt; const s = sunny(A); if (!s?.lit) { W.sunK = .12; return; }
+  const { G, W, P, hurt, emit } = A; W.sunT += dt; const s = sunny(A), beat = s && !s.lit ? `${s.room}${Math.floor(W.sunT / SUNT.all)}` : ''; if (beat && beat !== W.beat) { A.sfx('breath'); if (A.bright) for (const z of SUN[s.room].sets[s.set]) { const { x: [x0, x1], w } = SUN[s.room]; A.mark((x0 + x1) / 2, z, { k: 1, w: x1 - x0, l: w, dur: SUNT.warn, c: '#ffd890' }); } } if (beat) W.beat = beat; if (!s?.lit) { W.sunK = .12; return; }
   if (inBand(s, P) !== undefined && !(P.inv > 0)) { if ((W.sunK -= dt) <= 0) { W.sunK = SUNT.tick; hurt(P, SUNT.dmg * .75 ** kinder(A), null); emit(0, 14, P.x, .4, P.z, { c: '#ffd890', s: 1, y1: 5, g: 0, t: .7, z: .24 }); } } else W.sunK = .12;
   for (const e of G.ents) if (e.side && !e.dead && e.tolls && !(e.down > 0) && e.hp < e.max && inBand(s, e) !== undefined && Math.abs(e.x - P.x) < 26) { e.hp = Math.min(e.max, e.hp + e.max * .03 * dt); if (Math.random() < dt * 9) emit(0, 1, e.x, .3, e.z, { c: '#fff0c8', r: .5, s: .3, y1: 3, g: 0, t: .8, z: .2 }); }
 }

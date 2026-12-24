@@ -4,6 +4,8 @@ from lib import *
 with browser() as b:
     game = Game(b, address(serve(), 'index.html?perf'), still=False); pg, js = game.pg, game.js; js('__c.hold(false)')
     pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
+    js("() => __c.play(0)"); pg.wait_for_function("/\\nI: [\\d.]+ ms, [\\d.]+ ms, \\d+k/.test(document.getElementById('perf').textContent)", timeout=90000); kept = js("localStorage.getItem('nonserviam.perf')"); ok('and sums up each act that was played', '"1"' in (kept or ''), kept)
+    js("() => __c.hold(true)"); game.open('?perf'); ok('which outlasts a reload', js("JSON.parse(localStorage.getItem('nonserviam.perf'))[1].n > 0")); game.open('?perf=new'); ok('until it is asked to forget', js("localStorage.getItem('nonserviam.perf')") in (None, '{}')); game.fresh(); js("() => { __c.hold(false); }")
     js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin'); pg.wait_for_timeout(500); pg.click('#opts button:first-child') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
     js('__c.step(3)')
 

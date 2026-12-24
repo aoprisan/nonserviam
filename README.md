@@ -1,14 +1,15 @@
 # Nonserviam
 
-A dark gothic 3D action RPG for the browser. You play one of the damned and take a cathedral, then what lies under it, then what that was hiding.
+A dark gothic 3D action RPG for the browser. You play one of the damned, for one night in seven acts, and choose how it ends.
 
 - Act I: the graveyard and the Cathedral of Saint Aurel.
 - Act II: the undercroft. The buried get up once, cantors heal and wake them, wardens break the floor; three founders hold the gate to the saint.
-- Act III: behind the last door. Hold your ground to silence two choirs, hide behind the stones when the black sun looks, and meet the one you would have been. Three endings for each character, or get up from the chair and go on.
+- Act III: behind the last door. Hold your ground to silence two choirs, hide behind the stones when the black sun looks, and meet the one you would have been. The night can end in the empty chair; or get up and go on.
 - Act IV: under the chair, an archive of every prayer that nobody opened. Paper shuts the way, and paper burns: take a lantern, and choose what to spend it on.
 - Act V: down the chute, to what the paper is burned for. The floor breathes fire in time, a barge crosses the river, and everyone you have killed tonight is standing in line.
 - Act VI: out of the well, into the village, before light. Knock at the doors or break them, be quiet or be heard, and find a way up the hill.
-- Act VII: the first church again, by day. The dead get up when the bell rings, and the sun burns. Somebody is ringing it.
+- Act VII: the first church again, by day. The dead get up when the bell rings, and the sun burns. Somebody is ringing it. Three more endings.
+
 Plain scripts, no build step, no framework. three.js r160 is included in `vendor/`.
 
 ## Run

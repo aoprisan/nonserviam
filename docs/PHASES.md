@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Next is 7.1, which needs the owner's notes.
+Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Of phase 8, 8.2 to 8.4 are built. Left are 7.1 and 8.1, which need the owner and a phone.
 
 ## Phase 0: Solid ground
 
@@ -167,10 +167,10 @@ Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Next is 7.1, which needs th
 
 | Task | What |
 | --- | --- |
-| 8.1 | Phone check of all seven acts with `?perf`; fixes in the order of T9 |
-| 8.2 | Accessibility: contrast, screen names of controls, how long text stays; larger text and brighter warnings are built (2.3), check them in the new acts |
-| 8.3 | Text pass over every line; page description, manifest, README |
-| 8.4 | Install and update test from the last published version, with a save in progress |
+| 8.1 | Phone check of all seven acts with `?perf`; fixes in the order of T9. The panel now sums up each act (`docs/TECH.md`, T9); waits for a phone |
+| 8.2 | Accessibility: contrast, screen names of controls, how long text stays; larger text and brighter warnings are built (2.3), check them in the new acts. Built |
+| 8.3 | Text pass over every line; page description, manifest, README. Built |
+| 8.4 | Install and update test from the last published version, with a save in progress. Built as a test (`pwa.py last`); by hand on a phone still to do |
 
 - **Goal:** something to give to strangers.
 - Depends on: phase 7.

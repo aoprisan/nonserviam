@@ -116,7 +116,7 @@ function cross(A, e, a, dl) { // four arms of light from where he stands
     for (const q of [P, ...G.ents.filter(q => !q.side)]) if (!q.dead) { const dx = q.x - x, dz = q.z - z, s = Math.sin(a), c = Math.cos(a), u = Math.abs(dx * s + dz * c), v = Math.abs(dx * c - dz * s); if (Math.min(u, v) < 1.25 + q.r * .4 && Math.max(u, v) < L) hurt(q, 44, null); } });
 }
 ACT[2] = {
-  group: ['crypt'], build: buildCrypt,
+  flat: true, group: ['crypt'], build: buildCrypt,
   init(W) { W.coffins = COFFINS.map(c => ({ ...c, state: 0, k: 0 })); W.gateOpen = false; },
   look: { moon: ['#7fb0a0', '#b07058', 1], moonI: 1.35, moonAt: [-5, 30, 9], hemi: ['#4a6a62', '#6a4640', 1], hemiI: 1.15, fog: ['#030706', '#0a0403', 1], fogD: .034, mist: true, lightK: .8, sin: ({ W }) => .08 + W.coffins.filter(c => c.state === 2).length * .2 },
   chords: [[41.2, 123.47, 164.81, 196, 246.94], [43.65, 130.81, 164.81, 220, 261.63], [41.2, 123.47, 185, 196, 293.66], [55, 130.81, 164.81, 220, 329.63], [46.25, 138.59, 185, 220, 277.18], [43.65, 130.81, 174.61, 207.65, 261.63], [41.2, 123.47, 164.81, 196, 233.08], [61.74, 123.47, 185, 220, 311.13]], // in E, lower

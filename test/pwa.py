@@ -28,7 +28,7 @@ def run(b, part):
         ok('title offers to continue', pg.inner_text('#pn') == 'Lady Ruxandra' and pg.inner_text('#begin') == f"Continue at level {a['lvl']}" and pg.is_visible('#anew'), pg.inner_text('#begin'))
         pg.click('#begin'); z = pg.evaluate(STATE); ok('progress comes back whole', a == z, (a, z))
         ok('at the last altar', pg.evaluate('__c.P.x === __c.G.cp.x && __c.P.z === __c.G.cp.z && __c.P.hp === __c.P.max'))
-        again(pg); r = pg.evaluate(f'({bot()})(1,900,true)'); ok('a continued game can be finished', r['t'] != 'TIMEOUT', r)
+        again(pg); r = pg.evaluate(f'({bot()})(1,2500,true)'); ok('a continued game can be finished', r['t'] != 'TIMEOUT', r)
         ok('finishing clears the save', pg.evaluate('__c.load(1)') is None)
     if part == 'old':
         # saves written by the game before phase 0, one from each act: test/saves/ is never regenerated

@@ -40,7 +40,7 @@ HELP = '''() => { const c = __c; c.hold(true);
   window.clear = () => { for (const e of c.G.ents) if (e.side) e.dead = e.gone = true; c.tick(1 / 30); };     // nobody left to fight
   window.go = (x, z) => { c.P.x = x; c.P.z = z; c.step(1); };
   window.bare = (i, act) => { c.play(i); c.descend(act); c.G.packs.fill(true); clear(); c.P.inv = 1e9; };     // an act with nobody in it
-  window.boss = () => { const B = { 1: -56, 2: -228, 3: -379 }; c.P.x = 0; c.P.z = B[c.G.act]; c.step(120); return c.G.boss; }; // walk in; needs the way to be open
+  window.boss = () => { const B = { 1: -56, 2: -228, 3: -379, 4: -539 }; c.P.x = 0; c.P.z = B[c.G.act]; c.step(120); return c.G.boss; }; // walk in; needs the way to be open
 }'''
 
 class Game:

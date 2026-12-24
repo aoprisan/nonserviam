@@ -8,6 +8,7 @@ const FOE = {
   zealot: { hp: 64, dmg: 14, spd: 3.3, reach: 1.7, wind: .62, xp: 12, r: .45, rim: '#ffb050' }, templar: { hp: 190, dmg: 26, spd: 2.7, reach: 2.2, wind: .85, xp: 26, r: .55, sc: 1.12, rim: '#ffe0a0', armor: .55 },
   priest: { hp: 78, dmg: 17, spd: 2.5, reach: 10, wind: .9, xp: 18, r: .45, rim: '#ffd070', ranged: true }, angel: { hp: 135, dmg: 22, spd: 4.4, reach: 5.5, wind: .75, xp: 28, r: .5, sc: 1.1, rim: '#ffe7b0', fly: true, dive: true },
   thrall: { hp: 60, dmg: 11, spd: 4.4, reach: 1.7, wind: .4, xp: 0, r: .4, rim: '#46ff86' }, seraph: { hp: 4000, dmg: 33, spd: 3.5, reach: 4, wind: .9, xp: 0, r: 1.1, sc: 2.1, rim: '#ffd98a', fly: true, boss: true, lift: .3 },
+  captain: { model: 'templar', tint: { cloth: '#26382c', metal: '#8a9a8c', mail: '#7a8a7c' }, hp: 180, dmg: 22, spd: 4.2, reach: 2.2, wind: .5, xp: 0, r: .5, sc: 1.1, rim: '#46ff86' }, // a thrall in armour, by a vow
   // the undercroft. model: whose body; gear, halo, tint: what is changed on it
   buried: { home: 2, model: 'thrall', tint: { skin: '#7f9488', cloth: '#a8a898' }, hp: 135, dmg: 25, spd: 4.1, reach: 1.7, wind: .5, xp: 13, r: .42, rim: '#8fe0c0', grave: true, rises: true }, // lies under the floor until woken; gets up once unless a rite kills it
   cantor: { home: 2, model: 'priest', gear: 'cantor', tint: { cloth: '#4a5a54', gold: '#7c9088' }, hp: 210, dmg: 28, spd: 2.7, reach: 10, wind: .85, xp: 30, r: .45, rim: '#7fffd0', ranged: true, song: 3 }, // heals the others and wakes the fallen
@@ -17,6 +18,11 @@ const FOE = {
   hollow: { home: 3, model: 'angel', tint: { skin: '#9a958c', gold: '#8f8a80', cloth: '#8a8680', feather: '#77736c' }, hp: 240, dmg: 36, spd: 4.8, reach: 5.5, wind: .7, xp: 34, r: .5, sc: 1.08, rim: '#fff0d0', fly: true, dive: true, bursts: true }, // goes off a moment after it dies
   elect: { home: 3, model: 'templar', halo: 1, tint: { metal: [2.2, 1.6, .8], cloth: [1.3, 1.25, 1.1] }, hp: 420, dmg: 44, spd: 3.6, reach: 2.4, wind: .62, xp: 46, r: .55, sc: 1.18, rim: '#ffe6b0', armor: .4 },
   wheel: { home: 3, wheel: true, hp: 520, dmg: 48, spd: 2.6, reach: 11, wind: .8, xp: 60, r: .9, rim: '#ffd070', fly: true, heavy: true, roll: true },
+  // the archive. volley: how many shots at once; paper: burns three times as fast; lantern: leaves one behind
+  scribe: { home: 4, model: 'priest', gear: 'quill', tint: { cloth: '#2c2834', gold: '#8a8070' }, hp: 300, dmg: 38, spd: 2.6, reach: 11, wind: .9, xp: 70, r: .45, rim: '#e8e0ff', ranged: true, volley: 3 },
+  folio: { home: 4, pages: true, hp: 150, dmg: 34, spd: 5.6, reach: 4.5, wind: .6, xp: 40, r: .5, rim: '#fff4dc', fly: true, dive: true, paper: true },
+  proctor: { home: 4, model: 'templar', gear: 'proctor', tint: { cloth: '#3a2c20', metal: '#8a7040', mail: '#5a4a38' }, hp: 560, dmg: 54, spd: 2.9, reach: 2.6, wind: .8, xp: 110, r: .6, sc: 1.22, rim: '#ffb860', armor: .5, lantern: true },
+  recorder: { model: 'priest', gear: 'stylus', halo: 2, tint: { cloth: '#e8dcc0', gold: '#b08a45' }, hp: 15500, dmg: 54, spd: 3, reach: 5, wind: .9, xp: 600, r: 1.1, sc: 2.3, rim: '#fff0c8', boss: true, heavy: true },
   mirror_fallen: { model: 'fallen', gear: 'seraph', halo: 2, white: true, bleach: .8 }, mirror_strigoi: { model: 'strigoi', halo: 2, bleach: .8 }, mirror_apostate: { model: 'apostate', gear: 'priest', halo: 2, bleach: .8 }
 };
 for (const k of ['fallen', 'strigoi', 'apostate']) { Object.assign(FOE['mirror_' + k], { hp: 11500, dmg: 48, spd: 5.4, reach: 3.4, wind: .7, xp: 0, r: .8, sc: 1.55, rim: '#fff0c8', boss: true, heavy: true }); FOE['echo_' + k] = { ...FOE['mirror_' + k], home: 3, hp: 260, dmg: 30, spd: 4.4, reach: 2.4, wind: .75, xp: 8, r: .5, sc: 1.05, boss: false, heavy: false }; } // the last boss is what the player would have been; its echoes fall at a touch
@@ -34,7 +40,10 @@ const PACKS = [ // z: wakes when the player walks past it; an enemy may have a f
   { act: 2, at: p => p.z < -184, u: [['warden', 0, -196], ['buried', -4, -191], ['buried', 4, -191], ['buried', -10, -199], ['buried', 10, -199], ['cantor', 3, -210]] },
   { act: 2, at: p => p.x < -14, u: [['templar', -21, -195.4], ['templar', -21, -198.6], ['cantor', -25, -194.5], ['buried', -23.5, -197], ['buried', -18.5, -199.5]] }, { act: 2, at: p => p.x > 14, u: [['buried', 18.5, -194.5], ['buried', 19, -199.6], ['buried', 23, -194.8], ['buried', 23.5, -199.4], ['cantor', 25.5, -194.4], ['cantor', 25.5, -199.6]] },
   { act: 3, at: p => p.z < -304.5, u: [['elect', -3, -313], ['elect', 3, -313], ['hollow', 0, -315.5]] }, { act: 3, at: p => p.z < -328, u: [['hollow', -5, -343], ['hollow', 5, -343], ['wheel', 0, -349], ['elect', -2.4, -339.5], ['elect', 2.4, -339.5], ['hollow', 0, -354]] },
-  { act: 3, at: p => p.x < -17, u: [['wheel', -38, -343], ['elect', -31, -341], ['elect', -31, -345]] }, { act: 3, at: p => p.x > 17, u: [['hollow', 33, -339.5], ['hollow', 33, -346.5], ['cantor', 40, -341], ['wheel', 39, -346]] }];
+  { act: 3, at: p => p.x < -17, u: [['wheel', -38, -343], ['elect', -31, -341], ['elect', -31, -345]] }, { act: 3, at: p => p.x > 17, u: [['hollow', 33, -339.5], ['hollow', 33, -346.5], ['cantor', 40, -341], ['wheel', 39, -346]] },
+  { act: 4, at: p => p.z < -462, u: [['scribe', 12, -468], ['folio', 6, -470], ['folio', 9, -466], ['proctor', 20, -469]] }, { act: 4, at: p => p.z < -476 && p.x > 17, u: [['folio', 22, -482], ['folio', 24, -484]] },
+  { act: 4, at: p => p.z < -486, u: [['scribe', 10, -495], ['proctor', 6, -491], ['folio', 2, -493], ['folio', 0, -496]] }, { act: 4, at: p => p.z < -486 && p.x < 2, u: [['scribe', -14, -490], ['scribe', -14, -496], ['proctor', -19, -493], ['folio', -9, -493]] },
+  { act: 4, at: p => p.z < -505, u: [['scribe', -6, -519], ['proctor', -12, -516], ['proctor', 3, -514], ['folio', -2, -517], ['folio', -8, -513], ['hollow', 5, -519]] }];
 const CHORUS = [['hollow', 'elect'], ['buried', 'buried', 'hollow']]; // who comes to stop the player speaking over each choir
 // who climbs out when a founder's coffin is broken; the first of each is the founder
 const FOUNDERS = [
@@ -48,6 +57,10 @@ const GIFTS = [
 const VOICES = [
   { h: 'They were never told to stop. They have been singing to that chair since before the sea was salt. One of them mouths a word at you: thanks.', o: [['Take the high voice', 'Critical hits +15%', p => p.crit += .15], ['Take the low voice', 'All damage +20%', p => p.pow *= 1.2]] },
   { h: 'The book is blank. It has always been blank. They made the hymn up, all of it, to fill the quiet.', o: [['Take the quiet', 'Take 15% less damage', p => p.ward *= .85], ['Take their breath', 'Gain 50 life and heal fully', p => { p.max += 50; p.hp = p.max; }]] }];
+// the letter in the carrel; which was chosen is kept as told.letter
+const LETTER = { h: 'A letter, returned to nobody',
+  fallen: 'It is your question. One line, in your own hand. Somebody has filed it under Weather.', strigoi: 'It is the Mass your family paid for, for the good of your soul. The fee is noted. Your name is spelled wrong.', apostate: 'Thirty years of mornings, tied in bundles with kitchen string. Each one is stamped as received.',
+  o: { open: ['Open it', 'All damage +18%', p => p.pow *= 1.18, 'You read it twice', 'It is not as long as you remember.'], burn: ['Burn it', 'Rites deal 25% more damage', p => p.rite *= 1.25, 'It burns like any other', 'The shelf does not notice.'], keep: ['Keep it sealed', 'Gain 45 life and heal fully', p => { p.max += 45; p.hp = p.max; }, 'You put it inside your coat', 'Somebody ought to read it. Not you.'] } };
 const ENDS = { // what the player does with the chair; going back is each character's own `end`
   fallen: { sit: 'He sits. It fits him. Far below somebody asks a question, and he finds that he does not want to answer it.', smash: 'He breaks the chair with the sword he was thrown out with. Nobody stops him. That was the answer.' },
   strigoi: { sit: 'She sits with her feet off the ground, like a child at a long table. They are all praying to her now. She can hear every heart.', smash: 'She pulls it apart with her hands. It is hollow, and a name is scratched on the inside. It is not His.' },
@@ -56,17 +69,26 @@ const DOORS = { // what is said on the way into each act
   2: { h: 'The door under the altar', go: ['Go down', 'Act II: the undercroft'], say: ['The undercroft', 'They built the church to keep this shut.'],
     fallen: 'Where the seraph stood, the floor has fallen in. There are stairs. It was not guarding the altar. It was guarding what the altar stands on.', strigoi: 'Where the seraph stood, the floor has fallen in. There are stairs, and a smell you know. You were buried down there.', apostate: 'Where the seraph stood, the floor has fallen in. There are stairs. The voice that answered you came from below, and it is clearer now.' },
   3: { h: 'The last door', go: ['Go through', 'Act III: the empty chair'], say: ['There is nobody here', 'The hymn goes on without him.'],
-    fallen: 'The key turns by itself. You were ready for fire. It is wind that comes out, and white dust, and a song you used to know all the words to. They did not lock Hell in. They locked this away, so that nobody would see it.', strigoi: 'The key turns by itself. What comes out is cold, clean air, and a hymn. You were promised this place, the day they buried you. You can see from here that the lamps are lit and the rooms are empty.', apostate: 'The key turns by itself. You know this hymn. You led it for thirty years, facing the wrong way. The voice that answered you was only this: an echo, coming back from an empty room.' } };
-const ACTS = { 1: { x: 0, z: 40.5 }, 2: { x: 0, z: -153 }, 3: { x: 0, z: -302.5 } }; // where each begins
+    fallen: 'The key turns by itself. You were ready for fire. It is wind that comes out, and white dust, and a song you used to know all the words to. They did not lock Hell in. They locked this away, so that nobody would see it.', strigoi: 'The key turns by itself. What comes out is cold, clean air, and a hymn. You were promised this place, the day they buried you. You can see from here that the lamps are lit and the rooms are empty.', apostate: 'The key turns by itself. You know this hymn. You led it for thirty years, facing the wrong way. The voice that answered you was only this: an echo, coming back from an empty room.' },
+  4: { h: 'Behind the chair', go: ['Go down', 'Act IV: the unanswered'], say: ['The unanswered', 'It smells of dust and candle wax.'],
+    fallen: 'There is a slot in the back of the chair, with a brass lip worn smooth. Letters went in here. Nobody ever sat close enough to take them out.', strigoi: 'There is a slot in the back of the chair, with a brass lip worn smooth. You put your hand in. It is full of paper, and it goes down a long way.', apostate: 'There is a slot in the back of the chair, with a brass lip worn smooth. You used to tell them that every word arrived. It did.' } };
+const ACTS = { 1: { x: 0, z: 40.5 }, 2: { x: 0, z: -153 }, 3: { x: 0, z: -302.5 }, 4: { x: 0, z: -453 } }; // where each begins
 const BOSS = { // back: everything north of it is the arena; what depends on the game is a function of A
   1: { type: 'seraph', x: 0, z: -70, back: -49, cp: { x: 0, z: -46 }, open: A => A.W.sealOpen, at: -54, name: 'Ithiriel, the last seraph', say: ['The seraph wakes', '“I held this door before there was a church around it.”'] },
   2: { type: 'saint', x: 0, z: -240, back: -219, cp: { x: 0, z: -210.5 }, open: A => A.W.gateOpen, at: -227, name: 'Saint Aurel, who holds the key', say: ['The saint has not slept', '“Eight hundred years I have leaned on this door. Come and lean with me.”'] },
-  3: { type: A => 'mirror_' + A.P.cls, x: 0, z: -394, back: -371, cp: { x: 0, z: -353 }, open: A => A.W.bridge, at: -377, name: A => ({ fallen: 'Azkarel, who did not ask', strigoi: 'Ruxandra, who was forgiven', apostate: 'Osric, who was answered' })[A.P.cls], say: A => ['Someone is standing by the chair', { fallen: '“You could have stayed,” he says. He has your face, and nothing has ever happened to it.', strigoi: '“They prayed for me,” she says, in your voice. “All it cost was you.”', apostate: '“He speaks to me every day,” says the old man with your hands. He does not look well.' }[A.P.cls]] } };
+  3: { type: A => 'mirror_' + A.P.cls, x: 0, z: -394, back: -371, cp: { x: 0, z: -353 }, open: A => A.W.bridge && !A.G.chair, at: -377, name: A => ({ fallen: 'Azkarel, who did not ask', strigoi: 'Ruxandra, who was forgiven', apostate: 'Osric, who was answered' })[A.P.cls], say: A => ['Someone is standing by the chair', { fallen: '“You could have stayed,” he says. He has your face, and nothing has ever happened to it.', strigoi: '“They prayed for me,” she says, in your voice. “All it cost was you.”', apostate: '“He speaks to me every day,” says the old man with your hands. He does not look well.' }[A.P.cls]] },
+  4: { type: 'recorder', x: 0, z: -552, back: -531, cp: { x: 0, z: -518 }, open: A => A.W.falls[2].burnt, at: -537, name: 'The Recorder, who filed it', say: ['Somebody is still writing', '“Name. Date. Nature of request. Do not lean on the desk.”'] } };
 const BOONS = [
   { h: 'The pilgrims carried this light for three hundred miles. It gutters when you lean over it.', o: [['Drink the light', 'Heal fully and gain 30 life', p => { p.max += 30; p.hp = p.max; }], ['Let it drown in blood', 'All damage +15%', p => p.pow *= 1.15]] },
   { h: 'Forty martyrs lie in the wall. Their bones are warm to the touch, and they know what you are.', o: [['Wear their bones', 'Take 18% less damage', p => p.ward *= .82], ['Burn the relics', 'Rites deal 30% more damage', p => p.rite *= 1.3]] },
   { h: 'The choir has not stopped singing since you broke the doors. It is very beautiful. It has to stop.', o: [['Take their voices', 'Rites come back 25% sooner', p => p.cdr *= .75], ['Leave silence', 'Move 10% faster, critical hits +10%', p => { p.spd *= 1.1; p.crit += .1; }]] }];
 const SINS = [['Wrath', 'All damage +18%', p => p.pow *= 1.18], ['Pride', 'Gain 30 life and heal fully', p => { p.max += 30; p.hp = p.max; }], ['Gluttony', 'Heal for 6% more of the damage you deal', p => p.leech += .06], ['Envy', 'Critical hits +12%', p => p.crit += .12], ['Sloth', 'The faithful move and strike 12% slower', p => p.sloth *= .88], ['Greed', 'Gain 40% more malice and experience', p => p.greed += .4], ['Lust', 'The slain have a 20% greater chance to rise and serve you', p => p.lust += .2]];
+// One change to each rite, chosen once. The first rite's on the way into act 4; kept as vows: [1 or 2, ...]
+const VOWS = {
+  fallen: [{ o: [['Further', 'Hellfire reaches a third further, and deals 15% less damage'], ['Longer', 'Hellfire leaves the ground burning for 3 seconds']] }],
+  strigoi: [{ o: [['A cloud', 'Thirteen bats in place of nine, each a little weaker'], ['Fed', 'Each bat that hits gives you 3 life']] }],
+  apostate: [{ o: [['A third', 'Three rise in place of two, each a fifth weaker, and six may serve you'], ['A captain', 'One rises, in armour: three times the life, twice the damage. He counts as two']] }]
+};
 // What a sin gains the third time it is taken. d: what the choice says; the rest are the numbers behind it.
 const MORTAL = {
   Wrath: { d: 'every third strike that hits deals half as much again', every: 3, k: 1.5 },
@@ -88,7 +110,9 @@ const DIFF = {
 const GOT = { boon: BOONS, gift: GIFTS, voice: VOICES };
 const CHOSE = {
   mercy: { devour: ['The penitent', 'You devoured him'], turn: ['The penitent', 'You gave him a sword'], spare: ['The penitent', 'You let him go'] },
-  cell: { ask: ['The anchoress', 'You asked what the saint says'], free: ['The anchoress', 'You broke her wall'], shut: ['The anchoress', 'You stopped up the slot'] }
+  cell: { ask: ['The anchoress', 'You asked what the saint says'], free: ['The anchoress', 'You broke her wall'], shut: ['The anchoress', 'You stopped up the slot'] },
+  chair: { sit: ['The chair', 'You sat in it'], smash: ['The chair', 'You broke it'], back: ['The chair', 'You left it as it was'] },
+  letter: { open: ['Your letter', 'You read it. All damage +18%'], burn: ['Your letter', 'You burned it. Rites deal 25% more damage'], keep: ['Your letter', 'You kept it sealed. 45 life'] }
 };
 const PICTURE = { auto: 'Automatic', sharp: 'Sharp', fast: 'Fast' }; // auto gives up quality when frames are slow, sharp never does, fast starts with little
 // Said once in each browser, when it first matters. how: the button, by what the player holds; the names of a gamepad's buttons are filled in.

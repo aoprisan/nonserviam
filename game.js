@@ -360,7 +360,7 @@ function objective() { if (!P) return ['', null];
   if (!W.doorOpen) return ['Put out the pilgrims’ light', W.altars[0]]; if (!W.sealOpen) { const l = W.altars.filter(a => a.on).sort((a, b) => dist(P, a) - dist(P, b)); return [`Put out the altar lights in the transept, ${G.altars - 1} of 2`, P.z > 4 ? { x: 0, z: 0 } : P.z > -34 && l[0] ? { x: 0, z: -40 } : l[0]]; } if (G.boss) return ['Kill the seraph', G.boss]; return ['Go up to the sanctuary', { x: 0, z: -58 }]; }
 
 /* ================= saved progress =================
-   One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the seraph start afresh. */
+   One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the boss start afresh. */
 // A stat added to KEEP later needs its starting value in KEEP_DEF: saves without it get that.
 const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => 'nonserviam.save.' + CL[i].id;
 function save() {

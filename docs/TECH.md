@@ -4,6 +4,8 @@ What the code needs before or alongside the new levels. Plain scripts, no bundle
 
 ## Bugs to fix first
 
+**All fixed in phase 0**, each with a test. The line numbers are from before.
+
 Found by reading and, where noted, by running the game.
 
 | Nr | Where | What | Fix |
@@ -14,7 +16,7 @@ Found by reading and, where noted, by running the game.
 | B4 | `justfile:11`, `check` | The loop returns the result of the last file only, so a syntax error in `art.js` passes | `for f in *.js; do node --check "$f" || exit 1; done` |
 | B5 | `game.js:371`, `load` | Every `KEEP` field must be a number in the save. Adding one to `KEEP`, as `CLAUDE.md` advises, would throw away every existing save | See T4: fill defaults before the check |
 
-Text that no longer matches: `README.md:31` says that a fight with "the seraph" starts over; it is any boss. `index.html:4` and `manifest.json:4` describe only the cathedral. `CLAUDE.md` says that tuning lives at the top of `game.js`; the rites, the bosses' attacks, the level curve and the sun's damage are written inside functions.
+Text that no longer matched, corrected in phase 0: `README.md:31` says that a fight with "the seraph" starts over; it is any boss. `index.html:4` and `manifest.json:4` describe only the cathedral. `CLAUDE.md` says that tuning lives at the top of `game.js`; the rites, the bosses' attacks, the level curve and the sun's damage are written inside functions.
 
 ## T1. Act registry
 
@@ -85,7 +87,7 @@ Today `buildWorld` builds all acts before the title appears. Seven would make ev
 
 | Field | Default if missing | From |
 | --- | --- | --- |
-| `falls` | 0 | B2 |
+| `falls` | 0 | B2, built |
 | `told` | `{}` | all new choices, by name |
 | `vows` | `[0, 0]` | vows |
 | `diff` | `'compline'` | difficulty |
@@ -94,6 +96,7 @@ Today `buildWorld` builds all acts before the title appears. Seven would make ev
 | `st` | `{}` | one object per new act, from `ACT[n].save` |
 | `time` | 0 | seconds played, for the record |
 
+- Built in phase 0: `falls`, `KEEP_DEF`, `test/saves/`.
 - `KEEP` gets a companion `KEEP_DEF = {}`. `load` does `s.p = { ...KEEP_DEF, ...s.p }` before it checks. A later stat gets its default there.
 - `load` accepts any `act` for which `ACTS` has an entry. If the game is ever older than the save (an update rolled back), the save is ignored, not deleted. Keep it so.
 - The old fields `open`, `hymns`, `cell`, `snuffed`, `inside` stay as they are. Do not move them into `st`.
@@ -118,11 +121,11 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 
 | Piece | What |
 | --- | --- |
-| `test/lib.py` | the server, browser start, `ok`, and the page helpers `pick`, `title`, `clear`, `foes`, `go`, now copied in several files |
+| `test/lib.py` | built: the server, browser start, `ok`, and the page helpers `pick`, `title`, `clear`, `foes`, `go`, `settle`, `until`, `bare`. `Game(..., still=True)` draws no frames, which makes a test of the rules several times faster |
 | `test/act4.py` to `act7.py` | one per new level; the criteria are in the level files |
 | `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files |
-| Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated |
-| `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test |
+| Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated. Built; `play.py` prints its seed and takes it as an argument |
+| `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash) |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
@@ -149,7 +152,9 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 
 ## T9. Performance
 
-Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave about 700k, Act II 380k to 560k, Act III 130k to 240k. Never measured on a real phone.
+Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave about 700k, Act II 380k to 560k, Act III 130k to 240k.
+
+Measured on one real phone (2026-12-23, Mali-G715, 411x857 at 2.625, drawn at 616x1285), in the seraph fight only: 57 fps, median frame 16.6 ms, slowest 1% 16.8 ms, script 7.0 ms, 200 draw calls, 381k triangles. Quality had not been lowered. The graveyard, the nave, Acts II and III, and weaker phones are still unmeasured.
 
 | Rule | Value |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Start now with phase 0. It needs no decision.
+Phase 0 is built. Next is phase 1.
 
 ## Phase 0: Solid ground
 
@@ -20,6 +20,22 @@ Start now with phase 0. It needs no decision.
 - Done when: all tests pass; `just check` fails on a broken file; old saves load.
 - Risk: B1 touches the end of the game. Test the ending with the player dead.
 - **Owner:** play Acts I to III on your phone with `?perf` and send the screenshot. Say which character you played and where you died.
+
+**Built.** First table of `test/balance.py`, for comparison (the bot, seeds 1 to 5; deaths are the total of five runs):
+
+| Character | Act | time s | deaths | boss s | level | life | pow | crit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fallen | 1 | 147 | 9 | 79 | 7 | 228 | 1.54 | 0.2 |
+| fallen | 2 | 182 | 6 | 79 | 9 | 314 | 2 | 0.42 |
+| fallen | 3 | 224 | 15 | 103 | 11 | 398 | 2.65 | 0.49 |
+| strigoi | 1 | 89 | 1 | 39 | 7 | 188 | 1.66 | 0.3 |
+| strigoi | 2 | 124 | 0 | 46 | 9 | 266 | 2.06 | 0.44 |
+| strigoi | 3 | 149 | 0 | 54 | 11 | 322 | 2.86 | 0.45 |
+| apostate | 1 | 134 | 6 | 47 | 7 | 186 | 1.62 | 0.3 |
+| apostate | 2 | 159 | 0 | 51 | 10 | 264 | 2.16 | 0.34 |
+| apostate | 3 | 231 | 11 | 109 | 12 | 288 | 2.65 | 0.49 |
+
+**First human result:** the owner played Lady Ruxandra on a phone and died twice to the seraph. The bot died once in five runs in all of Act I with her, so the bot is not a measure of how hard she is for a person. Use this when tuning in phase 7. Still open from the owner: `?perf` from Acts II and III.
 
 ## Phase 1: Room for seven acts
 

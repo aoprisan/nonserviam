@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [check.py, play.py fallen, play.py strigoi, play.py apostate, pwa.py offline, pwa.py saves, pwa.py old, pwa.py story, pwa.py update, ui.py, crypt.py, heaven.py, act4.py, act5.py, acts.py, rules.py, data.py, growth.py, night.py, settings.py, pad.py, tips.py]
+        run: [check.py, play.py fallen, play.py strigoi, play.py apostate, pwa.py offline, pwa.py saves, pwa.py old, pwa.py story, pwa.py update, ui.py, crypt.py, heaven.py, act4.py, act5.py, act6.py, acts.py, rules.py, data.py, growth.py, night.py, settings.py, pad.py, tips.py]
     steps:
       - uses: actions/checkout@v4
       - run: for f in *.js; do node --check $f; done

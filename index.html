@@ -64,7 +64,7 @@ button:focus-visible,.pad :focus{outline:2px solid var(--holy);outline-offset:3p
 .bar{height:13px;background:#1b0f0e;border:1px solid var(--line);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#e23a2e,#8c100f);transition:transform .15s}
 #ml{height:9px}#ml i{background:linear-gradient(#d9c08a,#7d6233)}#xp{height:4px;border:0}#xp i{background:#b3a28f}
-#carry{float:left;width:26px;height:26px;margin:-2px 6px 0 0;fill:none;stroke:var(--holy);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffa850)}#carry[hidden]{display:none}#carry .lit{fill:#ffb050;stroke:none}
+#carry{float:left;width:26px;height:26px;margin:-2px 6px 0 0;fill:none;stroke:var(--holy);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffa850)}#carry[hidden]{display:none}#horns{display:flex;margin-top:4px}#horns svg{width:20px;height:20px;margin-right:5px;fill:none;stroke:var(--holy);stroke-width:1.7;stroke-linejoin:round;opacity:.5;filter:drop-shadow(0 1px 2px #000)}#horns .on{opacity:1;fill:#ff9a40;stroke:#ffd090}#carry .lit{fill:#ffb050;stroke:none}
 #obj{font-size:calc(16px*var(--k));max-width:min(300px,62vw);text-shadow:0 1px 4px #000,0 0 2px #000}
 #sins{color:var(--dim);font-size:calc(14px*var(--k));display:flex;flex-wrap:wrap;gap:0 10px}#sins span{white-space:nowrap}#sins i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:currentColor;vertical-align:middle}#sins .mortal{color:#ffb24a;text-shadow:0 0 8px #ff5a1c}#sins .mortal i{box-shadow:0 0 6px #ff5a1c}
 #top{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
@@ -95,7 +95,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <div id="hud" hidden>
   <div id="nums"></div>
   <div id="stat"><div id="lv"><b>1</b></div><div class="bar" id="hp" role="img" aria-label="Life"><i></i></div><div class="bar" id="ml" role="img" aria-label="Malice"><i></i></div><div class="bar" id="xp" role="img" aria-label="Experience"><i></i></div></div>
-  <div id="under"><div id="obj"><svg id="carry" role="img" aria-label="You carry a lantern" viewBox="0 0 24 24" hidden><path d="M9 6a3 3 0 0 1 6 0M6 9l2-3h8l2 3zM7 9v11h10V9M5 21h14"/><path class="lit" d="M12 11c2 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5.5-2.5 2.5-4.5z"/></svg><div id="ot"></div><div id="sins"></div></div>
+  <div id="under"><div id="obj"><svg id="carry" role="img" aria-label="You carry a lantern" viewBox="0 0 24 24" hidden><path d="M9 6a3 3 0 0 1 6 0M6 9l2-3h8l2 3zM7 9v11h10V9M5 21h14"/><path class="lit" d="M12 11c2 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5.5-2.5 2.5-4.5z"/></svg><div id="ot"></div><div id="horns" role="img" hidden><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg></div><div id="sins"></div></div>
     <div id="boss" hidden><h3>Ithiriel, the last seraph</h3><div class="bar"><i></i></div></div></div>
   <div id="top"><button id="stop" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button></div>
   <div id="say" aria-live="polite"><h2></h2><p></p></div>
@@ -140,5 +140,6 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <script src="heaven.js"></script>
 <script src="archive.js"></script>
 <script src="pit.js"></script>
+<script src="village.js"></script>
 <script src="game.js"></script>
 </body></html>

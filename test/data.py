@@ -3,7 +3,7 @@ import hashlib, json
 from lib import *
 
 # Saves name enemies by their place in PACKS, so what is shipped never changes: add an act's hash here when it ships, leave the others alone.
-SHIPPED = {1: 'e3c4b2abeac68b06', 2: 'fe0a454560977101', 3: '3358db07a38a123c', 4: '3e67aa75b9a6cba9', 5: 'f469a99e09fb70cd'}
+SHIPPED = {1: 'e3c4b2abeac68b06', 2: 'fe0a454560977101', 3: '3358db07a38a123c', 4: '3e67aa75b9a6cba9', 5: 'f469a99e09fb70cd', 6: '1e02fbef67c16e56'}
 
 with browser() as b:
     srv = serve(); g = Game(b, address(srv)); js = g.js
@@ -24,11 +24,11 @@ with browser() as b:
             const who = ([t, x, z, o], from) => { const f = FOE[t]; if (!f || !(f.wheel || f.pages || MODELS[f.model || t])) return bad.push([t, from, 'unknown']); stand(from + ' ' + t, x, z, o?.r || f.r); };
             PACKS.forEach((p, i) => { if ((p.act || 1) === n) { p.u.forEach(u => who(u, 'pack ' + i)); if (typeof p.at({ x: 0, z: 0 }) !== 'boolean') bad.push(['pack ' + i, 'at']); } });
             if (n === 2) FOUNDERS.forEach((f, i) => f.u.forEach(u => who(u, 'coffin ' + i))); if (n === 3) CHORUS.flat().forEach(t => FOE[t] || bad.push([t, 'choir', 'unknown']));
-            const now = v => typeof v === 'function' ? v(A) : v, t = now(boss.type); who([t, boss.x, boss.z], 'boss'); if (!FOE[t].boss || !ACT[n].boss[t]) bad.push([t, 'no attacks']); stand('start', ACTS[n].x, ACTS[n].z, .45); stand('return', boss.cp.x, boss.cp.z, .45);
+            if (n === 6) { MOB.flat().forEach(t => FOE[t] || bad.push([t, 'mob', 'unknown'])); [...MOBAT, HILL].forEach(([x, z]) => stand('mob', x, z, .55)); HOUSES.forEach(h => stand('door ' + h.name, h.x - Math.sign(h.x) * .5 * (h.x === 26 ? 0 : 1), h.z + (h.x === 26 ? .5 : 0), .4)); } const now = v => typeof v === 'function' ? v(A) : v, who1 = boss.group || [[now(boss.type), boss.x, boss.z]]; for (const u of who1) { who(u, 'boss'); if (!(FOE[u[0]].boss || boss.group && FOE[u[0]].member) || !ACT[n].boss[u[0]]) bad.push([u[0], 'no attacks']); } stand('start', ACTS[n].x, ACTS[n].z, .45); stand('return', boss.cp.x, boss.cp.z, .45);
             if (!(boss.z < boss.at && boss.at < boss.back && boss.back < boss.cp.z)) bad.push(['boss', 'the arena is not in order']); return bad; }''', [n, walks[n]])
         ok(f'act {n}: everybody stands on free ground', not r, r)
 
-    ok('a vow for each first rite, two ways', js('() => CL.every(c => VOWS[c.id][0].o.length === 2)')); first = js('() => PACKS.map(p => [p.act || 1, p.altar ?? -1, p.at.toString(), p.u])')
+    ok('a vow for each rite, two ways', js('() => CL.every(c => VOWS[c.id].length === 2 && VOWS[c.id].every(v => v.o.length === 2))')); first = js('() => PACKS.map(p => [p.act || 1, p.altar ?? -1, p.at.toString(), p.u])')
     ok('packs are in the order of their acts', [p[0] for p in first] == sorted(p[0] for p in first))
     got = {n: hashlib.sha256(json.dumps([p for p in first if p[0] == n]).encode()).hexdigest()[:16] for n in acts}
     ok('the packs that are shipped are untouched', {n: got.get(n) for n in SHIPPED} == SHIPPED and len(SHIPPED), got)

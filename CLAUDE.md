@@ -8,7 +8,7 @@
 - An enemy met after its `home` act is stronger (`rank` in `data.js`); give a new one its `home`. `A.blaze` is fire on the ground, `A.toll` a bell that gets up enemies with `tolls`.
 - A new enemy can reuse a body: `model`, `gear`, `tint`, `bleach` and `halo` in `FOE`. The wheel has no bones: `wheelRig` in `rig.js`.
 - Work that may happen at any time and uses chance (a build makes three.js ids) goes in `aside()`, or seeded runs stop repeating.
-- `test/bot.js` must be able to walk every act; teach it the way when you add rooms.
+- `test/bot.js` must be able to walk every act; teach it the way in `ROUTE` when you add rooms. `test/data.py` checks rooms, places and names in the tables; when an act ships, add its hash to `SHIPPED` there.
 - `update(dt)` is game logic and never draws; `visuals(dt)` does cameras, lights and animation. `window.__c` exposes both for tests.
 - Every surface of a creature shares one uniform set through `CharSet`, so hit flash and dissolve affect all of it.
 - `models.json` is generated. Change `tools/models.py`, never the file. Bones and their order are `BONES` in `rig.js` and `B` in `models.py`; keep them equal.

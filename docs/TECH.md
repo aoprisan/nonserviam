@@ -131,10 +131,10 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | --- | --- |
 | `test/lib.py` | built: the server, browser start, `ok`, and the page helpers `pick`, `title`, `clear`, `foes`, `go`, `settle`, `until`, `bare`. `Game(..., still=True)` draws no frames, which makes a test of the rules several times faster |
 | `test/act4.py` to `act7.py` | one per new level; the criteria are in the level files |
-| `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files |
+| `test/bot.js` | a table `ROUTE[act]` of waypoints and rules replaces the one long expression; Acts IV to VII added from the level files. The table is built: rules `[when, where]`, `see` for what they need to know, `must` for what goes before a fight |
 | Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated. Built; `play.py` prints its seed and takes it as an argument |
 | `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
-| `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash) |
+| `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 

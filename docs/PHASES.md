@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0 and tasks 1.1 to 1.5 are built. Next is task 1.6.
+Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
 
 ## Phase 0: Solid ground
 
@@ -48,7 +48,7 @@ Phase 0 and tasks 1.1 to 1.5 are built. Next is task 1.6.
 | 1.3 | Move Acts II and III. Built | T1 |
 | 1.4 | Build acts when needed; dispose of old ones. Built | T2 |
 | 1.5 | `RANK`, `home`, `blaze`, `toll`, fourth pack value. Built | T3 |
-| 1.6 | `test/data.py`; bot routes as a table | T6 |
+| 1.6 | `test/data.py`; bot routes as a table. Built | T6 |
 
 - Depends on: phase 0.
 - Done when: all tests pass without a change to what they expect; `game.js` names no room of Acts I to III; the title appears no later than before.

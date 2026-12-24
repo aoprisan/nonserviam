@@ -33,7 +33,7 @@ Installing needs HTTPS; localhost is exempt.
 Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
 It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with a boss starts over. Finishing the game clears that character's save.
-A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it.
+A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it. The first ending of the last act opens Tenebrae, which is harder, and three penances. The candles under each name on the title screen are the endings that character has seen.
 The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
 Clearing the site's data deletes saves and settings. They do not move between devices.
 

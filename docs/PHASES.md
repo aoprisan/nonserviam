@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 6 are built. Next is phase 7.
+Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Next is 7.1, which needs the owner's notes.
 
 ## Phase 0: Solid ground
 
@@ -152,14 +152,15 @@ Phases 0 to 6 are built. Next is phase 7.
 
 | Task | What |
 | --- | --- |
-| 7.1 | Tune from the owner's notes and `test/balance.py`, tables only |
-| 7.2 | Tenebrae and the three penances |
-| 7.3 | Candles on the title screen; the list of gifts in the pause menu |
+| 7.1 | Tune from the owner's notes and `test/balance.py`, tables only. Waits for the owner's notes and their number of tries |
+| 7.2 | Tenebrae and the three penances. Built |
+| 7.3 | Candles on the title screen; the list of gifts in the pause menu (built with 2.3). Built |
 
 - **Goal:** fair for a person, not for a bot; worth a second night.
 - Depends on: phase 6.
 - Done when: the owner has finished with each character on Compline; no boss needs more than the tries the owner calls fair; every ending can be reached and is recorded.
 - Risk: only one person's play. Ask two or three others to play and write down where they die.
+- Known before tuning, from the bot (`balance.py 10`): the seraph and the double cost it the most lives, and from Act IV on it hardly dies. With Tenebrae and all three penances its Fallen may need over twenty tries at one boss.
 - **Owner:** give a number of tries per boss that feels right. That number is the target.
 
 ## Phase 8: Release

@@ -91,7 +91,9 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 
 **Built (2.1):** `CAP`, `NEED` and `MORTAL` in `data.js`; `mortal(k)`, `cost(i)`, `wait(i)` and `fury()` in `game.js`. Bats do not count as strikes for Wrath; Osric's bolts count when they hit. A servant already standing keeps its time when Lust becomes mortal. `test/growth.py` covers them.
 
-**Built (2.2):** `DIFF` in `data.js`, from the easiest; `G.diff`; `tough(e)`, `easier()`, `lower()`, `ease(to)` and `night()` in `game.js`. The damage counts for everything that hurts the player or a servant, the sun and flat attacks too. Lowering keeps each enemy's share of life. A save without `diff`, or with a name the game does not know, is Compline. Not built: Tenebrae, which opens with the endings of level 7. `test/night.py` covers it.
+**Built (2.2):** `DIFF` in `data.js`, from the easiest; `G.diff`; `tough(e)`, `easier()`, `lower()`, `ease(to)` and `night()` in `game.js`. The damage counts for everything that hurts the player or a servant, the sun and flat attacks too. Lowering keeps each enemy's share of life. A save without `diff`, or with a name the game does not know, is Compline. `test/night.py` covers it.
+
+**Built (7.2, 7.3):** Tenebrae in `DIFF`, `PENANCE` and `ENDINGS` in `data.js`; `dark()`, `penance()`, `candles()` and `seenBy()` in `game.js`. Any ending of the last act, as anyone, opens Tenebrae and the penances for all three characters; the closing words say so the first time. Haste is applied in `spawn` (`spd` and `wind`), so the attacks of bosses that keep their own time are not shorter, only their steps are quicker. A penance cannot be put down again before the night is over. The record has a fourth field, `red`: endings reached with all three.
 
 ## T4. Saves
 

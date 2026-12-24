@@ -4,7 +4,7 @@ from lib import *
 with browser() as b:
     game = Game(b, address(serve(), 'index.html?perf'), still=False); pg, js = game.pg, game.js; js('__c.hold(false)')
     pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
-    js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
+    js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin'); pg.wait_for_timeout(500); pg.click('#opts button:first-child') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
     js('__c.step(3)')
 
     # an enemy to the west, the pointer resting to the east

@@ -67,16 +67,17 @@ function music() { // slow organ in D minor; a drum joins for the seraph
 }
 
 /* ================= state ================= */
-const G = { mode: 'title', act: 1, next: 0, cell: '', falls: 0, over: false, gz: 0, flash: 0, t: 0, sel: 0, ents: [], shots: [], zones: [], packs: [], timers: [], paused: false, shake: 0, stop: 0, sin: 0, hurt: 0, fade: 1, yaw: 0, altars: 0, boss: null, kills: 0, mercy: '' }, inp = { x: 0, y: 0, mx: 0, my: 0, mouse: false, atk: false, keys: {} }; let P = null, eid = 0;
+const G = { mode: 'title', act: 1, next: 0, cell: '', falls: 0, diff: 'compline', over: false, gz: 0, flash: 0, t: 0, sel: 0, ents: [], shots: [], zones: [], packs: [], timers: [], paused: false, shake: 0, stop: 0, sin: 0, hurt: 0, fade: 1, yaw: 0, altars: 0, boss: null, kills: 0, mercy: '' }, inp = { x: 0, y: 0, mx: 0, my: 0, mouse: false, atk: false, keys: {} }; let P = null, eid = 0;
 const after = (t, f) => G.timers.push({ t, f }), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ang = (a, b) => Math.atan2(b.x - a.x, b.z - a.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const inRoom = (x, z, pad = 0) => { for (const k in ROOMS) { if (ACT[G.act].locked(A, k)) continue; const r = ROOMS[k]; if (x > r[0] - pad && x < r[1] + pad && z > r[2] - pad && z < r[3] + pad) return true; } return false; };
 function move(e, dx, dz) {
   if (inRoom(e.x + dx, e.z)) e.x += dx; if (inRoom(e.x, e.z + dz)) e.z += dz;
   for (const o of W.obst) { const ddx = e.x - o.x, ddz = e.z - o.z, R = e.r + o.r; if (Math.abs(ddx) > o.hx + R || Math.abs(ddz) > o.hz + R) continue; const cx = clamp(ddx, -o.hx, o.hx), cz = clamp(ddz, -o.hz, o.hz), nx = ddx - cx, nz = ddz - cz, d = Math.hypot(nx, nz); if (d < R) { let px, pz; if (d > .001) { px = o.x + cx + nx / d * R; pz = o.z + cz + nz / d * R; } else { px = o.x + Math.sign(ddx || 1) * (o.hx + R); pz = e.z; } if (inRoom(px, pz)) { e.x = px; e.z = pz; } } }
 }
+const tough = (e, d = DIFF[G.diff]) => e.boss ? d.boss : d.hp;
 function spawn(type, x, z, side = 1, o = {}) {
   const f = FOE[type], mat = new CharSet(f.rim, f.tint), rig = makeRig(f.model || type, mat, o.sc || f.sc || rnd(.95, 1.05), f); scene.add(rig.root); if (f.boss) mat.u.uGhost.value = 1; if (f.bleach) mat.u.uBl.value = f.bleach;
-  const e = { ...f, type, x, z, y: 0, side, id: ++eid, max: o.hp || f.hp, rig, mat, dir: 0, atk: -1, cd: rnd(.3, 1.2), hitT: 0, st: 'idle', awake: false, slow: 0, kx: 0, kz: 0, mv: 0, ...o }; if (side && !f.boss) { const k = rank(f.home || 1, G.act); e.max = e.hp *= k.hp; e.dmg *= k.dmg; e.xp *= k.xp; } G.ents.push(e); return e;
+  const e = { ...f, type, x, z, y: 0, side, id: ++eid, max: o.hp || f.hp, rig, mat, dir: 0, atk: -1, cd: rnd(.3, 1.2), hitT: 0, st: 'idle', awake: false, slow: 0, kx: 0, kz: 0, mv: 0, ...o }; if (side && !f.boss) { const k = rank(f.home || 1, G.act); e.max = e.hp *= k.hp; e.dmg *= k.dmg; e.xp *= k.xp; } if (side) e.max = e.hp *= tough(e); G.ents.push(e); return e;
 }
 function makePlayer(i) {
   const c = CL[i], mat = new CharSet(c.rim), rig = makeRig(c.id, mat, 1.06); scene.add(rig.root);
@@ -90,7 +91,7 @@ const fury = () => { const m = mortal('Wrath'); return m && (P.fury = (P.fury ||
 const nums = Array.from({ length: 18 }, () => { const s = document.createElement('span'); s.className = 'dn'; $('nums').append(s); s.t = 0; return s; }), pv = V3();
 function num(x, y, z, txt, c) { const s = nums.reduce((a, b) => a.t < b.t ? a : b); s.t = .8; s.p = [x + rnd(-.3, .3), y, z]; s.textContent = txt; s.style.color = c; }
 function hurt(e, n, src, o = {}) {
-  if (e.dead) return; if (e === P) {
+  if (e.dead) return; if (!e.side) n *= DIFF[G.diff].dmg; if (e === P) {
     if (P.inv > 0 || G.mode !== 'play') return; n *= Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
   }
   if (e.boss && G.intro) return; const crit = o.pl && Math.random() < Math.min(CAP.crit, P.crit); if (crit) { n *= 2; P.mal = Math.min(100, P.mal + (mortal('Envy')?.mal || 0)); } if (o.pl) { const m = mortal('Pride'); if (m && P.hp > P.max * m.above) n *= m.k; } if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }
@@ -188,8 +189,13 @@ function wheel(e, dt, sl, tg, d, a) { // rolls down a marked line, or opens its 
 let sayT = 0; function say(h, p = '', t = 3.4) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.style.opacity = 1; sayT = t; }
 function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('dlg').hidden = false; G.dlgAt = performance.now(); if (!touch) $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
-  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', 'Leaving keeps what you have done; you return at the last altar.', [['Go on', 'Back to the night', () => { G.resting = false; }], ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true;
+  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ...(easier() ? [[`Lower to ${DIFF[easier()].name}`, DIFF[easier()].d, lower]] : []), ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true;
 }
+const easier = () => { const all = Object.keys(DIFF); return all[all.indexOf(G.diff) - 1]; };
+function lower() { // from the pause menu; Esc still takes the first choice
+  const to = easier(), { name } = DIFF[to]; dialog(`Lower to ${name}?`, 'It cannot be raised again until a new night begins.', [[`Stay with ${DIFF[G.diff].name}`, 'Back to the night', () => { G.resting = false; }], [`Lower to ${name}`, DIFF[to].d, () => { G.resting = false; ease(to); say(name, 'They hurt you less, and fall sooner.'); }]]);
+}
+function ease(to) { for (const e of G.ents) if (e.side && !e.dead) { const k = tough(e, DIFF[to]) / tough(e); e.hp *= k; e.max *= k; } G.diff = to; G.dirty = true; } // the living keep the share of life they had
 function unpause() { G.dlgAt = -1e9; $('opts').firstChild.click(); }
 const guard = i => G.ents.some(e => e.altar === i && !e.dead) || !G.packs[PACKS.findIndex(p => p.altar === i)];
 function usable() {
@@ -218,9 +224,10 @@ function objective() { if (!P) return ['', null];
    One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the boss start afresh. */
 // A stat added to KEEP later needs its starting value in KEEP_DEF: saves without it get that.
 const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => 'nonserviam.save.' + CL[i].id;
+const diffOf = s => Object.hasOwn(DIFF, s.diff) ? s.diff : 'compline'; // older saves have none
 function save() {
   G.dirty = false; if (!P || G.over || (G.mode !== 'play' && G.mode !== 'dead' && !G.next)) return; const b = G.brother, act = G.next || G.act; // once a boss is dead the save already stands in the next act
-  const s = { v: SAVE_V, act, at: Date.now(), p: Object.fromEntries(KEEP.map(k => [k, P[k]])), sins: P.sins, cp: G.next ? ACTS[act] : G.cp, kills: G.kills, falls: G.next ? 0 : G.falls, mercy: G.mercy, servant: G.mercy === 'turn' && !!b && !b.dead, alive: G.next ? PACKS.flatMap((p, i) => p.act === act ? p.u.map((_, k) => i + '.' + k) : []) : G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) };
+  const s = { v: SAVE_V, act, at: Date.now(), p: Object.fromEntries(KEEP.map(k => [k, P[k]])), sins: P.sins, cp: G.next ? ACTS[act] : G.cp, kills: G.kills, falls: G.next ? 0 : G.falls, diff: G.diff, mercy: G.mercy, servant: G.mercy === 'turn' && !!b && !b.dead, alive: G.next ? PACKS.flatMap((p, i) => p.act === act ? p.u.map((_, k) => i + '.' + k) : []) : G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) };
   for (const n in ACT) Object.assign(s, ACT[n].save?.(A)); // every act, not only the live one: what was done there still counts
   try { localStorage.setItem(saveKey(CL.findIndex(c => c.id === P.cls)), JSON.stringify(s)); } catch (e) { console.warn('Progress not saved:', e); }
 }
@@ -229,7 +236,7 @@ function load(i) { // a save that is damaged or from another version counts as n
 }
 function wipe(i) { try { localStorage.removeItem(saveKey(i)); } catch { } }
 function restore(s) { // after makePlayer, before anyone is spawned
-  for (const k of KEEP) P[k] = s.p[k]; P.hp = P.max; P.sins = { ...s.sins }; Object.assign(G, { kills: s.kills, falls: s.falls ?? 0, mercy: s.mercy }); setAct(s.act ?? 1); // saves from before the undercroft have no act
+  for (const k of KEEP) P[k] = s.p[k]; P.hp = P.max; P.sins = { ...s.sins }; Object.assign(G, { kills: s.kills, falls: s.falls ?? 0, diff: diffOf(s), mercy: s.mercy }); setAct(s.act ?? 1); // saves from before the undercroft have no act
   if (G.act > 1) { G.cp = { ...ACTS[G.act] }; P.x = G.cp.x; P.z = G.cp.z; }
   for (const n in ACT) ACT[n].restore?.(A, s);
   if (inRoom(s.cp.x, s.cp.z)) { G.cp = { x: s.cp.x, z: s.cp.z }; P.x = G.cp.x; P.z = G.cp.z; } P.inv = 2; for (let k = 0; k < P.picks; k++) after(1.5, sinPick);
@@ -239,12 +246,13 @@ addEventListener('pagehide', save); document.addEventListener('visibilitychange'
 /* ================= title ================= */
 let show = []; function showcase(on) { if (on && !show.length) show = CL.map((c, i) => { const mat = new CharSet(c.rim), rig = makeRig(c.id, mat, 1.06); rig.root.position.set((i - 1) * 2.5, .06, 27 + (i === 1 ? .7 : 0)); rig.root.rotation.y = (1 - i) * .3; scene.add(rig.root); return { rig, mat, id: i * 3, mv: 0, atk: -1 }; }); show.forEach(s => s.rig.root.visible = on); }
 $('tabs').replaceChildren(...CL.map((c, i) => { const b = document.createElement('button'); b.textContent = c.tab; b.onclick = () => choose(i); return b; }));
-function choose(i) { G.sel = i; const c = CL[i]; $('pn').textContent = c.name; $('pd').textContent = c.d; $('ps').textContent = c.s; [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = load(i); begin.textContent = s ? `Continue at level ${s.p.lvl}` : 'Go to the cathedral'; begin.disabled = false; $('anew').hidden = !s; if (show[i]) { show[i].atk = 0; show[i].cast = true; show[i].adur = 1.4; } }
-const enter = s => { audio(); AC?.resume(); if (!matchMedia('(display-mode: browser)').matches) navigator.storage?.persist?.().catch(() => { }); play(G.sel, s); }; // once installed, ask the browser not to clear the save
-begin.onclick = () => enter(load(G.sel));
-$('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} has already lived through will be lost.`, [['Keep it', 'Go back', () => { }], ['Begin again', 'Start over at level 1', () => { wipe(G.sel); enter(null); }]]);
-function play(i, s = null) {
-  reseed();   showcase(false); setAct(1); makePlayer(i); if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
+function choose(i) { G.sel = i; const c = CL[i]; $('pn').textContent = c.name; $('pd').textContent = c.d; $('ps').textContent = c.s; [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = load(i); begin.textContent = s ? `Continue at level ${s.p.lvl}` + (diffOf(s) === 'compline' ? '' : ', ' + DIFF[diffOf(s)].name) : 'Go to the cathedral'; begin.disabled = false; $('anew').hidden = !s; if (show[i]) { show[i].atk = 0; show[i].cast = true; show[i].adur = 1.4; } }
+const enter = (s, diff) => { audio(); AC?.resume(); if (!matchMedia('(display-mode: browser)').matches) navigator.storage?.persist?.().catch(() => { }); play(G.sel, s, diff); }; // once installed, ask the browser not to clear the save
+const night = () => dialog('How dark is the night?', 'You can lower it later, from the pause menu. You cannot raise it.', [...Object.keys(DIFF).reverse().map(k => [DIFF[k].name, DIFF[k].d, () => { wipe(G.sel); enter(null, k); }]), ['Not yet', 'Go back', () => { }]]);
+begin.onclick = () => { const s = load(G.sel); s ? enter(s) : night(); };
+$('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} has already lived through will be lost.`, [['Keep it', 'Go back', () => { }], ['Begin again', 'Start over at level 1', night]]);
+function play(i, s = null, diff = 'compline') {
+  reseed();   showcase(false); setAct(1); makePlayer(i); G.diff = diff; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
   ACT[G.act].enter?.(A, s); if (s?.servant) arm(G.brother = spawn('zealot', P.x, P.z, 0, { neutral: true }));
   ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + `<u></u><kbd>${['J or click', 'Q', 'E'][n]}</kbd>`); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; document.body.classList.toggle('keys', !touch); sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', touch ? 'Drag on the left to walk. Hold the red button to strike.' : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
 }

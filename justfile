@@ -10,7 +10,7 @@ serve:
 check:
     for f in *.js; do node --check "$f" || exit 1; done
 
-# the syntax check itself; then a bot plays the whole game as each character; then installing, offline play, saves and updates; then controls and pausing; then the undercroft and the third act; then building and throwing away acts, the rules acts share, and whether the tables fit the world; then how the player grows
+# the syntax check itself; then a bot plays the whole game as each character; then installing, offline play, saves and updates; then controls and pausing; then the undercroft and the third act; then building and throwing away acts, the rules acts share, and whether the tables fit the world; then how the player grows and how dark the night is
 test:
     python3 test/check.py
     python3 test/play.py
@@ -22,8 +22,9 @@ test:
     python3 test/rules.py
     python3 test/data.py
     python3 test/growth.py
+    python3 test/night.py
 
-# how hard each act is for the bot: time, deaths and growth per act (python3 test/balance.py 10 fallen for more runs of one)
+# how hard each act is for the bot: time, deaths and growth per act (python3 test/balance.py 10 fallen for more runs of one, `vespers` for the easier night)
 balance:
     python3 test/balance.py
 

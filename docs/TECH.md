@@ -91,6 +91,8 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 
 **Built (2.1):** `CAP`, `NEED` and `MORTAL` in `data.js`; `mortal(k)`, `cost(i)`, `wait(i)` and `fury()` in `game.js`. Bats do not count as strikes for Wrath; Osric's bolts count when they hit. A servant already standing keeps its time when Lust becomes mortal. `test/growth.py` covers them.
 
+**Built (2.2):** `DIFF` in `data.js`, from the easiest; `G.diff`; `tough(e)`, `easier()`, `lower()`, `ease(to)` and `night()` in `game.js`. The damage counts for everything that hurts the player or a servant, the sun and flat attacks too. Lowering keeps each enemy's share of life. A save without `diff`, or with a name the game does not know, is Compline. Not built: Tenebrae, which opens with the endings of level 7. `test/night.py` covers it.
+
 ## T4. Saves
 
 `SAVE_V` stays 1. Every old save must still load.
@@ -138,6 +140,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
+| `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 

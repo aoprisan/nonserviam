@@ -79,3 +79,8 @@ const MORTAL = {
 };
 const CAP = { crit: .75, leech: .25, ward: .4, cdr: .4 }; // the most of crit and leech and the least of ward and cdr that counts; what the player has gathered is kept whole
 const NEED = (lvl, need) => lvl < 10 ? Math.round(need * 1.32 + 10) : need + 120; // experience for the next level, from what the level just left took
+// How hard a night is, from the easiest. dmg: what the player and the servants suffer; hp, boss: the life of enemies and of bosses. Compline is the game as it was made.
+const DIFF = {
+  vespers: { name: 'Vespers', d: 'For the story. They hurt you less and fall sooner.', dmg: .7, hp: .85, boss: .85 },
+  compline: { name: 'Compline', d: 'The night as it was meant to be.', dmg: 1, hp: 1, boss: 1 }
+};

@@ -18,7 +18,7 @@ with browser() as b:
     js('() => { const c = __c; c.play(1); c.W.doorOpen = c.W.sealOpen = true; clear(); c.G.packs.fill(true); c.P.inv = 1e9; c.hurt(boss(), 1e6, null); }'); ok('killing the seraph', there() == [False, False] and js('__c.G.mode') == 'won', there())
     js('__c.step(115)'); ok('builds the next act before the door opens', there() == [True, False] and js("title() === '' && __c.G.act === 1 && !__c.W.crypt.visible"), js('[title(), __c.G.act]'))
     js("() => { until('Nobody', 20); __c.save(); dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }"); ok('he goes down', js('__c.G.act') == 2, js('[title(), __c.G.act]'))
-    js('() => { pick(1); __c.step(1); }'); ok('leaving for the title throws it away', js('__c.G.mode') == 'title' and there() == [False, False], [js('__c.G.mode'), there()])
+    js('() => { pick([...document.querySelectorAll("#opts b")].findIndex(b => b.textContent === "Leave")); __c.step(1); }'); ok('leaving for the title throws it away', js('__c.G.mode') == 'title' and there() == [False, False], [js('__c.G.mode'), there()])
     js('() => { __c.play(1, __c.load(1)); __c.step(5); }'); ok('continuing there builds it', js('__c.G.act') == 2 and there() == [True, False], there())
     g.no_errors(); stop(srv)
 done()

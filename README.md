@@ -29,7 +29,9 @@ Installing needs HTTPS; localhost is exempt.
 Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
 It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with a boss starts over. Finishing the game clears that character's save.
-Clearing the site's data deletes saves. They do not move between devices.
+A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it.
+The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
+Clearing the site's data deletes saves and settings. They do not move between devices.
 
 ## Files
 
@@ -53,6 +55,7 @@ Clearing the site's data deletes saves. They do not move between devices.
 
 Phone: drag left to walk, drag right to turn the camera, buttons to fight.
 Computer: WASD, J or click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound, Esc or P pause.
+Gamepad: left stick to walk, right stick to turn, A or the right trigger to strike, X and Y rites, B dash, right shoulder to act, Start to pause. In dialogs the D-pad moves and A chooses.
 J aims at the nearest enemy; a click aims at the pointer. The game also pauses by itself when its page is hidden.
 
 ## Repeat a run, compare the balance

@@ -56,7 +56,7 @@ def run(b, part):
           c.W.doorOpen = c.W.sealOpen = true; const b = boss(); o.before = b.hp === b.max; c.step(150); o.after = Math.abs(b.hp / b.max - .85) < 1e-6; c.G.mode = 'title'; return o; }'''); ok('the freed penitent leaves, and the seraph falters', all(r.values()), r)
         pg.evaluate("localStorage.removeItem('nonserviam.save.strigoi')")
         again(pg); pg.click('#anew'); pg.wait_for_timeout(500); pg.click('#opts button:first-child'); ok('"Keep it" keeps the save', pg.evaluate('!!__c.load(0)'))
-        pg.click('#anew'); pg.wait_for_timeout(500); pg.click('#opts button:last-child'); ok('"Begin again" starts over', pg.evaluate('__c.P.lvl === 1 && !__c.W.sealOpen && __c.G.kills === 0'))
+        pg.click('#anew'); pg.wait_for_timeout(500); pg.click('#opts button:last-child'); pg.wait_for_timeout(500); ok('and asks how dark the night is, with the save still there', pg.inner_text('#dh') == 'How dark is the night?' and pg.evaluate('!!__c.load(0)')); pg.click('#opts button:first-child'); ok('"Begin again" starts over', pg.evaluate('__c.P.lvl === 1 && !__c.W.sealOpen && __c.G.kills === 0'))
         pg.evaluate("localStorage.setItem('nonserviam.save.fallen', '{\"v\":1,\"p\":{}}'); __c.G.mode = 'title'"); again(pg); ok('a damaged save is ignored', pg.inner_text('#begin') == 'Go to the cathedral')
     if part == 'update':
         # update: only the changed file is fetched, and it takes over on the next launch

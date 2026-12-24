@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
+Phases 0, 1 and 2 are built. Next is phase 3, after the owner has played.
 
 ## Phase 0: Solid ground
 
@@ -61,16 +61,18 @@ Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
 
 | Task | What | Reference |
 | --- | --- | --- |
-| 2.1 | Caps, the level curve, mortal sins, pips | DESIGN, Combat, Growth |
-| 2.2 | Difficulty: Vespers and Compline | DESIGN, Difficulty |
-| 2.3 | Settings, two volumes, pause menu | DESIGN, Screen; T8 |
-| 2.4 | Gamepad, left hand | DESIGN, Controls |
-| 2.5 | Teaching lines | level 1 |
-| 2.6 | Quality can rise again; fixes from the phone measurement | T9 |
+| 2.1 | Caps, the level curve, mortal sins, pips. Built | DESIGN, Combat, Growth |
+| 2.2 | Difficulty: Vespers and Compline. Built | DESIGN, Difficulty |
+| 2.3 | Settings, two volumes, pause menu. Built | DESIGN, Screen; T8 |
+| 2.4 | Gamepad, left hand. Built | DESIGN, Controls |
+| 2.5 | Teaching lines. Built | level 1 |
+| 2.6 | Quality can rise again. Built. The one phone measurement so far showed nothing to fix; more are needed | T9 |
 
 - Depends on: phase 1 for 2.1; the rest only on phase 0.
-- Done when: `test/ui.py` covers each setting, the gamepad, and each teaching line; `test/balance.py` shows no character with more deaths than in phase 0.
+- Done when: `test/settings.py`, `test/pad.py` and `test/tips.py` cover each setting, the gamepad, and each teaching line; `test/balance.py` shows no character with more deaths than in phase 0.
 - Risk: mortal sins may be too strong. The balance table shows it.
+- 2.1, measured with the bot, which picks its sins at random (deaths over seeds 1 to 10, before and after): fallen 56 and 43, strigoi 2 and 1, apostate 27 and 50. Over 40 other seeds the apostate had 3.2 deaths a night before and 4.0 after, with an error of about 0.9 on the difference, so no change is shown either way. Fights with the last boss are at most 13 s shorter for the first two. The bot never builds around one sin, so this does not show whether that is too strong.
+- 2.2, measured the same way: Compline gives the same table as before the change, to the last digit. On Vespers the deaths over seeds 1 to 10 are fallen 18 (Compline 43), strigoi 0 (1), apostate 14 (50).
 - **Owner:** try to build around one sin. Is the third one worth waiting for?
 
 ## Phase 3: Level 4, The Unanswered
@@ -161,7 +163,7 @@ Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
 | Task | What |
 | --- | --- |
 | 8.1 | Phone check of all seven acts with `?perf`; fixes in the order of T9 |
-| 8.2 | Accessibility: contrast, larger text, brighter warnings, screen names of controls |
+| 8.2 | Accessibility: contrast, screen names of controls, how long text stays; larger text and brighter warnings are built (2.3), check them in the new acts |
 | 8.3 | Text pass over every line; page description, manifest, README |
 | 8.4 | Install and update test from the last published version, with a save in progress |
 

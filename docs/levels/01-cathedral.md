@@ -113,4 +113,4 @@ As in `test/bot.js`.
 ## Done when
 
 - The existing tests pass unchanged.
-- Each teaching line shows once, and never again after a reload (`test/ui.py`).
+- Each teaching line shows once, and never again after a reload (`test/tips.py`).

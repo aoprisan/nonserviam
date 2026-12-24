@@ -67,3 +67,32 @@ const BOONS = [
   { h: 'Forty martyrs lie in the wall. Their bones are warm to the touch, and they know what you are.', o: [['Wear their bones', 'Take 18% less damage', p => p.ward *= .82], ['Burn the relics', 'Rites deal 30% more damage', p => p.rite *= 1.3]] },
   { h: 'The choir has not stopped singing since you broke the doors. It is very beautiful. It has to stop.', o: [['Take their voices', 'Rites come back 25% sooner', p => p.cdr *= .75], ['Leave silence', 'Move 10% faster, critical hits +10%', p => { p.spd *= 1.1; p.crit += .1; }]] }];
 const SINS = [['Wrath', 'All damage +18%', p => p.pow *= 1.18], ['Pride', 'Gain 30 life and heal fully', p => { p.max += 30; p.hp = p.max; }], ['Gluttony', 'Heal for 6% more of the damage you deal', p => p.leech += .06], ['Envy', 'Critical hits +12%', p => p.crit += .12], ['Sloth', 'The faithful move and strike 12% slower', p => p.sloth *= .88], ['Greed', 'Gain 40% more malice and experience', p => p.greed += .4], ['Lust', 'The slain have a 20% greater chance to rise and serve you', p => p.lust += .2]];
+// What a sin gains the third time it is taken. d: what the choice says; the rest are the numbers behind it.
+const MORTAL = {
+  Wrath: { d: 'every third strike that hits deals half as much again', every: 3, k: 1.5 },
+  Pride: { d: 'while you are above 80% life, damage +20%', above: .8, k: 1.2 },
+  Gluttony: { d: 'more of the slain leave blood, and it heals twice as much', drop: .4, heal: 2 },
+  Envy: { d: 'each critical hit gives 4 malice', mal: 4 },
+  Sloth: { d: 'the faithful near you are 20% slower still', r: 4, k: .8 },
+  Greed: { d: 'rites cost 25% less', cost: .75 },
+  Lust: { d: 'two more may serve you, and they last 10 seconds longer', more: 2, life: 10 }
+};
+const CAP = { crit: .75, leech: .25, ward: .4, cdr: .4 }; // the most of crit and leech and the least of ward and cdr that counts; what the player has gathered is kept whole
+const NEED = (lvl, need) => lvl < 10 ? Math.round(need * 1.32 + 10) : need + 120; // experience for the next level, from what the level just left took
+// How hard a night is, from the easiest. dmg: what the player and the servants suffer; hp, boss: the life of enemies and of bosses. Compline is the game as it was made.
+const DIFF = {
+  vespers: { name: 'Vespers', d: 'For the story. They hurt you less and fall sooner.', dmg: .7, hp: .85, boss: .85 },
+  compline: { name: 'Compline', d: 'The night as it was meant to be.', dmg: 1, hp: 1, boss: 1 }
+};
+// What the pause menu lists of the night so far. A gift taken is kept as table, place and choice ('boon.1.0'), so its words may change.
+const GOT = { boon: BOONS, gift: GIFTS, voice: VOICES };
+const CHOSE = {
+  mercy: { devour: ['The penitent', 'You devoured him'], turn: ['The penitent', 'You gave him a sword'], spare: ['The penitent', 'You let him go'] },
+  cell: { ask: ['The anchoress', 'You asked what the saint says'], free: ['The anchoress', 'You broke her wall'], shut: ['The anchoress', 'You stopped up the slot'] }
+};
+const PICTURE = { auto: 'Automatic', sharp: 'Sharp', fast: 'Fast' }; // auto gives up quality when frames are slow, sharp never does, fast starts with little
+// Said once in each browser, when it first matters. how: the button, by what the player holds; the names of a gamepad's buttons are filled in.
+const TIPS = [
+  { id: 'strike', when: A => A.foes(A.P.x, A.P.z, 6).length > 0, h: 'Hold to strike', how: { touch: 'The red button.', keys: 'J, or click.', pad: '{bA}, or the right trigger.' } },
+  { id: 'rite', when: A => A.P.mal >= 35 && A.foes(A.P.x, A.P.z, 6).length >= 3, h: 'A rite', how: { touch: 'The two small buttons beside it.', keys: 'Q or E.', pad: '{b1} or {b2}.' }, p: 'It costs malice.' },
+  { id: 'dash', when: A => A.foes(A.P.x, A.P.z, 4).some(e => e.atk >= 0 && !e.done), h: 'Get out of the ring', how: { touch: 'The arrow button.', keys: 'Space.', pad: '{bD}.' }, p: 'Nothing can touch you while you move.' }];

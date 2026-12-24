@@ -4,7 +4,7 @@ from lib import *
 with browser() as b:
     game = Game(b, address(serve(), 'index.html?perf'), still=False); pg, js = game.pg, game.js; js('__c.hold(false)')
     pg.wait_for_function("document.getElementById('perf').textContent.includes('draw calls')", timeout=90000); ok('?perf shows frame costs', 'triangles' in pg.inner_text('#perf'))
-    js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
+    js('__c.hold(true)'); pg.set_viewport_size({'width': 900, 'height': 500}); pg.click('#begin'); pg.wait_for_timeout(500); pg.click('#opts button:first-child') # small until here: the panel needs real frames, and a large one takes a second without a graphics card
     js('__c.step(3)')
 
     # an enemy to the west, the pointer resting to the east
@@ -57,6 +57,16 @@ with browser() as b:
     q = Game(b, address(serve())); r = q.js(PACE, [[200, .04]]); ok('25 fps lowers it as before', r['scale'] < full['scale'], r); q.pg.close()
     q = Game(b, address(serve())); r = q.js(PACE, [[1, .19], [1, .21]] * 50); ok('and so does hovering around 5 fps', r['scale'] < full['scale'], r); q.pg.close()
     q = Game(b, address(serve())); r = q.js(PACE, [[4, .3], [1, .15]] * 5); ok('and a slow device with a quick frame now and then', r['scale'] < full['scale'], r); q.pg.close()
+
+    # and takes it back, a step at a time, when the slow moment is over; 1200 frames are 20 s
+    OK, SLOW = 1 / 60, .04; q = Game(b, address(serve())); go = lambda *a: q.js(PACE, list(a)); shut = lambda: q.js('() => { __c.G.ents.length = 0; __c.G.packs.fill(true); }')
+    q.js('() => { __c.play(0); __c.step(2); }'); shut(); low = go([120, SLOW]); ok('a slow moment costs two steps', low['scale'] < full['scale'] * .75 and low['lite'], (full, low))
+    r = go([1100, OK]); ok('18 s at 60 fps change nothing', r == low, r); r = go([160, OK]); ok('20 s take back one step', low['scale'] < r['scale'] < full['scale'], r); r = go([1300, OK]); ok('20 more the next, and all that went with it', r == full, r); ok('and no further', go([3000, OK]) == full)
+    one = go([60, SLOW], [100, OK]); r = go([4000, OK]); ok('slow again after that: this act has had enough', r == one and one['scale'] < full['scale'], (one, r))
+    q.js('() => { __c.descend(2); __c.step(2); }'); shut(); r = go([1300, OK]); ok('the next act may try again', r == full, r)
+    q.js('() => { __c.play(0); __c.step(2); }'); shut(); low = go([60, SLOW]); r = go([1100, OK], [50, .021], [1100, OK]); ok('the 20 s are without a break', r == low, r); q.js('() => { window.foe = __c.mk("templar", __c.P.x, __c.P.z - 5, 1, { awake: true }); }'); r = go([2500, OK]); ok('not in the middle of a fight', r == low, r)
+    q.js('() => { foe.dead = true; __c.A.dialog("a", "b", [["c", "d", () => {}]]); }'); q.js("() => __c.play(0)"); shut(); r = go([2500, OK]); ok('a dialog does not count', r == low, r)
+    q.js("() => { window.pick(0); }"); r = go([1300, 1 / 120]); ok('a fast screen needs its 20 s too', r == low, r); r = go([1300, 1 / 120]); ok('and gets its step', r == full, r); q.no_errors('quality: no script errors'); q.pg.close()
 
     # ?seed: the same run twice, and another run with another seed
     srv = serve(); run = lambda n: Game(b, address(srv, f'index.html?seed={n}')).js(f'(() => {{ const r = ({bot()})(1, 60), P = __c.P; return [r.log, r.at, P.xp, P.pow, __c.G.kills]; }})()')

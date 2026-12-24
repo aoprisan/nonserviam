@@ -153,6 +153,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/act4.py` | the archive: falls, lanterns, fire, creatures, the vows of the first rites, the letter, the Recorder, saves. Built |
 | `test/act5.py` | the furnace: lanes, chained enemies, the hook, the cinders, the ride, the line, the Stoker, saves. Built |
 | `test/act6.py` | the village: horns, the alarm and who comes, the gate, the five doors, the hunter's line, the vigil, the second vows, saves. Built |
+| `test/act7.py` | the morning: strokes, those who wait for them, the ray, the sun, the altars, the stair, Old Mercy, all nine endings and the record, saves. Built |
 | `test/tips.py` | each teaching line: when, in which words, once. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
@@ -172,6 +173,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 - Check every use of `G.boss` that expects an entity: `live` in `mirror`, `cross`, `gazing`, `win`, the camera.
 
 **Built (5.1 to 5.6):** `village.js`, and `band` in `game.js` for the group boss. Differences from the plan and the level file: `OBST` is `THINGS` there; the alarm is `W.alarm`, and whether the gate is open is not kept but asked (`hillOpen`: the key, or the third alarm). The houses stand against the edge of the rooms, field walls fill the rest. A crowd finds its way round corners (`way`), and nobody appears within 12 m. Which door gave what is kept in `G.told.doors`, and for the pause menu in `G.took`. Knocking also sets the place of return. The cross that Petru plants shelters those near the spot, not near him. With all three of the vigil alive they take turns, 5 s each, at holding back. The moon stands in the south-east, not the north, or every face is black; hunters keep 11 m away. The most seen in a frame at 390x780 is 246k triangles; the village itself has 45k.
+
+**Built (6.1 to 6.6):** `prime.js`. Differences from the plan and the level file: `OBST` is `POSTS`; the last pack has `altar: 13`, so that `guard` also watches the stair. The ringer is not an enemy who cannot be hurt but a figure of the belfry (`W.ringer`), so nothing can aim at her. While Old Mercy lives in her last third the boss music gives way to the drum (`hush`). Closing the game after her death comes back to the ringer, as with the chair. The record is written for every ending, also those of Act III; the shortest time counts only for a whole night. Its candles on the title screen are 7.3. CI is not split: the bot plays all seven acts in about 15 s. The most seen in a frame at 390x780 is 499k triangles, in the graveyard; the belfry has 234k.
 
 ## T8. Input, sound, settings
 

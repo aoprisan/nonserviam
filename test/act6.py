@@ -60,7 +60,7 @@ with browser() as b:
     for k, (last, words) in enumerate([('petru', 'carried it'), ('ana', 'these births'), ('toma', 'Go on')]):
         fresh(); r = js("k => { const c = __c, o = {}; empty(k); c.G.told.key = 'yes'; const B = boss(), g = B.group; g.filter((q, i) => i !== k).forEach((q, n) => { c.hurt(q, 1e6, null); c.step(3); o['w' + n] = document.getElementById('say').textContent; }); o.play = c.G.mode === 'play' && !B.dead && B.hp === g[k].hp; const q = g[k], seen = {}; for (let i = 0; i < 900; i++) { c.P.x = q.x + 8 * Math.sin(i / 60); c.P.z = Math.max(-964, Math.min(-934, q.z + 6)); if (q.atk >= 0) seen[q.mvk] = 1; c.tick(1 / 30); } o.light = !!seen.light; c.P.need = 1e9; const x = c.P.xp; c.hurt(q, 1e6, null); o.won = c.G.mode === 'won'; o.xp = c.P.xp - x; return o; }", k)
         ok(f'{last} last: says so, takes the lamp, and only then is it won', r['play'] and 'do not run' in r['w0'] and words in r['w1'] and r['light'] and r['won'] and r['xp'] >= 1000, r)
-    ok('the last act there is ends the night', js("until('Compline is over', 400)"), js('title()')); ok('and clears the save', js('__c.load(2)') is None); js('pick(0)')
+    ok('the hill road is next', js("until('The hill road', 400)") and js('__c.load(2).act') == 7, js('title()')); js("() => { __c.G.mode = 'title'; }"); game.fresh(); js(HERE)
     ok('a new night begins at the graveyard', js("() => { __c.play(1); __c.step(3); return __c.G.act === 1 && !__c.W.alarm && !Object.keys(__c.G.told).length && document.getElementById('horns').hidden; }"))
     game.no_errors()
 done()

@@ -144,6 +144,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |
+| `test/tips.py` | each teaching line: when, in which words, once. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 
@@ -167,9 +168,11 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 - Sound: `bus` splits into `musicBus` and `sfxBus`. `music` uses the first, `sfx` the second.
 - Settings dialog: own markup in `index.html`, opened from the title and from pause.
 
-**Built (2.3):** `SET`, `settings()`, `settled()`, `change(k, v)`, `picture()` and `soFar()` in `game.js`, `#set` in `index.html`, `PICTURE`, `GOT` and `CHOSE` in `data.js`. The buses are `chan.music` and `chan.sfx`, each with a dry way and one to the hall; dripping water in Act II counts as music. The volumes run from 0 to 10, 10 is as loud as before, and they act squared. A value that cannot be read falls back alone. Shaking starts off where the device asks for less motion. Picture: sharp never gives up quality. Larger text leaves the title as it is on screens under 520 px high. The mute button is not kept, as before. `tips` is added by 2.5, vows to the list with the vows. `test/settings.py` covers it; the sounds are measured there, nobody has listened to them.
+**Built (2.3):** `SET`, `settings()`, `settled()`, `change(k, v)`, `picture()` and `soFar()` in `game.js`, `#set` in `index.html`, `PICTURE`, `GOT` and `CHOSE` in `data.js`. The buses are `chan.music` and `chan.sfx`, each with a dry way and one to the hall; dripping water in Act II counts as music. The volumes run from 0 to 10, 10 is as loud as before, and they act squared. A value that cannot be read falls back alone. Shaking starts off where the device asks for less motion. Picture: sharp never gives up quality. Larger text leaves the title as it is on screens under 520 px high. The mute button is not kept, as before. Vows join the list when they are built. `test/settings.py` covers it; the sounds are measured there, nobody has listened to them.
 
 **Built (2.4):** `by`, `hints()`, `gamepad(dt)` and `menu(...)` in `game.js`. It is polled in `tick`, not in `update`, which does not run while a dialog is open. All pads count as one; one without the `standard` mapping is ignored, since its buttons are not known. B and Start go back where Esc does and never answer a choice. A held strike button must be let go after a dialog. PlayStation pads show their own signs. Pulling the pad out pauses. Some browsers allow sound only after a key or a touch, so the next one wakes it. Left hand mirrors the four buttons and the half of the screen for the stick; pause and sound stay. `test/pad.py` covers both with a made-up pad; no real one has been tried.
+
+**Built (2.5):** `TIPS` in `data.js`, `teach()` in `game.js`, asked in `update`; `tips` in the settings. A line names only the button of what the player holds, not all of them. It waits until other words are gone, so in a crowd the three come one after the other. They are said in whichever act they first fit, so someone who continues an old night also hears each once. `test/tips.py` covers them.
 
 ## T9. Performance
 

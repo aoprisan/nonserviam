@@ -12,8 +12,8 @@ const IC = { sword: S('<path d="M20 3l-1 5-9 9-3-3 9-9zM5 12l7 7M8 16l-5 5"/>'),
 /* ================= engine ================= */
 const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Settings: one set for all characters, apart from the saves. What cannot be read falls back to its default, each on its own. */
-const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, left: false, picture: 'auto' };
-try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s?.v === SET_V) for (const k in SET) if (typeof SET[k] === 'number' ? Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10 : typeof SET[k] === 'boolean' ? typeof s[k] === 'boolean' : Object.hasOwn(PICTURE, s[k])) SET[k] = s[k]; } catch { }
+const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, left: false, picture: 'auto', tips: [] };
+try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s?.v === SET_V) for (const k in SET) if (typeof SET[k] === 'number' ? Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10 : typeof SET[k] === 'boolean' ? typeof s[k] === 'boolean' : k === 'tips' ? Array.isArray(s[k]) && s[k].every(t => typeof t === 'string') : Object.hasOwn(PICTURE, s[k])) SET[k] = s[k]; } catch { }
 const R = new T3.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.info.autoReset = true;
 shared.uPS.value = new T3.Vector2(0, -.1); shared.uRes.value = new T3.Vector2(1, 1);
 const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(50, 1, .3, 400), post = new Post(R); scene.fog = new T3.FogExp2('#0b0d16', .024); scene.environment = reflections(R);
@@ -195,6 +195,10 @@ function wheel(e, dt, sl, tg, d, a) { // rolls down a marked line, or opens its 
 
 /* ================= story ================= */
 let sayT = 0; function say(h, p = '', t = 3.4) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.style.opacity = 1; sayT = t; }
+function teach() { // one line at a time, and never over the story's own words
+  if (sayT > 0 || G.intro || SET.tips.length >= TIPS.length) return; const t = TIPS.find(t => !SET.tips.includes(t.id) && t.when(A)); if (!t) return;
+  change('tips', [...SET.tips, t.id]); say(t.h, [t.how[by].replace(/{(\w+)}/g, (_, k) => KEY.pad[k]), t.p].filter(Boolean).join(' '), 4.5);
+}
 function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; G.dlgAt = performance.now(); if (by !== 'touch') $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
   if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ...(easier() ? [[`Lower to ${DIFF[easier()].name}`, DIFF[easier()].d, lower]] : []), ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
@@ -336,7 +340,7 @@ function update(dt) {
     else if (!G.intro) { const m = Math.min(1, l), sp = P.spd * m * (P.atk >= 0 ? .35 : 1); P.mv += (m * (P.atk >= 0 ? .4 : 1) - P.mv) * Math.min(1, dt * 12); if (m > .08) { const a = moveDir(); if (P.atk < 0) P.dir += wrap(a - P.dir) * Math.min(1, dt * 14); move(P, Math.sin(a) * sp * dt, Math.cos(a) * sp * dt); } if ((inp.atk || inp.atkB || inp.atkG || K.j) && G.mode === 'play') attack(); } else P.mv *= .9;
     if (P.atk >= 0) { P.atk += dt / P.adur; if (!P.done && P.atk > .44) { P.done = true; strike(); } if (P.atk >= 1) P.atk = -1; }
     for (let i = 0; i < PACKS.length; i++) if (!G.packs[i] && (PACKS[i].act || 1) === G.act && PACKS[i].at(P)) { G.packs[i] = true; for (const e of G.ents) if (e.pack === i) after(rnd(.1, .7), () => e.awake = true); }
-    if (!G.boss && G.mode === 'play' && BOSS[G.act].open(A) && P.z < BOSS[G.act].at) bossIn(); ACT[G.act].update?.(A, dt);
+    if (!G.boss && G.mode === 'play' && BOSS[G.act].open(A) && P.z < BOSS[G.act].at) bossIn(); ACT[G.act].update?.(A, dt); if (G.mode === 'play') teach();
   } else { P.dis += dt * .6; P.mat.u.uDis.value = Math.min(1.05, P.dis); }
   for (const e of G.ents) { if (e.rise < 1) e.rise = Math.min(1, e.rise + dt * 1.6); /* climbing out of the floor */ if (e.dead) { e.dis += dt * (e.boss ? .3 : .9); e.mat.u.uDis.value = e.dis; if (e.dis > 1.05) e.gone = true; e.mv = 0; continue; } if (e.neutral && !e.done) { e.mv = 0; e.hp = e.max; continue; } if (e.leave) { e.leave(A, e, dt); continue; } think(e, dt); }
   G.ents = G.ents.filter(e => !e.gone || (free(e), false));

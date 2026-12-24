@@ -91,3 +91,8 @@ const CHOSE = {
   cell: { ask: ['The anchoress', 'You asked what the saint says'], free: ['The anchoress', 'You broke her wall'], shut: ['The anchoress', 'You stopped up the slot'] }
 };
 const PICTURE = { auto: 'Automatic', sharp: 'Sharp', fast: 'Fast' }; // auto gives up quality when frames are slow, sharp never does, fast starts with little
+// Said once in each browser, when it first matters. how: the button, by what the player holds; the names of a gamepad's buttons are filled in.
+const TIPS = [
+  { id: 'strike', when: A => A.foes(A.P.x, A.P.z, 6).length > 0, h: 'Hold to strike', how: { touch: 'The red button.', keys: 'J, or click.', pad: '{bA}, or the right trigger.' } },
+  { id: 'rite', when: A => A.P.mal >= 35 && A.foes(A.P.x, A.P.z, 6).length >= 3, h: 'A rite', how: { touch: 'The two small buttons beside it.', keys: 'Q or E.', pad: '{b1} or {b2}.' }, p: 'It costs malice.' },
+  { id: 'dash', when: A => A.foes(A.P.x, A.P.z, 4).some(e => e.atk >= 0 && !e.done), h: 'Get out of the ring', how: { touch: 'The arrow button.', keys: 'Space.', pad: '{bD}.' }, p: 'Nothing can touch you while you move.' }];

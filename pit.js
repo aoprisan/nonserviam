@@ -40,7 +40,7 @@ function buildPit(W, { mR, mI, glow, light, ob, box }) {
   chain(g, [-3.4, .4, -672.6], [-6, .5, -674], 3, .3, .2); chain(g, [3.4, .4, -672.6], [6, .5, -674], 3, .3, .2); put(S, g, mI);
 
   /* the barge */
-  g = new Geo(1.6); const [bx0, bx1, bz0, bz1] = PIT.barge, bz = (bz0 + bz1) / 2; g.box(12.8, 1.9, 19.4, 0, -.97, bz, '#4c403b').box(13.3, .3, 19.9, 0, -.4, bz, dark); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) g.add(Sp(.09, 6), { p: [s * 6.66, -.4, bz0 + 1.2 + i * 2.1] }, rust);
+  g = new Geo(1.6); const [, , bz0, bz1] = PIT.barge, bz = (bz0 + bz1) / 2; g.box(12.8, 1.9, 19.4, 0, -.97, bz, '#4c403b').box(13.3, .3, 19.9, 0, -.4, bz, dark); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) g.add(Sp(.09, 6), { p: [s * 6.66, -.4, bz0 + 1.2 + i * 2.1] }, rust);
   const rail = (x0, z0, x1, z1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.9)); for (const y of [.5, .92]) g.bar([x0, y, z0], [x1, y, z1], .09, .09, rust); for (let i = 0; i <= n; i++) g.box(.13, 1, .13, x0 + (x1 - x0) * i / n, .46, z0 + (z1 - z0) * i / n, dark); };
   for (const s of [-1, 1]) { rail(s * 6.25, bz0 - .1, s * 6.25, bz1 + .1); rail(s * 6.25, bz0 - .1, s * 4.2, bz0 - .1); rail(s * 6.25, bz1 + .1, s * 3.2, bz1 + .1); } g.add(Cy(.24, .3, 1.5, 10), { p: [0, .75, -691] }, rust).add(Cy(.34, .34, .14, 10), { p: [0, 1.5, -691] }, dark).add(Cy(.36, .36, .12, 10), { p: [0, .5, -691] }, dark); put(box, g, mI);
   g = new Geo(1); chain(g, [0, 1.1, -691.4], [0, -2, -703], 9, .42, .5); W.tether = put(box, g, mI); for (const [x, z] of [[-6, -674], [6, -674], [-6, -691.8], [6, -691.8]]) light(x, 1.7, z, 22, hot); g = new Geo(); for (const [x, z] of [[-6.25, -673.1], [6.25, -673.1], [-6.25, -691.9], [6.25, -691.9]]) g.add(new T3.IcosahedronGeometry(.17, 1), { p: [x, 1.2, z] }, '#ff8a30', 1.7); put(box, g, glow, false);
@@ -76,7 +76,7 @@ function fires(A, dt) {
   W.fires = W.fires.filter(f => f.t < f.warn + BURN);
 }
 function breathe(A, dt) { // while the player is where the floor keeps time; in the mouth only its keeper calls the lanes
-  const { G, W, P, say } = A, k = W.ride.state === 1 ? 'barge' : !W.ride.state && P.z > -662 ? 'terrace' : ''; if (k !== W.beat.k) W.beat = { k, t: .6, i: 0 }; if (!k) return;
+  const { W, P, say } = A, k = W.ride.state === 1 ? 'barge' : !W.ride.state && P.z > -662 ? 'terrace' : ''; if (k !== W.beat.k) W.beat = { k, t: .6, i: 0 }; if (!k) return;
   if ((W.beat.t -= dt) <= 0) { W.beat.t += BEAT[k].turn; erupt(A, k, W.beat.i++ % BREATH[k].length); if (k === 'terrace' && !W.told5 && W.beat.i > 2) { W.told5 = true; say('The floor breathes', 'Watch the grates. Everything here steps in time.', 4); } }
 }
 function cast(A) { // the chain is cut and the barge goes

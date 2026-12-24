@@ -87,7 +87,9 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 | Ring zone | takes `dmg`, default 34 |
 | Rites, level curve, gaze damage | move the plain numbers into tables at the top; no change in value |
 
-**Built (1.5):** `rank(home, act)` with `RANK` in `data.js`, `home`, `blaze`, `toll` with `tolls`, `paper`, and the fourth value of a pack entry; `test/rules.py` covers them. `blaze(x, z, r, t, { foe: 0 })` hurts only the player, `{ me: 0 }` only enemies; servants are left alone. A cantor's song also gets up one who waits for the bell (`rouse`). Not built: the higher ranks of servants from Act IV (DESIGN, Servants), which come with Act IV, and the other rows of the table, which come with the task that needs them.
+**Built (1.5):** `rank(home, act)` with `RANK` in `data.js`, `home`, `blaze`, `toll` with `tolls`, `paper`, and the fourth value of a pack entry; `test/rules.py` covers them. `blaze(x, z, r, t, { foe: 0 })` hurts only the player, `{ me: 0 }` only enemies; servants are left alone. A cantor's song also gets up one who waits for the bell (`rouse`). Not built then: the higher ranks of servants from Act IV (DESIGN, Servants), which come with Act IV, and the other rows of the table, which come with the task that needs them.
+
+**Built (2.1):** `CAP`, `NEED` and `MORTAL` in `data.js`; `mortal(k)`, `cost(i)`, `wait(i)` and `fury()` in `game.js`. Bats do not count as strikes for Wrath; Osric's bolts count when they hit. A servant already standing keeps its time when Lust becomes mortal. `test/growth.py` covers them.
 
 ## T4. Saves
 
@@ -135,6 +137,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | Seeds | `?seed=n` replaces `Math.random` with a small generator, so a failing bot run can be repeated. Built; `play.py` prints its seed and takes it as an argument |
 | `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
+| `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 

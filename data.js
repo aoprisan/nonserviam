@@ -67,3 +67,15 @@ const BOONS = [
   { h: 'Forty martyrs lie in the wall. Their bones are warm to the touch, and they know what you are.', o: [['Wear their bones', 'Take 18% less damage', p => p.ward *= .82], ['Burn the relics', 'Rites deal 30% more damage', p => p.rite *= 1.3]] },
   { h: 'The choir has not stopped singing since you broke the doors. It is very beautiful. It has to stop.', o: [['Take their voices', 'Rites come back 25% sooner', p => p.cdr *= .75], ['Leave silence', 'Move 10% faster, critical hits +10%', p => { p.spd *= 1.1; p.crit += .1; }]] }];
 const SINS = [['Wrath', 'All damage +18%', p => p.pow *= 1.18], ['Pride', 'Gain 30 life and heal fully', p => { p.max += 30; p.hp = p.max; }], ['Gluttony', 'Heal for 6% more of the damage you deal', p => p.leech += .06], ['Envy', 'Critical hits +12%', p => p.crit += .12], ['Sloth', 'The faithful move and strike 12% slower', p => p.sloth *= .88], ['Greed', 'Gain 40% more malice and experience', p => p.greed += .4], ['Lust', 'The slain have a 20% greater chance to rise and serve you', p => p.lust += .2]];
+// What a sin gains the third time it is taken. d: what the choice says; the rest are the numbers behind it.
+const MORTAL = {
+  Wrath: { d: 'every third strike that hits deals half as much again', every: 3, k: 1.5 },
+  Pride: { d: 'while you are above 80% life, damage +20%', above: .8, k: 1.2 },
+  Gluttony: { d: 'more of the slain leave blood, and it heals twice as much', drop: .4, heal: 2 },
+  Envy: { d: 'each critical hit gives 4 malice', mal: 4 },
+  Sloth: { d: 'the faithful near you are 20% slower still', r: 4, k: .8 },
+  Greed: { d: 'rites cost 25% less', cost: .75 },
+  Lust: { d: 'two more may serve you, and they last 10 seconds longer', more: 2, life: 10 }
+};
+const CAP = { crit: .75, leech: .25, ward: .4, cdr: .4 }; // the most of crit and leech and the least of ward and cdr that counts; what the player has gathered is kept whole
+const NEED = (lvl, need) => lvl < 10 ? Math.round(need * 1.32 + 10) : need + 120; // experience for the next level, from what the level just left took

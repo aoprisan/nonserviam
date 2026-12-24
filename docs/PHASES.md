@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
+Phase 0, phase 1 and task 2.1 are built. Next is task 2.2.
 
 ## Phase 0: Solid ground
 
@@ -61,7 +61,7 @@ Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
 
 | Task | What | Reference |
 | --- | --- | --- |
-| 2.1 | Caps, the level curve, mortal sins, pips | DESIGN, Combat, Growth |
+| 2.1 | Caps, the level curve, mortal sins, pips. Built | DESIGN, Combat, Growth |
 | 2.2 | Difficulty: Vespers and Compline | DESIGN, Difficulty |
 | 2.3 | Settings, two volumes, pause menu | DESIGN, Screen; T8 |
 | 2.4 | Gamepad, left hand | DESIGN, Controls |
@@ -71,6 +71,7 @@ Phase 0 and phase 1 are built. Next is phase 2, after the owner has played.
 - Depends on: phase 1 for 2.1; the rest only on phase 0.
 - Done when: `test/ui.py` covers each setting, the gamepad, and each teaching line; `test/balance.py` shows no character with more deaths than in phase 0.
 - Risk: mortal sins may be too strong. The balance table shows it.
+- 2.1, measured with the bot, which picks its sins at random (deaths over seeds 1 to 10, before and after): fallen 56 and 43, strigoi 2 and 1, apostate 27 and 50. Over 40 other seeds the apostate had 3.2 deaths a night before and 4.0 after, with an error of about 0.9 on the difference, so no change is shown either way. Fights with the last boss are at most 13 s shorter for the first two. The bot never builds around one sin, so this does not show whether that is too strong.
 - **Owner:** try to build around one sin. Is the third one worth waiting for?
 
 ## Phase 3: Level 4, The Unanswered

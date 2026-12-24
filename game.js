@@ -85,15 +85,17 @@ function makePlayer(i) {
 const free = e => scene.remove(e.rig.root), buried = e => e.grave && !e.awake;
 
 /* ================= combat ================= */
+const mortal = k => P.sins[k] >= 3 ? MORTAL[k] : null, cost = i => P.cost[i] * (mortal('Greed')?.cost ?? 1), wait = i => P.cd[i] * Math.max(CAP.cdr, P.cdr);
+const fury = () => { const m = mortal('Wrath'); return m && (P.fury = (P.fury || 0) + 1) % m.every === 0 ? m.k : 1; }; // asked once for each strike that hits
 const nums = Array.from({ length: 18 }, () => { const s = document.createElement('span'); s.className = 'dn'; $('nums').append(s); s.t = 0; return s; }), pv = V3();
 function num(x, y, z, txt, c) { const s = nums.reduce((a, b) => a.t < b.t ? a : b); s.t = .8; s.p = [x + rnd(-.3, .3), y, z]; s.textContent = txt; s.style.color = c; }
 function hurt(e, n, src, o = {}) {
   if (e.dead) return; if (e === P) {
-    if (P.inv > 0 || G.mode !== 'play') return; n *= P.ward; P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
+    if (P.inv > 0 || G.mode !== 'play') return; n *= Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
   }
-  if (e.boss && G.intro) return; const crit = o.pl && Math.random() < P.crit; if (crit) n *= 2; if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }
+  if (e.boss && G.intro) return; const crit = o.pl && Math.random() < Math.min(CAP.crit, P.crit); if (crit) { n *= 2; P.mal = Math.min(100, P.mal + (mortal('Envy')?.mal || 0)); } if (o.pl) { const m = mortal('Pride'); if (m && P.hp > P.max * m.above) n *= m.k; } if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }
   if (e.down > 0) n *= 1.6; n = Math.round(n * rnd(.9, 1.1)); e.hp -= n; e.hitT = .18; e.mat.u.uFlash.value = 1; e.awake = true;
-  if (e.side) { num(e.x, 2.1 * (e.sc || 1), e.z, n, crit ? '#ffd23c' : '#f6e8d6'); if (o.pl) { if (P.leech) P.hp = Math.min(P.max, P.hp + n * P.leech); } if (!o.dot) { sfx('hit'); emit(1, crit ? 22 : 11, e.x, 1.2, e.z, { c: e.fly ? '#c79a3a' : '#5c060a', s: 3.6, z: .15, y1: 4, g: -11 }); if (Math.random() < .5) stain(e.x + rnd(-.6, .6), e.z + rnd(-.6, .6), rnd(.7, 1.5), e.fly ? '#4a3208' : '#2c0305'); } }
+  if (e.side) { num(e.x, 2.1 * (e.sc || 1), e.z, n, crit ? '#ffd23c' : '#f6e8d6'); if (o.pl) { if (P.leech) P.hp = Math.min(P.max, P.hp + n * Math.min(CAP.leech, P.leech)); } if (!o.dot) { sfx('hit'); emit(1, crit ? 22 : 11, e.x, 1.2, e.z, { c: e.fly ? '#c79a3a' : '#5c060a', s: 3.6, z: .15, y1: 4, g: -11 }); if (Math.random() < .5) stain(e.x + rnd(-.6, .6), e.z + rnd(-.6, .6), rnd(.7, 1.5), e.fly ? '#4a3208' : '#2c0305'); } }
   if (src && !e.boss && !o.dot) { const a = ang(src, e), k = (o.kb ?? 5) * (e.heavy ? .15 : e.armor ? .5 : 1); e.kx = Math.sin(a) * k; e.kz = Math.cos(a) * k; if (e.atk >= 0 && e.atk < .4 && !e.armor && n > e.max * .25) { e.atk = -1; e.cd = .6; } }
   if (e.hp <= 0) e.rises && !e.fell && !o.rite ? fall(e) : kill(e);
 }
@@ -102,12 +104,15 @@ const rouse = e => { e.down = .01; e.called = true; };
 function toll() { for (const e of G.ents) if (e.tolls && e.down > 0 && !e.dead && dist(e, P) < 40) rouse(e); } // a bell: those who only get up for one, do
 function kill(e) {
   e.dead = true; e.dis = 0; e.atk = -1; G.dirty = true; if (!e.side) return; G.kills++; sfx('die'); emit(0, 26, e.x, 1.1, e.z, { c: P.c, s: 2.2, y0: .5, y1: 4, g: -1, t: 1.3, z: .2, h: .8, b: 1.4 }); if (!e.fly) stain(e.x, e.z, 2.2);
-  if (e.boss) return win(); if (e.bursts) pillar(e.x, e.z, 1, 2.2, 38); gainXP(e.xp); if (Math.random() < .28) G.zones.push({ kind: 'orb', x: e.x, z: e.z, t: 14 });
-  if (Math.random() < P.lust && G.ents.filter(q => !q.side && !q.dead).length < 5) raise(e.x, e.z, 14);
+  if (e.boss) return win(); if (e.bursts) pillar(e.x, e.z, 1, 2.2, 38); gainXP(e.xp); if (Math.random() < (mortal('Gluttony')?.drop ?? .28)) G.zones.push({ kind: 'orb', x: e.x, z: e.z, t: 14 });
+  if (Math.random() < P.lust && G.ents.filter(q => !q.side && !q.dead).length < 5 + (mortal('Lust')?.more || 0)) raise(e.x, e.z, 14);
 }
-function gainXP(n) { P.xp += n * P.greed; if (P.xp >= P.need) { P.xp -= P.need; P.need = Math.round(P.need * 1.32 + 10); P.lvl++; P.max += 8; P.hp = Math.min(P.max, P.hp + 40); P.pow *= 1.05; P.picks++; G.dirty = true; sfx('lvl'); mark(P.x, P.z, { k: 2, r: 5, dur: .8, c: P.c }); after(.5, sinPick); } }
-function sinPick() { const pool = [...SINS].sort(() => Math.random() - .5).slice(0, 3); dialog('Choose a sin', `You are level ${P.lvl}. What they fear in you grows.`, pool.map(s => [s[0] + (P.sins[s[0]] ? ' again' : ''), s[1], () => { s[2](P); P.sins[s[0]] = (P.sins[s[0]] || 0) + 1; P.picks--; G.dirty = true; }])); }
-function raise(x, z, life) { const t = spawn('thrall', x, z, 0, { awake: true, life }); t.dmg *= P.pow * P.rite; t.mat.u.uRim.value.set(P.rim); t.rise = 0; emit(0, 24, x, .2, z, { c: P.c, s: 1.6, y1: 4, t: .9 }); return t; }
+function gainXP(n) { P.xp += n * P.greed; if (P.xp >= P.need) { P.xp -= P.need; P.need = NEED(P.lvl, P.need); P.lvl++; P.max += 8; P.hp = Math.min(P.max, P.hp + 40); P.pow *= 1.05; P.picks++; G.dirty = true; sfx('lvl'); mark(P.x, P.z, { k: 2, r: 5, dur: .8, c: P.c }); after(.5, sinPick); } }
+function sinPick() { // three of the seven; one that would become mortal is always among them
+  if (G.paused) return after(.1, sinPick); const has = s => P.sins[s[0]] || 0, all = [...SINS].sort(() => Math.random() - .5), pool = [...all.filter(s => has(s) === 2), ...all.filter(s => has(s) !== 2)].slice(0, 3);
+  dialog('Choose a sin', `You are level ${P.lvl}. What they fear in you grows.`, pool.map(s => [s[0] + (['', ' again', ', and make it mortal'][has(s)] ?? ' again'), s[1] + (has(s) === 2 ? `. From now on, ${MORTAL[s[0]].d}` : ''), () => { s[2](P); P.sins[s[0]] = has(s) + 1; P.picks--; G.dirty = true; }]));
+}
+function raise(x, z, life) { const t = spawn('thrall', x, z, 0, { awake: true, life: life + (mortal('Lust')?.life || 0) }); t.dmg *= P.pow * P.rite; t.mat.u.uRim.value.set(P.rim); t.rise = 0; emit(0, 24, x, .2, z, { c: P.c, s: 1.6, y1: 4, t: .9 }); return t; }
 function shoot(o) { const m = new T3.Mesh(o.bat ? batG : shotG, o.bat ? batM : (shotM[o.c] ||= new T3.MeshBasicMaterial({ color: new T3.Color(o.c).lerp(new T3.Color('#ffffff'), .45).multiplyScalar(5) }))); m.scale.setScalar(o.sz || 1); scene.add(m); G.shots.push({ y: 1.25, r: .35, life: 1.6, m, hits: new Set(), ...o }); }
 const shotG = new T3.IcosahedronGeometry(.075, 2), shotM = {}, batG = new T3.BufferGeometry(), batM = new T3.MeshBasicMaterial({ color: '#3a0610', side: T3.DoubleSide }); batG.setAttribute('position', new T3.Float32BufferAttribute([0, 0, .16, 0, 0, -.12, .5, .16, -.12, 0, 0, .16, -.5, .16, -.12, 0, 0, -.12, .5, .16, -.12, 0, 0, -.12, .28, 0, -.24, -.5, .16, -.12, -.28, 0, -.24, 0, 0, -.12], 3));
 const foes = (x, z, r) => G.ents.filter(e => e.side && !e.dead && !buried(e) && Math.hypot(e.x - x, e.z - z) < r + e.r);
@@ -123,17 +128,17 @@ function strike() {
   const n = P.dmg * P.pow, s = Math.sin(P.dir), c = Math.cos(P.dir);
   if (P.ranged) { shoot({ x: P.x + s * .8, z: P.z + c * .8, vx: s * 17, vz: c * 17, side: 0, dmg: n, c: P.c, home: 3.5, sz: 1.25, pl: 1 }); emit(0, 8, P.x + s, 1.4, P.z + c, { c: P.c, s: 2, z: .16 }); return; }
   const big = P.combo === 2, rch = P.reach * (big ? 1.2 : 1); slash(P.x + s * .3, P.z + c * .3, P.dir, rch, P.c, P.combo === 1, 1.15); if (P.cls === 'strigoi') slash(P.x + s * .5, P.z + c * .5, P.dir, rch * .8, '#ffb0a0', P.combo === 1, .9);
-  let hit = 0; for (const e of foes(P.x, P.z, rch)) if (Math.abs(wrap(ang(P, e) - P.dir)) < P.arc || dist(P, e) < 1) { hurt(e, n * (big ? 1.7 : 1), P, { pl: 1, kb: big ? 9 : 4 }); hit++; } P.kx += s * 3; P.kz += c * 3;
+  const at = foes(P.x, P.z, rch).filter(e => Math.abs(wrap(ang(P, e) - P.dir)) < P.arc || dist(P, e) < 1), hit = at.length, k = hit ? fury() : 1; for (const e of at) hurt(e, n * k * (big ? 1.7 : 1), P, { pl: 1, kb: big ? 9 : 4 }); P.kx += s * 3; P.kz += c * 3;
   if (hit) { P.mal = Math.min(100, P.mal + (5 + hit * 3) * P.greed); G.stop = big ? .07 : .035; G.shake = Math.max(G.shake, big ? .28 : .12); }
 }
 function rite(i) {
-  if (P.cds[i] > 0 || P.mal < P.cost[i] || P.dash > 0 || (P.atk >= 0 && P.cast)) return; P.cds[i] = P.cd[i] * P.cdr; P.mal -= P.cost[i]; P.atk = 0; P.cast = true; P.adur = .6; P.done = true; const d = aim(); P.dir = d; const n = P.pow * P.rite, s = Math.sin(d), c = Math.cos(d);
+  if (P.cds[i] > 0 || P.mal < cost(i) || P.dash > 0 || (P.atk >= 0 && P.cast)) return; P.cds[i] = wait(i); P.mal -= cost(i); P.atk = 0; P.cast = true; P.adur = .6; P.done = true; const d = aim(); P.dir = d; const n = P.pow * P.rite, s = Math.sin(d), c = Math.cos(d);
   after(.24, () => { if (G.mode !== 'play') return;
     if (P.cls === 'fallen' && !i) { sfx('fire'); G.shake = .5; burst(P.x, P.z, P.c, 160); mark(P.x, P.z, { k: 2, r: 6.2, dur: .5, c: '#ff5a1c' }); emit(0, 150, P.x, .4, P.z, { c: '#ff6a20', s: 10, s0: .6, y1: 5, t: .8, z: .42, g: -4 }); stain(P.x, P.z, 5, '#050303'); for (const e of foes(P.x, P.z, 5.6)) hurt(e, 52 * n, P, { pl: 1, rite: 1, kb: 11 }); }
     if (P.cls === 'fallen' && i) { sfx('fire'); G.zones.push({ kind: 'wave', x: P.x, z: P.z, s, c, d: 0, t: .75, dmg: 42 * n, hits: new Set() }); }
     if (P.cls === 'strigoi' && !i) { sfx('bats'); for (let k = 0; k < 9; k++) { const a = d + (k - 4) * .36; shoot({ x: P.x, z: P.z, vx: Math.sin(a) * 9, vz: Math.cos(a) * 9, side: 0, dmg: 17 * n, home: 6, life: 2.4, bat: 1, c: '#ff2038', pl: 1, y: 1 + rnd(1) }); } }
     if (P.cls === 'strigoi' && i) { sfx('boom'); G.zones.push({ kind: 'drain', t: 2.2, k: 0, dmg: 15 * n }); }
-    if (P.cls === 'apostate' && !i) { sfx('boom'); G.shake = .25; const a = G.ents.filter(e => e.type === 'thrall' && !e.dead); while (a.length > 2) kill(a.shift()); for (const q of [-1, 1]) { const x = P.x + s * 1.6 + c * q * 1.3, z = P.z + c * 1.6 - s * q * 1.3; inRoom(x, z) ? raise(x, z, 22) : raise(P.x, P.z, 22); } }
+    if (P.cls === 'apostate' && !i) { sfx('boom'); G.shake = .25; const a = G.ents.filter(e => e.type === 'thrall' && !e.dead); while (a.length > 2 + (mortal('Lust')?.more || 0)) kill(a.shift()); for (const q of [-1, 1]) { const x = P.x + s * 1.6 + c * q * 1.3, z = P.z + c * 1.6 - s * q * 1.3; inRoom(x, z) ? raise(x, z, 22) : raise(P.x, P.z, 22); } }
     if (P.cls === 'apostate' && i) { sfx('boom'); const e = near(P.x, P.z, 14, P.dir), x = e ? e.x : P.x + s * 5, z = e ? e.z : P.z + c * 5; mark(x, z, { k: 3, r: 3.6, dur: 5, c: P.c }); burst(x, z, P.c, 90); G.zones.push({ kind: 'mass', x, z, t: 5, k: 0, dmg: 13 * n }); }
   });
 }
@@ -142,7 +147,7 @@ const moveDir = () => Math.atan2(inp.x, -inp.y * -1) + G.yaw;
 
 /* ================= the faithful ================= */
 function think(e, dt) {
-  const sl = (e.side ? P.sloth : 1) * (e.slow > 0 ? .5 : 1); e.slow -= dt; e.hitT -= dt; e.mat.u.uFlash.value = Math.max(0, e.mat.u.uFlash.value - dt * 7);
+  const lazy = e.side && mortal('Sloth'), sl = (e.side ? P.sloth : 1) * (lazy && dist(e, P) < lazy.r ? lazy.k : 1) * (e.slow > 0 ? .5 : 1); e.slow -= dt; e.hitT -= dt; e.mat.u.uFlash.value = Math.max(0, e.mat.u.uFlash.value - dt * 7);
   if (e.life !== undefined && (e.life -= dt) < 0) return kill(e); e.kx *= Math.exp(-dt * 9); e.kz *= Math.exp(-dt * 9); if (Math.abs(e.kx) + Math.abs(e.kz) > .1) move(e, e.kx * dt, e.kz * dt);
   if (!e.awake) { e.mv = 0; return; } if (e.boss) return ACT[G.act].boss[e.type](A, e, dt, sl);
   if (e.grave && e.rise === undefined) { e.rise = 0; e.cd = 1; emit(0, 16, e.x, .1, e.z, { c: '#8fe0c0', s: 1.5, y1: 3, t: .8, z: .18 }); emit(1, 12, e.x, .1, e.z, { c: '#1c1a16', s: 2.4, z: .2, y1: 4, g: -9 }); } if (e.grave && e.rise < 1) { e.mv = 0; return; }
@@ -274,10 +279,10 @@ function update(dt) {
   for (const e of G.ents) { if (e.rise < 1) e.rise = Math.min(1, e.rise + dt * 1.6); /* climbing out of the floor */ if (e.dead) { e.dis += dt * (e.boss ? .3 : .9); e.mat.u.uDis.value = e.dis; if (e.dis > 1.05) e.gone = true; e.mv = 0; continue; } if (e.neutral && !e.done) { e.mv = 0; e.hp = e.max; continue; } if (e.leave) { e.leave(A, e, dt); continue; } think(e, dt); }
   G.ents = G.ents.filter(e => !e.gone || (free(e), false));
   for (const s of G.shots) { s.life -= dt; if (s.home) { const t = near(s.x, s.z, 9); if (t) { const v = Math.hypot(s.vx, s.vz), a = Math.atan2(s.vx, s.vz), b = a + clamp(wrap(ang(s, t) - a), -s.home * dt, s.home * dt); s.vx = Math.sin(b) * v; s.vz = Math.cos(b) * v; } } s.x += s.vx * dt; s.z += s.vz * dt; s.m.position.set(s.x, s.y, s.z); s.m.rotation.y = Math.atan2(s.vx, s.vz); if (s.bat) s.m.scale.y = 1 + Math.sin(G.t * 40 + s.y * 9) * 2.2; if (Math.random() < dt * 45) emit(0, 1, s.x, s.y, s.z, { c: s.c, s: .5, y1: .5, g: 0, t: .45, z: .24 * (s.sz || 1) });
-    if (!inRoom(s.x, s.z, .5)) s.life = 0; for (const e of s.side ? [P, ...G.ents] : G.ents) if (e.side !== s.side && !e.dead && !buried(e) && !(e.neutral && !e.done) && s.life > 0 && Math.hypot(e.x - s.x, e.z - s.z) < e.r + s.r) { if (e === P && P.inv > 0) continue; hurt(e, s.dmg, s, { pl: s.pl, kb: 3 }); if (s.pl) P.mal = Math.min(100, P.mal + 6 * P.greed * (s.bat ? .2 : 1)); s.life = 0; emit(0, 10, s.x, s.y, s.z, { c: s.c, s: 3, t: .35 }); } }
+    if (!inRoom(s.x, s.z, .5)) s.life = 0; for (const e of s.side ? [P, ...G.ents] : G.ents) if (e.side !== s.side && !e.dead && !buried(e) && !(e.neutral && !e.done) && s.life > 0 && Math.hypot(e.x - s.x, e.z - s.z) < e.r + s.r) { if (e === P && P.inv > 0) continue; hurt(e, s.dmg * (s.pl && !s.bat ? fury() : 1), s, { pl: s.pl, kb: 3 }); if (s.pl) P.mal = Math.min(100, P.mal + 6 * P.greed * (s.bat ? .2 : 1)); s.life = 0; emit(0, 10, s.x, s.y, s.z, { c: s.c, s: 3, t: .35 }); } }
   G.shots = G.shots.filter(s => s.life > 0 || (scene.remove(s.m), false));
   for (const z of G.zones) { z.t -= dt;
-    if (z.kind === 'orb') { if (Math.random() < dt * 16) emit(0, 1, z.x, .5, z.z, { c: '#ff2028', s: .3, y1: 1, g: 0, z: .4, t: .8, b: 1.6 }); if (!P.dead && dist(P, z) < 1.5 && P.hp < P.max) { z.t = 0; P.hp = Math.min(P.max, P.hp + 18 + P.max * .06); num(P.x, 2.2, P.z, 'blood', '#ff4a42'); emit(0, 14, P.x, 1, P.z, { c: '#ff2028', s: 1, y1: 3, g: 0 }); } }
+    if (z.kind === 'orb') { if (Math.random() < dt * 16) emit(0, 1, z.x, .5, z.z, { c: '#ff2028', s: .3, y1: 1, g: 0, z: .4, t: .8, b: 1.6 }); if (!P.dead && dist(P, z) < 1.5 && P.hp < P.max) { z.t = 0; P.hp = Math.min(P.max, P.hp + (18 + P.max * .06) * (mortal('Gluttony')?.heal || 1)); num(P.x, 2.2, P.z, 'blood', '#ff4a42'); emit(0, 14, P.x, 1, P.z, { c: '#ff2028', s: 1, y1: 3, g: 0 }); } }
     if (z.kind === 'wave') { z.d += 17 * dt; const x = z.x + z.s * z.d, q = z.z + z.c * z.d; if (!inRoom(x, q, .5)) z.t = 0; emit(0, 7, x, .5, q, { c: '#ff6a20', s: 1.2, r: 1.2, y1: 5, t: .7, z: .5, g: -2 }); burst(x, q, P.c, 70); for (const e of foes(x, q, 1.6)) if (!z.hits.has(e)) { z.hits.add(e); hurt(e, z.dmg, P, { pl: 1, rite: 1 }); } }
     if (z.kind === 'drain') { z.k -= dt; for (const e of foes(P.x, P.z, 6.5)) { const k = Math.random(); emit(0, 1, e.x + (P.x - e.x) * k, 1.2, e.z + (P.z - e.z) * k, { c: '#ff1428', s: .3, vx: (P.x - e.x) * 1.4, vz: (P.z - e.z) * 1.4, y1: .3, g: 0, t: .5, z: .32, b: 1.4 }); e.slow = .3; } if (z.k <= 0) { z.k = .32; mark(P.x, P.z, { k: 2, r: 6.5, dur: .45, c: '#a00c18' }); for (const e of foes(P.x, P.z, 6.5)) { hurt(e, z.dmg, P, { pl: 1, dot: 1, rite: 1 }); P.hp = Math.min(P.max, P.hp + 3.5); } } }
     if (z.kind === 'mass') { z.k -= dt; if (Math.random() < dt * 40) emit(0, 1, z.x, .1, z.z, { c: P.c, r: 3.3, s: .2, y0: 1, y1: 4, g: 0, t: 1, z: .3 }); if (z.k <= 0) { z.k = .4; for (const e of foes(z.x, z.z, 3.5)) { hurt(e, z.dmg, P, { pl: 1, dot: 1, rite: 1 }); e.slow = .5; } } }
@@ -315,7 +320,11 @@ function visuals(dt) {
 }
 const arrow = new T3.Mesh(new T3.BufferGeometry(), new T3.MeshBasicMaterial({ color: new T3.Color(1.5, .5, .3), transparent: true, opacity: .75, side: T3.DoubleSide, depthWrite: false })); arrow.geometry.setAttribute('position', new T3.Float32BufferAttribute([0, 0, .42, .2, 0, -.05, 0, 0, .06, 0, 0, .42, 0, 0, .06, -.2, 0, -.05], 3)); arrow.visible = false; scene.add(arrow);
 const bar = (id, k) => $(id).firstElementChild.style.transform = `scaleX(${clamp(k)})`;
-function hud() { if (!P) return; bar('hp', P.hp / P.max); bar('ml', P.mal / 100); bar('xp', P.xp / P.need); $('lv').firstChild.textContent = P.lvl; $('sins').textContent = Object.entries(P.sins).map(([k, n]) => k + (n > 1 ? ' ×' + n : '')).join(', '); for (const [k, c, m, low] of [['b1', P.cds[0], P.cd[0] * P.cdr, P.mal < P.cost[0]], ['b2', P.cds[1], P.cd[1] * P.cdr, P.mal < P.cost[1]], ['bD', P.dcd, 1.05, false]]) { $(k).querySelector('u').style.transform = `scaleY(${clamp(c / m)})`; $(k).classList.toggle('low', low); } if (G.boss) $('boss').querySelector('i').style.transform = `scaleX(${clamp(G.boss.hp / G.boss.max)})`; U = live() ? usable() : null; $('use').hidden = !U; if (U) { const t = U.t + (!touch && !U.no ? ' (F)' : ''); if ($('use').textContent !== t) $('use').textContent = t; } }
+let sinsShown = ''; function sinList() { // a pip for each time a sin was taken, up to three; then it is mortal, and glows
+  const key = JSON.stringify(P.sins); if (key === sinsShown) return; sinsShown = key;
+  $('sins').replaceChildren(...Object.entries(P.sins).map(([k, n]) => { const s = document.createElement('span'); s.textContent = k; s.classList.toggle('mortal', n >= 3); s.setAttribute('role', 'img'); s.setAttribute('aria-label', n >= 3 ? k + ', mortal' : `${k}, ${n} of 3`); for (let i = 0; i < Math.min(3, n); i++) s.append(document.createElement('i')); return s; }));
+}
+function hud() { if (!P) return; bar('hp', P.hp / P.max); bar('ml', P.mal / 100); bar('xp', P.xp / P.need); $('lv').firstChild.textContent = P.lvl; sinList(); for (const [k, c, m, low] of [['b1', P.cds[0], wait(0), P.mal < cost(0)], ['b2', P.cds[1], wait(1), P.mal < cost(1)], ['bD', P.dcd, 1.05, false]]) { $(k).querySelector('u').style.transform = `scaleY(${clamp(c / m)})`; $(k).classList.toggle('low', low); } if (G.boss) $('boss').querySelector('i').style.transform = `scaleX(${clamp(G.boss.hp / G.boss.max)})`; U = live() ? usable() : null; $('use').hidden = !U; if (U) { const t = U.t + (!touch && !U.no ? ' (F)' : ''); if ($('use').textContent !== t) $('use').textContent = t; } }
 
 /* ================= what the tables and the acts see of the game ================= */
 const A = { G, W, get P() { return P; }, say, dialog, spawn, hurt, kill, after, emit, mark, slash, burst, stain, sfx, tone, hiss, pillar, blaze, shoot, near, foes, dist, ang, wrap, move, step, inRoom, inLine, gainXP, guard, arm, camSnap, descend, toll, finish, cam, calm };

@@ -48,7 +48,18 @@ const ROUTE = {
     [s => s.P.z > -511, s => [-22, -514]],
     [s => s.P.z > -522, s => s.n < 3 || s.x > 1.5 ? [0, -518.8] : [0, -526]],
     [null, s => [0, -545]] ],
-    must: P => P.cls === 'fallen' && W.falls.some(f => !f.burnt && Math.hypot(f.x - P.x, f.z - P.z) < 4.5) && P.cds[0] <= 0 && P.mal >= 35 && c.rite(0) || null } // his fire opens the way
+    must: P => P.cls === 'fallen' && W.falls.some(f => !f.burnt && Math.hypot(f.x - P.x, f.z - P.z) < 4.5) && P.cds[0] <= 0 && P.mal >= 35 && c.rite(0) || null }, // his fire opens the way
+  5: { rules: [
+    [s => W.ride.state === 1, s => [0, -684]],
+    [s => !W.ride.state && s.P.z > -659, s => [0, -661]],
+    [s => !W.ride.state, s => s.x > 2.5 && s.P.z > -673 ? [0, -660] : [0, -688.8]],
+    [s => s.P.z > -697 && s.P.z < -688 && s.x < 1.2, s => [2, -690]], // round the post
+    [s => s.P.z > -703, s => [2, -706]],
+    [s => !G.told.line && s.P.z > -736, s => s.x > 5 && s.P.z < -706.5 ? [s.P.x, s.x < 8 ? -705.5 : -705] : [0, -711]],
+    [s => s.P.z > -746, s => s.x > 5 && s.P.z < -706.5 && s.P.z > -732 ? [s.P.x, -733] : s.x > 2 && s.P.z < -720 ? [0, -732.5] : [0, -748]],
+    [null, s => [0, -756]] ],
+    must(P) { // off the grates before they burn: to the nearest edge
+      for (const f of W.fires) for (const [x0, x1, z0, z1] of BREATH[f.room][f.i]) if (P.x > x0 - .1 && P.x < x1 + .1 && P.z > z0 - .1 && P.z < z1 + .1) { const free = (x, z) => c.A.inRoom(x, z), o = [[x0 - .6, P.z], [x1 + .6, P.z], [P.x, z0 - .6], [P.x, z1 + .6]].filter(q => free(...q)).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z)); if (o.length) return o[0]; } return null; } }
 };
 const route = P => { const R = ROUTE[G.act], s = { P, x: Math.abs(P.x), side: Math.sign(P.x), ...R.see?.(P) }; return R.rules.find(([when]) => !when || when(s))[1](s); };
 

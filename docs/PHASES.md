@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 3 are built. Next is phase 4.
+Phases 0 to 4 are built. Next is phase 5.
 
 ## Phase 0: Solid ground
 
@@ -98,17 +98,18 @@ Phases 0 to 3 are built. Next is phase 4.
 
 | Task | What |
 | --- | --- |
-| 4.1 | `pit.js`: rooms, lanes, light, sound |
-| 4.2 | `breath` on the terrace |
-| 4.3 | The ride |
-| 4.4 | Penitents, jailer, cinder: gear, `link`, `hook`, `fuse` |
-| 4.5 | The line and its choice |
-| 4.6 | The Stoker; bot route; `test/act5.py` |
+| 4.1 | `pit.js`: rooms, lanes, light, sound. Built |
+| 4.2 | `breath` on the terrace. Built |
+| 4.3 | The ride. Built |
+| 4.4 | Penitents, jailer, cinder: gear, `link`, `hook`, `fuse`. Built |
+| 4.5 | The line and its choice. Built |
+| 4.6 | The Stoker; bot route; `test/act5.py`. Built |
 
 - **Goal:** a level with a beat.
 - Depends on: phase 3 (`blaze`, chapter order).
 - Done when: the criteria in `levels/05-furnace.md`.
 - Risk: the ride is the most unusual piece. Build 4.3 with plain boxes first and play it.
+- Measured with the bot (seeds 1 to 10, Compline): two deaths in Act V in 30 nights, both as the Fallen; 140 to 155 s for the act, 70 of them the ride, and 30 to 45 s for the Stoker. For each minute with him the player loses 1.2 to 2 lives' worth of damage (the double: 2.7 to 3.2). The bot steps off the grates in time and does not know that a cinder opens him. The numbers are the plan's, unchanged.
 - **Owner:** play it with the sound off, then on. Can you feel the beat both ways?
 
 ## Phase 5: Level 6, The Village

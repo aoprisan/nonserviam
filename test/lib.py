@@ -45,15 +45,15 @@ HELP = '''() => { const c = __c; c.hold(true);
 
 class Game:
     """One page with the game in it. `js` runs code there; script errors collect in `errs`."""
-    def __init__(self, where, url, size=(300, 200), still=True, errs=None):
+    def __init__(self, where, url, size=(300, 200), still=True, errs=None, plain=False): # plain: every act as heavy as the first (WEIGHT), for tests that count what the other tables say
         self.pg = where.new_page(); self.pg.set_viewport_size({'width': size[0], 'height': size[1]}); self.url, self.errs, self.js = url, [] if errs is None else errs, self.pg.evaluate
-        self.pg.on('pageerror', lambda e: self.errs.append(str(e)))
+        self.plain = plain; self.pg.on('pageerror', lambda e: self.errs.append(str(e)))
         if still: self.pg.add_init_script(STILL)
         self.open()
     def open(self, query=None):
         self.pg.goto(self.url if query is None else self.url.split('?')[0] + query, wait_until='domcontentloaded'); self.ready()
     def reload(self): self.pg.reload(wait_until='domcontentloaded'); self.ready()
-    def ready(self): self.pg.wait_for_function('window.__c', timeout=90000, polling=50); self.js(HELP)
+    def ready(self): self.pg.wait_for_function('window.__c', timeout=90000, polling=50); self.js(HELP); self.plain and self.js('Object.values(WEIGHT).forEach(l => l.fill(1))')
     def fresh(self): # the title screen with no saves
         self.js("() => { __c.G.mode = 'title'; localStorage.clear(); }"); self.reload()
     def no_errors(self, what='no script errors'): ok(what, not self.errs, self.errs)

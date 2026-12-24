@@ -2,7 +2,7 @@
 from lib import *
 
 with browser() as b:
-    game = Game(b, address(serve())); pg, js = game.pg, game.js
+    game = Game(b, address(serve()), plain=True); pg, js = game.pg, game.js
     HERE = """() => { const c = __c; window.north = (x, z, n = 45) => { go(x, z); c.G.yaw = 0; c.inp.jy = -1; c.step(n); c.inp.jy = 0; return c.P.z; };
         window.use = () => { const u = c.usable(); if (!u) return ''; u.f(); return u.t; }; window.hold = () => { c.G.lantern = 1; }; window.empty = i => { bare(i, 4); c.P.need = 1e9; until('A vow'); pick(1); c.step(1); /* no choice of sins comes between */ }; }"""
     def again(): game.reload(); js(HERE)

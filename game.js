@@ -82,7 +82,7 @@ function move(e, dx, dz) {
   if (inRoom(e.x + dx, e.z)) e.x += dx; if (inRoom(e.x, e.z + dz)) e.z += dz;
   for (const o of W.obst) { const ddx = e.x - o.x, ddz = e.z - o.z, R = e.r + o.r; if (Math.abs(ddx) > o.hx + R || Math.abs(ddz) > o.hz + R) continue; const cx = clamp(ddx, -o.hx, o.hx), cz = clamp(ddz, -o.hz, o.hz), nx = ddx - cx, nz = ddz - cz, d = Math.hypot(nx, nz); if (d < R) { let px, pz; if (d > .001) { px = o.x + cx + nx / d * R; pz = o.z + cz + nz / d * R; } else { px = o.x + Math.sign(ddx || 1) * (o.hx + R); pz = e.z; } if (inRoom(px, pz)) { e.x = px; e.z = pz; } } }
 }
-const tough = (e, d = DIFF[G.diff]) => e.boss || e.member ? d.boss : d.hp;
+const tough = (e, d = DIFF[G.diff]) => e.boss || e.member ? d.boss * WEIGHT.boss[G.act - 1] : d.hp * WEIGHT.hp[G.act - 1];
 function spawn(type, x, z, side = 1, o = {}) {
   const f = FOE[type], mat = new CharSet(f.rim, f.tint), rig = makeRig(f.model || type, mat, o.sc || f.sc || rnd(.95, 1.05), f); scene.add(rig.root); if (f.boss) mat.u.uGhost.value = 1; if (f.bleach) mat.u.uBl.value = f.bleach;
   const e = { ...f, type, x, z, y: 0, side, id: ++eid, max: o.hp || f.hp, rig, mat, dir: 0, atk: -1, cd: rnd(.3, 1.2), hitT: 0, st: 'idle', awake: false, slow: 0, kx: 0, kz: 0, mv: 0, ...o }; if (side && !f.boss) { const k = rank(f.home || 1, G.act); e.max = e.hp *= k.hp; e.dmg *= k.dmg; e.xp *= k.xp; } if (side) { e.max = e.hp *= tough(e); if (G.pen.includes('haste')) { e.spd *= PENANCE.haste.by; e.wind /= PENANCE.haste.by; } } G.ents.push(e); return e;
@@ -99,7 +99,7 @@ const fury = () => { const m = mortal('Wrath'); return m && (P.fury = (P.fury ||
 const nums = Array.from({ length: 18 }, () => { const s = document.createElement('span'); s.className = 'dn'; $('nums').append(s); s.t = 0; return s; }), pv = V3();
 function num(x, y, z, txt, c) { const s = nums.reduce((a, b) => a.t < b.t ? a : b); s.t = .8; s.p = [x + rnd(-.3, .3), y, z]; s.textContent = txt; s.style.color = c; }
 function hurt(e, n, src, o = {}) {
-  if (e.dead) return; if (!e.side) n *= DIFF[G.diff].dmg; if (e === P) {
+  if (e.dead) return; if (!e.side) n *= DIFF[G.diff].dmg * WEIGHT.dmg[G.act - 1]; if (e === P) {
     if (P.inv > 0 || G.mode !== 'play') return; n *= Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
   }
   if ((e.boss || e.member) && G.intro) return; if (e.chan > 0) { e.chan = 0; e.cut = true; e.atk = -1; e.cd = .6; } /* any hit stops what takes a while */ const crit = o.pl && Math.random() < Math.min(CAP.crit, P.crit); if (crit) { n *= 2; P.mal = Math.min(100, P.mal + (mortal('Envy')?.mal || 0)); } if (o.pl) { const m = mortal('Pride'); if (m && P.hp > P.max * m.above) n *= m.k; } if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }

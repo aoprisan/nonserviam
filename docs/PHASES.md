@@ -152,7 +152,7 @@ Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Of phase 8, 8.2 to 8.4 are 
 
 | Task | What |
 | --- | --- |
-| 7.1 | Tune from the owner's notes and `test/balance.py`, tables only. Waits for the owner's notes and their number of tries |
+| 7.1 | Tune from the owner's notes and `test/balance.py`, tables only. First pass built (`WEIGHT` in `data.js`); the rest waits for the owner's notes and their number of tries |
 | 7.2 | Tenebrae and the three penances. Built |
 | 7.3 | Candles on the title screen; the list of gifts in the pause menu (built with 2.3). Built |
 
@@ -160,6 +160,18 @@ Phases 0 to 6 are built, and 7.2 and 7.3 of phase 7. Of phase 8, 8.2 to 8.4 are 
 - Depends on: phase 6.
 - Done when: the owner has finished with each character on Compline; no boss needs more than the tries the owner calls fair; every ending can be reached and is recorded.
 - Risk: only one person's play. Ask two or three others to play and write down where they die.
+- First pass of 7.1: `WEIGHT` makes Acts IV to VII hit harder and last longer; Acts I to III are untouched. Provisional aim: about three tries at a boss, from the owner's two deaths to the seraph. The bot, seeds 1 to 5, Compline; lives lost per minute against the boss, before (seeds 1 to 4) and after:
+
+  | Act | Fallen | Strigoi | Apostate |
+  | --- | --- | --- | --- |
+  | I, unchanged | 2.4 | 2.1 | 2.4 |
+  | III, unchanged | 3.2 | 3.6 | 2.8 |
+  | IV | 1.8, now 3.0 | 1.3, now 1.8 | 0.9, now 1.4 |
+  | V | 2.2, now 2.9 | 1.4, now 1.4 | 2.4, now 2.1 |
+  | VI | 1.6, now 3.0 | 1.3, now 2.6 | 0.8, now 2.0 |
+  | VII | 1.0, now 2.5 | 0.7, now 1.9 | 0.3, now 1.2 |
+
+  In Acts V to VII it still dies only once or not at all in five nights. The Apostate, who keeps away, has it easiest against the bell.
 - Known before tuning, from the bot (`balance.py 10`): the seraph and the double cost it the most lives, and from Act IV on it hardly dies. With Tenebrae and all three penances its Fallen may need over twenty tries at one boss.
 - **Owner:** give a number of tries per boss that feels right. That number is the target.
 

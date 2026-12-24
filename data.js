@@ -45,6 +45,8 @@ const FOE = {
 for (const k of ['fallen', 'strigoi', 'apostate']) { Object.assign(FOE['mirror_' + k], { hp: 11500, dmg: 48, spd: 5.4, reach: 3.4, wind: .7, xp: 0, r: .8, sc: 1.55, rim: '#fff0c8', boss: true, heavy: true }); FOE['echo_' + k] = { ...FOE['mirror_' + k], home: 3, hp: 260, dmg: 30, spd: 4.4, reach: 2.4, wind: .75, xp: 8, r: .5, sc: 1.05, boss: false, heavy: false }; } // the last boss is what the player would have been; its echoes fall at a touch
 /* An enemy met after its own act (`home` in FOE, 1 if not given) is stronger: how many times its life, damage and experience. By act, from the first. */
 const RANK = { hp: [1, 1.6, 2.2, 2.9, 3.6, 4.2, 4.8], dmg: [1, 1.45, 1.9, 2.1, 2.35, 2.6, 2.9] };
+/* How heavy each act is, from the first, on top of everything else: what the player and the servants suffer there (attacks, fire and sun alike), and how long enemies and bosses live. By the later acts the player has grown faster than they have. */
+const WEIGHT = { dmg: [1, 1, 1, 1.3, 1.3, 1.65, 2.1], hp: [1, 1, 1, 1.1, 1.15, 1.25, 1.4], boss: [1, 1, 1, 1.2, 1.3, 1.7, 2] };
 function rank(home, act) {
   const late = Math.max(act, home, 3) - 1, of = (t, k) => home > 3 ? t[late] / t[home - 1] : (1 + k * Math.max(0, Math.min(act, 3) - home)) * t[late] / t[2], hp = of(RANK.hp, .6);
   return { hp, dmg: of(RANK.dmg, .45), xp: act > 3 ? hp : 1 };

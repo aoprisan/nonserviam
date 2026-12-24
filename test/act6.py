@@ -2,7 +2,7 @@
 from lib import *
 
 with browser() as b:
-    game = Game(b, address(serve())); pg, js = game.pg, game.js
+    game = Game(b, address(serve()), plain=True); pg, js = game.pg, game.js
     HERE = """() => { const c = __c; window.use = () => { const u = c.usable(); if (!u?.f) return ''; u.f(); return u.t; }; window.empty = i => { bare(i, 6); c.W.alarm = 0; c.P.need = 1e9; c.G.vows = [1, 1]; c.W.mob = []; };
         window.me = () => { c.P.inv = 0; c.P.max = c.P.hp = 1e4; c.P.kx = c.P.kz = 0; }; window.still = (t, x, z, o) => c.mk(t, x, z, 1, { awake: true, spd: 0, cd: 1e9, ...o });
         window.at = i => { const h = HOUSES[i], [dx, dz] = DOORSIDE[i]; go(h.x + dx * 1.2, h.z + dz * 1.2); }; window.door = (i, n) => { at(i); const t = use(); pick(n); return t; }; window.mob = () => foes().filter(e => e.mob); window.none = () => { for (const e of foes()) e.dead = e.gone = true; }; }"""

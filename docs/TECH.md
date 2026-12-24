@@ -134,6 +134,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 
 **Built (3.2 to 3.6):** `archive.js`; `told`, `st` and `vows` in the save; servants grow by `RANK` from Act IV on (`aid`); a boss with `xp` pays. Differences from the level file: there is one floor under the whole act, because the camera sees through the shelves behind the player; lamps in the middle of the registry hang higher, out of the boss's face; a folio's blow falls at .62 of its attack, not .5, or it would miss who stands still; a proctor counts as a way to a lantern only on the player's side of the fall (rule 7), or one behind the paper would leave the player stuck; a captain counts as two servants. The act has 42k triangles, not 25k, but the most seen in a frame at 390x780 is 290k of the 480k allowed.
 
+**Built (4.1 to 4.6):** `pit.js`. Differences from the level file: `OBST` is called `IRON` there. The line stands nearer the middle (7 m, not 14) and the unlocked gate beside the way north, or neither would be in the picture on a phone held upright; three enemies of that pack moved in with them. The deck burns only while the barge moves. No mist, which is blue, and the light comes from the south, or everybody is a black shape before the fire. The bellows are the warning of the lanes itself (`sfx('breath')`), so that what is heard cannot drift from what is seen. Lanes also hurt servants, for 40. The most seen in a frame at 390x780 is 254k triangles, on the barge.
+
 ## T6. Tests
 
 | Piece | What |
@@ -149,6 +151,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |
 | `test/act4.py` | the archive: falls, lanterns, fire, creatures, the vows of the first rites, the letter, the Recorder, saves. Built |
+| `test/act5.py` | the furnace: lanes, chained enemies, the hook, the cinders, the ride, the line, the Stoker, saves. Built |
 | `test/tips.py` | each teaching line: when, in which words, once. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |

@@ -21,6 +21,7 @@ test:
     python3 test/act4.py
     python3 test/act5.py
     python3 test/act6.py
+    python3 test/act7.py
     python3 test/acts.py
     python3 test/rules.py
     python3 test/data.py

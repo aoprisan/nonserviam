@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 5 are built. Next is phase 6.
+Phases 0 to 6 are built. Next is phase 7.
 
 ## Phase 0: Solid ground
 
@@ -134,17 +134,18 @@ Phases 0 to 5 are built. Next is phase 6.
 
 | Task | What |
 | --- | --- |
-| 6.1 | The church by day: sky, light, sun bands |
-| 6.2 | The risen, `tolls`, the strokes, the monstrance |
-| 6.3 | Three altars again, the stair, the belfry |
-| 6.4 | Old Mercy |
-| 6.5 | Last words, six new endings, end lines, the record |
-| 6.6 | Bot from Act I to VII; `test/act7.py`; CI split |
+| 6.1 | The church by day: sky, light, sun bands. Built |
+| 6.2 | The risen, `tolls`, the strokes, the monstrance. Built |
+| 6.3 | Three altars again, the stair, the belfry. Built |
+| 6.4 | Old Mercy. Built |
+| 6.5 | Last words, six new endings, end lines, the record. Built |
+| 6.6 | Bot from Act I to VII; `test/act7.py`; CI split. Built |
 
 - **Goal:** the whole game, from Compline to Prime.
 - Depends on: phase 5.
 - Done when: the criteria in `levels/07-morning.md`.
 - Risk: the nave is already the most expensive view. Check the budget after 6.1.
+- Measured with the bot (seeds 1 to 10, Compline): 75 to 105 s for the act, Old Mercy 27 to 42 s, no deaths in the middle run. Life lost against her is a third or less of what the same bot loses against the last boss of Act III, so she is probably too easy (7.1).
 - **Owner:** play the whole night once, without stopping. Which level was too long?
 
 ## Phase 7: Balance and replay

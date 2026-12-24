@@ -7,6 +7,7 @@ c.play(cls, resume ? c.load(cls) : null, diff); let plan; let hymn; // the choir
    { P, x: how far from the middle, side: -1 or 1, ... what the act's `see` adds }. A rule without a test always holds. */
 const stay = s => [s.P.x, s.P.z], close = (P, list) => list.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
 const off = ({ P, x, side }) => x > 35 ? (Math.abs(P.z + 343) < 2 ? [P.x, P.z < -343 ? -346 : -340] : [side * 32, P.z < -343 ? -346 : -340]) : x > 28 && Math.abs(P.z + 343) > 1.2 ? [side * 30, -343] : [side * 11, -343]; // act 3: from a side island back to the middle, round the book
+const dark = (P, to) => { const s = sunny(c.A), d = Math.hypot(to[0] - P.x, to[1] - P.z) || 1, q = { x: P.x + (to[0] - P.x) / d * 1.2, z: P.z + (to[1] - P.z) / d * 1.2 }; return s && inBand(s, q, .3) !== undefined ? [P.x, P.z] : to; }; // act 7: not into the light
 const ROUTE = {
   1: { rules: [
     [s => !W.doorOpen, s => [0, 17]],
@@ -62,7 +63,18 @@ const ROUTE = {
       for (const f of W.fires) for (const [x0, x1, z0, z1] of BREATH[f.room][f.i]) if (P.x > x0 - .1 && P.x < x1 + .1 && P.z > z0 - .1 && P.z < z1 + .1) { const free = (x, z) => c.A.inRoom(x, z), o = [[x0 - .6, P.z], [x1 + .6, P.z], [P.x, z0 - .6], [P.x, z1 + .6]].filter(q => free(...q)).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z)); if (o.length) return o[0]; } return null; } },
   6: { see: P => { plan ??= Math.random() < .5 ? [0, 3] : [0, 2, 1]; const h = plan.find(i => !G.told.doors?.[i]), shut = !hillOpen(c.A); return { to: !shut ? null : h !== undefined ? HOUSES[h] : HOUSES[3] }; }, rules: [ // quietly by the widow and the miller, or loudly through three doors
     [s => s.to, s => { const q = c.A.way(s.P, { x: s.to.x - Math.sign(s.to.x) * (s.to.x === 26 ? 0 : .9), z: s.to.z + (s.to.x === 26 ? .9 : 0) }); return [q.x, q.z]; }],
-    [null, s => { const q = c.A.way(s.P, { x: 0, z: -948 }); return [q.x, q.z]; }] ] }
+    [null, s => { const q = c.A.way(s.P, { x: 0, z: -948 }); return [q.x, q.z]; }] ] },
+  7: { see: () => ({ left: W.altars.filter(q => !G.told.altars?.[q.id]) }), rules: [
+    [s => s.P.z < -1000, s => [0, -1021]],
+    [s => !G.told.altars?.[0], s => [0, 19.4]],
+    [s => s.P.z > 9 && s.x < 3.4 && s.P.z > 15, s => [3.2, 14]], // round the pilgrims' altar
+    [s => s.P.z > 6, s => [0, 4]],
+    [s => s.left.length && s.P.z > -36 && s.x < 13, s => dark(s.P, [0, -41.5])],
+    [s => s.left.length, s => { const q = close(s.P, s.left); return [q.x - Math.sign(q.x) * 2, q.z]; }],
+    [s => s.x > 4 && s.P.z > -49 && s.P.z < -34, s => [0, -42]],
+    [s => s.P.z > -58, s => dark(s.P, [0, -60])],
+    [null, s => dark(s.P, s.P.z > -67 ? [-7, -67.5] : [-8.4, -69.4])] ],
+    must(P) { const s = sunny(c.A), z = inBand(s, P, .25); return z === undefined || !s ? null : [P.x, z + (P.z > z ? 1 : -1) * (SUN[s.room].w / 2 + .8)]; } }
 };
 const route = P => { const R = ROUTE[G.act], s = { P, x: Math.abs(P.x), side: Math.sign(P.x), ...R.see?.(P) }; return R.rules.find(([when]) => !when || when(s))[1](s); };
 

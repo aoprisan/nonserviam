@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phases 0 to 3 are built; phase 3 is not published yet. Next is phase 4, after the owner has played.
+Phases 0 to 3 are built. Next is phase 4.
 
 ## Phase 0: Solid ground
 
@@ -92,7 +92,6 @@ Phases 0 to 3 are built; phase 3 is not published yet. Next is phase 4, after th
 - Done when: the criteria in `levels/04-unanswered.md`.
 - Risk: the lantern may feel like an errand. If so, shorten the walk before changing the rule.
 - Measured with the bot (seeds 1 to 10, Compline): one death in Act IV in 30 nights, in 80 to 100 s for the act and 30 to 40 s for the Recorder. For each minute with him the player loses 0.9 to 1.8 lives' worth of damage; with the double it is 2.7 to 3.2, with the saint 1.8 to 2.3. So he may be too weak for a fourth boss. The numbers are the ones from the plan, unchanged; tune them after a person has played.
-- Before it is published: add the hash of act 4 to `SHIPPED` in `test/data.py`.
 - **Owner:** play from the chair on. Is it clear, without being told, that paper burns?
 
 ## Phase 4: Level 5, The Furnace

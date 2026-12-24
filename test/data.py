@@ -3,7 +3,7 @@ import hashlib, json
 from lib import *
 
 # Saves name enemies by their place in PACKS, so what is shipped never changes: add an act's hash here when it ships, leave the others alone.
-SHIPPED = {1: 'e3c4b2abeac68b06', 2: 'fe0a454560977101', 3: '3358db07a38a123c'}
+SHIPPED = {1: 'e3c4b2abeac68b06', 2: 'fe0a454560977101', 3: '3358db07a38a123c', 4: '3e67aa75b9a6cba9'}
 
 with browser() as b:
     srv = serve(); g = Game(b, address(srv)); js = g.js

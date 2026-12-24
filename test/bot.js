@@ -1,7 +1,7 @@
-(cls, maxT, resume, diff) => { // plays the whole game; used by play.py and balance.py. Acts are taught in ROUTE.
+(cls, maxT, resume, diff, pen) => { // plays the whole game; used by play.py and balance.py. Acts are taught in ROUTE.
 const c = __c, G = c.G, W = c.W, inp = c.inp, DT = 1 / 30;
 if (G.mode !== 'title') location.reload();
-c.play(cls, resume ? c.load(cls) : null, diff); let plan; let hymn; // the choir being spoken over, as the frame began
+c.play(cls, resume ? c.load(cls) : null, diff, pen); let plan; let hymn; // the choir being spoken over, as the frame began
 
 /* Where to go in each act while nobody is near: the first rule whose test holds gives the point to walk to. In a rule, s is
    { P, x: how far from the middle, side: -1 or 1, ... what the act's `see` adds }. A rule without a test always holds. */

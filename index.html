@@ -39,6 +39,10 @@ button:focus-visible,.pad :focus{outline:2px solid var(--holy);outline-offset:3p
 #pick nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:12px}
 #pick nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:6px 2px;color:var(--dim);font-size:calc(18px*var(--k))}
 #pick nav button[aria-pressed=true]{color:var(--ink);border-color:var(--blood)}
+/* five candles under each name, one for each ending */
+.wicks{display:flex;justify-content:center;gap:7px;height:20px;margin-top:3px;align-items:end}.wicks i{position:relative;width:4px;height:8px;background:#6b5a4a;border-radius:1px 1px 0 0}
+.wicks .lit{background:#eadfc4}.wicks .lit::before{content:"";position:absolute;left:-1.5px;bottom:9px;width:7px;height:10px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:#ffc458;box-shadow:0 0 8px 1px #ff9a30}.wicks .red::before{background:#ff3a26;box-shadow:0 0 9px 2px #e01408}
+#rec{color:var(--holy);font-size:calc(15px*var(--k));margin-top:4px}
 #pick h2{font-size:38px}#pick p{margin:4px 0 8px;min-height:4.2em}
 #pick small{display:block;font-size:calc(15px*var(--k));color:var(--dim);min-height:2.8em}
 .go{background:var(--blood);border:0;min-height:54px;width:100%;font:700 27px "Grenze Gotisch",serif;margin-top:12px;color:#fff3e6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
@@ -46,13 +50,14 @@ button:focus-visible,.pad :focus{outline:2px solid var(--holy);outline-offset:3p
 .go:hover{background:#dd2b24}.go:disabled{background:#3a2522;color:var(--dim)}
 @media (min-width:800px){#pick p{min-height:2.8em}#pick small{min-height:1.4em}}
 @media (max-height:520px){html.large #title{--k:1}/* no room for more */#title{padding-block:calc(10px + var(--st)) calc(10px + var(--sb))}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:calc(26px*var(--k))}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}#ways{display:flex;gap:8px;align-items:end}#ways .go{font-size:calc(22px*var(--k));white-space:nowrap;padding:0 12px}#anew{width:auto;flex:none;padding:0 4px;margin:0;font-size:calc(16px*var(--k))}}
+@media (max-height:350px){#ps{display:none!important}#rec{white-space:nowrap}}
 @media (min-aspect-ratio:1/1){#title{background:linear-gradient(90deg,#0b0708f2,#0b0708d0 34%,#0b070800 62%)}#title header,#pick{width:46%}}
 </style>
 <section id="title">
   <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
   <header><h1>Nonserviam</h1><p>Compline, the last prayer of the day. Tonight you are what they are praying against.</p></header>
   <div id="pick"><nav id="tabs" aria-label="Choose your damned"></nav>
-    <h2 id="pn">The damned</h2><p id="pd">Three have come to the cathedral doors. Choose which of them you are.</p><small id="ps"></small>
+    <h2 id="pn">The damned</h2><p id="pd">Three have come to the cathedral doors. Choose which of them you are.</p><small id="ps"></small><div id="rec" hidden></div>
     <div id="ways"><button class="go" id="begin" disabled>Raising the cathedral…</button><button id="anew" hidden>Begin again</button></div></div>
 </section>
 
@@ -111,7 +116,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 #dlg>div,#set>div{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--line);padding:22px 20px}
 #dlg h2,#set h2{font-size:36px}#dlg p{margin:8px 0 14px;color:var(--dim)}
 #opts{display:grid;gap:10px}#opts button{text-align:left;background:#241110;border:1px solid var(--line);padding:11px 14px;min-height:58px}
-#opts button:hover,#opts button:focus-visible{border-color:var(--holy);background:#37171a}
+#opts .on{background:#5c1614;border-color:#a3382c}#opts button:hover,#opts button:focus-visible{border-color:var(--holy);background:#37171a}
 #opts b{display:block;font:700 calc(23px*var(--k))/1.1 "Grenze Gotisch",serif}#opts span{color:var(--dim);font-size:calc(16px*var(--k))}
 #far{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#far h3{font-size:calc(20px*var(--k))}#got{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:calc(16px*var(--k));color:var(--dim)}#got b{color:var(--ink);font-weight:600}#got b::after{content:"."}
 #set label,#set fieldset{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;border:0;border-bottom:1px solid #5b3a3066;margin:0;padding:4px 0}

@@ -31,7 +31,7 @@ test:
     python3 test/pad.py
     python3 test/tips.py
 
-# how hard each act is for the bot: time, deaths and growth per act (python3 test/balance.py 10 fallen for more runs of one, `vespers` for the easier night)
+# how hard each act is for the bot: time, deaths and growth per act (python3 test/balance.py 10 fallen for more runs of one, `vespers` or `tenebrae` for another night, `fast`, `vigil`, `haste` for penances)
 balance:
     python3 test/balance.py
 

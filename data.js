@@ -174,8 +174,16 @@ const NEED = (lvl, need) => lvl < 10 ? Math.round(need * 1.32 + 10) : need + 120
 // How hard a night is, from the easiest. dmg: what the player and the servants suffer; hp, boss: the life of enemies and of bosses. Compline is the game as it was made.
 const DIFF = {
   vespers: { name: 'Vespers', d: 'For the story. They hurt you less and fall sooner.', dmg: .7, hp: .85, boss: .85 },
-  compline: { name: 'Compline', d: 'The night as it was meant to be.', dmg: 1, hp: 1, boss: 1 }
+  compline: { name: 'Compline', d: 'The night as it was meant to be.', dmg: 1, hp: 1, boss: 1 },
+  tenebrae: { name: 'Tenebrae', d: 'Every candle out. They hit harder and live longer.', dmg: 1.25, hp: 1.2, boss: 1.2 } // opens with the first ending of the last act (`dark` in game.js)
 };
+// What the player may give up for a whole night, any of them together; opens with Tenebrae. Kept in `G.pen` by name.
+const PENANCE = {
+  fast: { name: 'Fast', d: 'The slain leave no blood to heal you.' },
+  vigil: { name: 'Vigil', d: 'A boss that keeps beating you never grows weaker.' },
+  haste: { name: 'Haste', d: 'Every enemy walks and strikes 15% faster.', by: 1.15 }
+};
+const ENDINGS = ['sit', 'smash', 'cut', 'ring', 'leave']; // the five candles under each name on the title screen, in this order; the last three belong to the last act
 // What the pause menu lists of the night so far. A gift taken is kept as table, place and choice ('boon.1.0'), so its words may change.
 const GOT = { boon: BOONS, gift: GIFTS, voice: VOICES, house: HOUSES, morning: MORNING };
 const CHOSE = {

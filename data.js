@@ -84,3 +84,10 @@ const DIFF = {
   vespers: { name: 'Vespers', d: 'For the story. They hurt you less and fall sooner.', dmg: .7, hp: .85, boss: .85 },
   compline: { name: 'Compline', d: 'The night as it was meant to be.', dmg: 1, hp: 1, boss: 1 }
 };
+// What the pause menu lists of the night so far. A gift taken is kept as table, place and choice ('boon.1.0'), so its words may change.
+const GOT = { boon: BOONS, gift: GIFTS, voice: VOICES };
+const CHOSE = {
+  mercy: { devour: ['The penitent', 'You devoured him'], turn: ['The penitent', 'You gave him a sword'], spare: ['The penitent', 'You let him go'] },
+  cell: { ask: ['The anchoress', 'You asked what the saint says'], free: ['The anchoress', 'You broke her wall'], shut: ['The anchoress', 'You stopped up the slot'] }
+};
+const PICTURE = { auto: 'Automatic', sharp: 'Sharp', fast: 'Fast' }; // auto gives up quality when frames are slow, sharp never does, fast starts with little

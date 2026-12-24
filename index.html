@@ -15,11 +15,12 @@
 @font-face{font-family:Grenze;font-weight:400 600;font-display:swap;src:url(vendor/fonts/grenze.woff2) format("woff2")}
 @font-face{font-family:Grenze;font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/grenze-italic.woff2) format("woff2")}
 @font-face{font-family:"Grenze Gotisch";font-weight:500 700;font-display:swap;src:url(vendor/fonts/grenze-gotisch.woff2) format("woff2")}
-:root{color-scheme:dark;--ink:#eadfce;--dim:#b3a28f;--blood:#c3201b;--deep:#0b0708;--holy:#ffd98a;--panel:rgba(14,8,9,.9);--line:#5b3a30;
+:root{color-scheme:dark;--k:1; /* larger text: 1.2 */--ink:#eadfce;--dim:#b3a28f;--blood:#c3201b;--deep:#0b0708;--holy:#ffd98a;--panel:rgba(14,8,9,.9);--line:#5b3a30;
 /* the page is drawn under the camera and round the corners; these keep words and buttons clear of them */
 --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+html.large{--k:1.2}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:17px/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:calc(17px*var(--k))/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 h1,h2,h3{font-family:"Grenze Gotisch",Grenze,serif;font-weight:700;margin:0;line-height:1}
 p{margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
@@ -32,21 +33,23 @@ button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(22px + var(--st)) calc(max(18px,4vw) + var(--sr)) calc(20px + var(--sb)) calc(max(18px,4vw) + var(--sl));pointer-events:none;background:linear-gradient(#0b0708cc,#0b070800 30%,#0b070800 48%,#0b0708ee 78%)}
 #title h1{font-size:clamp(52px,10vw,104px);text-shadow:0 3px 24px #000}
-#title header p{max-width:32em;color:var(--dim);font-size:18px;margin-top:4px;text-shadow:0 1px 6px #000}
+#title header p{max-width:32em;color:var(--dim);font-size:calc(18px*var(--k));margin-top:4px;text-shadow:0 1px 6px #000}
+#gear{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));width:44px;height:44px;padding:9px;pointer-events:auto;background:#1a0c0ccc;border:1px solid var(--line)}
 #pick{pointer-events:auto;max-width:620px;width:100%}
 #pick nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:12px}
-#pick nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:6px 2px;color:var(--dim);font-size:18px}
+#pick nav button{background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:6px 2px;color:var(--dim);font-size:calc(18px*var(--k))}
 #pick nav button[aria-pressed=true]{color:var(--ink);border-color:var(--blood)}
 #pick h2{font-size:38px}#pick p{margin:4px 0 8px;min-height:4.2em}
-#pick small{display:block;font-size:15px;color:var(--dim);min-height:2.8em}
+#pick small{display:block;font-size:calc(15px*var(--k));color:var(--dim);min-height:2.8em}
 .go{background:var(--blood);border:0;min-height:54px;width:100%;font:700 27px "Grenze Gotisch",serif;margin-top:12px;color:#fff3e6;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
-#anew{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;color:var(--dim);font-size:18px;text-shadow:0 1px 6px #000}#anew:hover{color:var(--ink)}
+#anew{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;color:var(--dim);font-size:calc(18px*var(--k));text-shadow:0 1px 6px #000}#anew:hover{color:var(--ink)}
 .go:hover{background:#dd2b24}.go:disabled{background:#3a2522;color:var(--dim)}
 @media (min-width:800px){#pick p{min-height:2.8em}#pick small{min-height:1.4em}}
-@media (max-height:520px){#title{padding-block:calc(10px + var(--st)) calc(10px + var(--sb))}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:26px}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}#ways{display:flex;gap:8px;align-items:end}#ways .go{font-size:22px;white-space:nowrap;padding:0 12px}#anew{width:auto;flex:none;padding:0 4px;margin:0;font-size:16px}}
+@media (max-height:520px){html.large #title{--k:1}/* no room for more */#title{padding-block:calc(10px + var(--st)) calc(10px + var(--sb))}#title h1{font-size:44px}#title header p{display:none}#pick h2{font-size:calc(26px*var(--k))}#pick p{min-height:0}.go{margin-top:6px;min-height:44px}#pick{max-width:560px}#ways{display:flex;gap:8px;align-items:end}#ways .go{font-size:calc(22px*var(--k));white-space:nowrap;padding:0 12px}#anew{width:auto;flex:none;padding:0 4px;margin:0;font-size:calc(16px*var(--k))}}
 @media (min-aspect-ratio:1/1){#title{background:linear-gradient(90deg,#0b0708f2,#0b0708d0 34%,#0b070800 62%)}#title header,#pick{width:46%}}
 </style>
 <section id="title">
+  <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
   <header><h1>Nonserviam</h1><p>Compline, the last prayer of the day. Tonight you are what they are praying against.</p></header>
   <div id="pick"><nav id="tabs" aria-label="Choose your damned"></nav>
     <h2 id="pn">The damned</h2><p id="pd">Three have come to the cathedral doors. Choose which of them you are.</p><small id="ps"></small>
@@ -61,14 +64,14 @@ button:focus-visible{outline:2px solid var(--holy);outline-offset:3px}
 .bar{height:13px;background:#1b0f0e;border:1px solid var(--line);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#e23a2e,#8c100f);transition:transform .15s}
 #ml{height:9px}#ml i{background:linear-gradient(#d9c08a,#7d6233)}#xp{height:4px;border:0}#xp i{background:#b3a28f}
-#obj{font-size:16px;max-width:min(300px,62vw);text-shadow:0 1px 4px #000,0 0 2px #000}
-#sins{color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:0 10px}#sins span{white-space:nowrap}#sins i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:currentColor;vertical-align:middle}#sins .mortal{color:#ffb24a;text-shadow:0 0 8px #ff5a1c}#sins .mortal i{box-shadow:0 0 6px #ff5a1c}
+#obj{font-size:calc(16px*var(--k));max-width:min(300px,62vw);text-shadow:0 1px 4px #000,0 0 2px #000}
+#sins{color:var(--dim);font-size:calc(14px*var(--k));display:flex;flex-wrap:wrap;gap:0 10px}#sins span{white-space:nowrap}#sins i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:currentColor;vertical-align:middle}#sins .mortal{color:#ffb24a;text-shadow:0 0 8px #ff5a1c}#sins .mortal i{box-shadow:0 0 6px #ff5a1c}
 #top{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
 #top button{width:44px;height:44px;background:#1a0c0ccc;border:1px solid var(--line);padding:9px}
 svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #under{position:absolute;left:14px;right:14px;top:76px} /* one below the other, so a long list of sins moves the boss down */
 #boss{width:min(560px,100%);margin:10px auto 0;text-align:center}
-#boss h3{font-size:24px;line-height:1.25;padding-bottom:4px;color:var(--holy);text-shadow:0 1px 6px #000}#boss .bar i{background:linear-gradient(#fff0c4,#c98f2f)}
+#boss h3{font-size:calc(24px*var(--k));line-height:1.25;padding-bottom:4px;color:var(--holy);text-shadow:0 1px 6px #000}#boss .bar i{background:linear-gradient(#fff0c4,#c98f2f)}
 @media (min-width:800px){#under{display:contents}#obj{position:absolute;left:14px;top:76px}#boss{position:absolute;top:10px;left:340px;right:128px;width:auto;margin:0}}
 #acts{position:absolute;right:14px;bottom:22px;width:198px;height:190px}
 #acts button{position:absolute;pointer-events:auto;border-radius:50%;background:radial-gradient(circle at 40% 32%,#3a1715,#120809);border:2px solid var(--line);padding:15px;width:62px;height:62px;overflow:hidden;touch-action:none}
@@ -81,11 +84,11 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 #b1{right:104px;bottom:4px}#b2{right:84px;bottom:78px}#bD{right:10px;bottom:106px}
 #joy{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #eadfce44;background:#0004;display:none}
 #joy i{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#eadfce88}
-#use{position:absolute;left:50%;bottom:238px;transform:translateX(-50%);pointer-events:auto;background:var(--panel);border:1px solid var(--holy);color:var(--holy);min-height:46px;padding:6px 20px;font-size:18px;white-space:nowrap}
+#use{position:absolute;left:50%;bottom:238px;transform:translateX(-50%);pointer-events:auto;background:var(--panel);border:1px solid var(--holy);color:var(--holy);min-height:46px;padding:6px 20px;font-size:calc(18px*var(--k));white-space:nowrap}
 #say{position:absolute;left:0;right:0;top:25%;text-align:center;padding:0 20px;opacity:0;transition:opacity .5s;text-shadow:0 2px 10px #000,0 0 3px #000}
-#say h2{font-size:clamp(30px,4.6vw,48px)}#say p{font-style:italic;font-size:18px;max-width:30em;margin:6px auto 0}
+#say h2{font-size:clamp(30px,4.6vw,48px)}#say p{font-style:italic;font-size:calc(18px*var(--k));max-width:30em;margin:6px auto 0}
 #perf{position:fixed;left:calc(8px + var(--sl));top:calc(190px + var(--st));margin:0;padding:6px 8px;pointer-events:none;background:#000b;color:#bfe8c4;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-width:min(340px,60vw);z-index:5}
-.dn{position:absolute;left:0;top:0;font:700 21px "Grenze Gotisch",serif;text-shadow:0 1px 3px #000;will-change:transform;opacity:0}
+.dn{position:absolute;left:0;top:0;font:700 calc(21px*var(--k)) "Grenze Gotisch",serif;text-shadow:0 1px 3px #000;will-change:transform;opacity:0}
 </style>
 <div id="hud" hidden>
   <div id="nums"></div>
@@ -102,14 +105,28 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <pre id="perf" hidden></pre>
 
 <style>
-#dlg{position:fixed;inset:0;display:grid;place-items:center;background:#050203a8;padding:max(16px,var(--st)) max(16px,var(--sr)) max(16px,var(--sb)) max(16px,var(--sl))}
-#dlg>div{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--line);padding:22px 20px}
-#dlg h2{font-size:36px}#dlg p{margin:8px 0 14px;color:var(--dim)}
+#dlg,#set{position:fixed;inset:0;display:grid;place-items:center;background:#050203a8;padding:max(16px,var(--st)) max(16px,var(--sr)) max(16px,var(--sb)) max(16px,var(--sl))}
+#dlg>div,#set>div{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);border:1px solid var(--line);padding:22px 20px}
+#dlg h2,#set h2{font-size:36px}#dlg p{margin:8px 0 14px;color:var(--dim)}
 #opts{display:grid;gap:10px}#opts button{text-align:left;background:#241110;border:1px solid var(--line);padding:11px 14px;min-height:58px}
 #opts button:hover,#opts button:focus-visible{border-color:var(--holy);background:#37171a}
-#opts b{display:block;font:700 23px/1.1 "Grenze Gotisch",serif}#opts span{color:var(--dim);font-size:16px}
+#opts b{display:block;font:700 calc(23px*var(--k))/1.1 "Grenze Gotisch",serif}#opts span{color:var(--dim);font-size:calc(16px*var(--k))}
+#far{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}#far h3{font-size:calc(20px*var(--k))}#got{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:calc(16px*var(--k));color:var(--dim)}#got b{color:var(--ink);font-weight:600}#got b::after{content:"."}
+#set label,#set fieldset{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;border:0;border-bottom:1px solid #5b3a3066;margin:0;padding:4px 0}
+#set input{accent-color:var(--blood);margin:0}#set [type=range]{width:min(220px,50%);height:44px;touch-action:pan-y}#set [type=checkbox]{width:26px;height:26px;flex:none}
+#set :focus-visible{outline:2px solid var(--holy);outline-offset:3px}#set small{display:block;color:var(--dim);font-size:calc(15px*var(--k));line-height:1.25}
+#set fieldset{flex-wrap:wrap}#set legend{float:left;padding:0}#set fieldset div{display:flex}#set fieldset label{position:relative;min-height:44px;padding:4px 13px;border:1px solid var(--line);margin-left:-1px;background:#241110}#set fieldset input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#set fieldset label:has(:checked){background:#7c1815}#set fieldset label:has(:focus-visible){outline:2px solid var(--holy)}
+#done{margin-top:16px}
 </style>
-<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div></div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh" hidden><div><h2 id="dh"></h2><p id="dp"></p><div id="opts"></div><div id="far" hidden><h3>The night so far</h3><ul id="got"></ul></div></div></div>
+<div id="set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div><h2 id="sh">Settings</h2>
+  <label>Music<input type="range" name="music" min="0" max="10"></label>
+  <label>Effects<input type="range" name="sfx" min="0" max="10"></label>
+  <label>The screen shakes<input type="checkbox" name="shake"></label>
+  <label><span>Brighter warnings<small>Where a blow will land is drawn in white</small></span><input type="checkbox" name="bright"></label>
+  <label>Larger text<input type="checkbox" name="large"></label>
+  <fieldset><legend>Picture<small>Automatic gives up detail when the game is slow</small></legend><div><label>Automatic<input type="radio" name="picture" value="auto"></label><label>Sharp<input type="radio" name="picture" value="sharp"></label><label>Fast<input type="radio" name="picture" value="fast"></label></div></fieldset>
+  <button class="go" id="done">Done</button></div></div>
 
 <script src="vendor/three.min.js"></script>
 <script src="art.js"></script>

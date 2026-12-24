@@ -11,13 +11,16 @@ const IC = { sword: S('<path d="M20 3l-1 5-9 9-3-3 9-9zM5 12l7 7M8 16l-5 5"/>'),
 
 /* ================= engine ================= */
 const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Settings: one set for all characters, apart from the saves. What cannot be read falls back to its default, each on its own. */
+const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, picture: 'auto' };
+try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s?.v === SET_V) for (const k in SET) if (typeof SET[k] === 'number' ? Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10 : typeof SET[k] === 'boolean' ? typeof s[k] === 'boolean' : Object.hasOwn(PICTURE, s[k])) SET[k] = s[k]; } catch { }
 const R = new T3.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.info.autoReset = true;
 shared.uPS.value = new T3.Vector2(0, -.1); shared.uRes.value = new T3.Vector2(1, 1);
 const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(50, 1, .3, 400), post = new Post(R); scene.fog = new T3.FogExp2('#0b0d16', .024); scene.environment = reflections(R);
 const hemi = new T3.HemisphereLight('#7482a4', '#2c221c', 1.5), moon = new T3.DirectionalLight('#b4c6ee', 2.6); scene.add(hemi, moon, moon.target);
 moon.castShadow = true; moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 90 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .04;
 const W = buildWorld(scene), pool = Array.from({ length: touch ? 5 : 7 }, () => { const l = new T3.PointLight('#fff', 0, 17, 1.7); scene.add(l); return l; }), fxL = [0, 1].map(() => { const l = new T3.PointLight('#fff', 0, 14, 1.6); scene.add(l); l.k = 0; return l; }), selfL = new T3.PointLight('#ff6a3a', 9, 9, 1.5); scene.add(selfL);
-let scale = Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75), VW = 1, VH = 1;
+const full = () => Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75); let scale = full(), VW = 1, VH = 1;
 function resize() { VW = innerWidth; VH = innerHeight; R.setPixelRatio(scale); R.setSize(VW, VH, false); post.size(Math.max(8, VW * scale | 0), Math.max(8, VH * scale | 0)); cam.aspect = VW / VH; cam.fov = clamp(66 - (cam.aspect - .5) * 16, 46, 66); cam.updateProjectionMatrix(); const h = VH * scale / Math.tan(cam.fov * Math.PI / 360) / 2; for (const m of [W.flameMat, W.ash.material, ...parts.map(p => p.mat)]) m.uniforms.uH.value = h; }
 
 /* particles: 0 additive embers, 1 dark blood */
@@ -32,14 +35,15 @@ function stepParts(dt) { for (const p of parts) { for (let i = 0; i < p.N; i++) 
 
 /* ground marks, slashes, blood stains */
 const plane = new T3.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2);
-const MF = NOISE + `uniform float uTime,uK,uA,uKind;uniform vec3 uC;varying vec2 vU;void main(){vec2 p=vU*2.-1.;float r=length(p),v=0.;
+const MF = NOISE + `uniform float uTime,uK,uA,uKind,uBr;uniform vec3 uC;varying vec2 vU;void main(){vec2 p=vU*2.-1.;float r=length(p),v=0.,e=abs(r-.92);
  if(uKind<.5){v=smoothstep(.06,0.,abs(r-.95))*1.3+step(r,uK*.95)*.32*(.6+.4*fb(p*5.+uTime));}
  else if(uKind<1.5){v=(smoothstep(.12,0.,abs(abs(p.x)-.92))*1.1+step(1.-vU.y,uK)*.34)*step(abs(p.x),1.);}
  else if(uKind<2.5){v=smoothstep(.13,0.,abs(r-uK))*1.8+smoothstep(.35,0.,uK-r)*step(r,uK)*.5;}
  else {float n=fb(p*4.+vec2(uTime*.5,-uTime*.3));v=smoothstep(1.,.55,r)*n*n*1.3+smoothstep(.05,0.,abs(r-.93))+(step(abs(p.x),.025)*step(abs(p.y),.7)+step(abs(p.y-.3),.025)*step(abs(p.x),.35))*.9;}
- gl_FragColor=vec4(uC*v*uA*.55,1.);}`;
-const marks = Array.from({ length: 26 }, () => { const m = new T3.Mesh(plane, addShader(UVV, MF, { uK: { value: 0 }, uA: { value: 1 }, uKind: { value: 0 }, uC: { value: new T3.Color() } })); m.visible = false; m.renderOrder = 2; scene.add(m); return m; });
-function mark(x, z, o) { const m = marks.find(m => !m.visible) || marks[0]; m.visible = true; m.o = { t: 0, ...o }; m.position.set(x, .07 + rnd(.02), z); m.scale.set(o.w ?? o.r * 2, 1, o.l ?? o.r * 2); m.rotation.y = o.a || 0; const u = m.material.uniforms; u.uC.value.set(o.c || '#ffc860'); u.uKind.value = o.k || 0; u.uA.value = 1; u.uK.value = 0; return m; }
+ if(uBr>.5){if(uKind>1.5)e=abs(r-uK);else if(uKind>.5)e=abs(abs(p.x)-.88);} /* a brighter warning: white, half as strong again, on a dark edge */
+ gl_FragColor=vec4(mix(uC,vec3(1.),uBr)*v*uA*(.55+.275*uBr),smoothstep(.2,.1,e)*.8*uA*uBr);}`; // alpha darkens what is under it; at 0 the light is only added
+const marks = Array.from({ length: 26 }, () => { const m = new T3.Mesh(plane, addShader(UVV, MF, { uK: { value: 0 }, uA: { value: 1 }, uKind: { value: 0 }, uC: { value: new T3.Color() }, uBr: { value: 0 } }, { blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor })); m.visible = false; m.renderOrder = 2; scene.add(m); return m; });
+function mark(x, z, o) { const m = marks.find(m => !m.visible) || marks[0]; m.visible = true; m.o = { t: 0, ...o }; m.position.set(x, .07 + rnd(.02), z); m.scale.set(o.w ?? o.r * 2, 1, o.l ?? o.r * 2); m.rotation.y = o.a || 0; const u = m.material.uniforms; u.uC.value.set(o.c || '#ffc860'); u.uKind.value = o.k || 0; u.uBr.value = SET.bright && (o.warn ?? (o.k || 0) < 2) ? 1 : 0; /* rings and lanes warn; what spreads does only if it says so */ u.uA.value = 1; u.uK.value = 0; return m; }
 const slashG = new T3.RingGeometry(.35, 1, 28, 1, -1.35, 2.7); { const p = slashG.attributes.position, u = slashG.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, Math.atan2(p.getY(i), p.getX(i)) / 2.7 + .5, Math.hypot(p.getX(i), p.getY(i)) > .7 ? 1 : 0); }
 const slashes = Array.from({ length: 8 }, () => { const m = new T3.Mesh(slashG, addShader(UVV, 'uniform float uK;uniform vec3 uC;varying vec2 vU;void main(){float h=uK*1.7,a=smoothstep(h-.75,h,vU.x)*step(vU.x,h);gl_FragColor=vec4(uC*a*pow(clamp(vU.y,0.,1.),1.8)*2.2*smoothstep(1.,.55,uK),1.);}', { uK: { value: 0 }, uC: { value: new T3.Color() } })); m.visible = false; m.rotation.order = 'YXZ'; scene.add(m); return m; });
 function slash(x, z, dir, size, c, flip, y = 1.15, up) { const m = slashes.find(m => !m.visible) || slashes[0]; m.visible = true; m.t = 0; m.position.set(x, y, z); m.rotation.set(up ? 0 : -Math.PI / 2 + rnd(-.25, .25) * (size > 4 ? .1 : 1), up ? dir - Math.PI / 2 : dir - Math.PI / 2, 0); m.scale.set(size, flip ? -size : size, size); m.material.uniforms.uC.value.set(c); }
@@ -48,26 +52,30 @@ const stains = Array.from({ length: 40 }, () => { const m = new T3.Mesh(plane, n
 const stain = (x, z, s, c = '#2c0305') => { const m = stains[sti++ % 40]; m.visible = true; m.position.set(x, .045 + (sti % 40) * .0006, z); m.scale.set(s, 1, s); m.rotation.y = rnd(6); m.material.color.set(c); };
 
 /* ================= sound: everything synthesised ================= */
-let AC, bus, wet, muted = false, mus = { t: 0, i: 0 };
+let AC, bus, wet, chan, out, muted = false, mus = { t: 0, i: 0 };
 function audio() {
   if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   bus = AC.createGain(); bus.gain.value = muted ? 0 : .5; const cp = AC.createDynamicsCompressor(); bus.connect(cp).connect(AC.destination); const L = AC.sampleRate * 3.4, ir = AC.createBuffer(2, L, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / L) ** 3.2; }
   wet = AC.createConvolver(); wet.buffer = ir; const w = AC.createGain(); w.gain.value = .55; wet.connect(w).connect(bus);
+  chan = { music: channel(), sfx: channel() }; out = chan.sfx; volumes();
 }
-function tone(f, t, d, v, type = 'sine', o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.at ?? .005)); g.gain.exponentialRampToValueAtTime(.0001, t + d); a.connect(g); g.connect(bus); if (o.w !== 0) g.connect(wet); a.start(t); a.stop(t + d + .05); }
-function hiss(t, d, v, f, q = 1, to) { const n = AC.createBufferSource(), L = AC.sampleRate * d | 0, b = AC.createBuffer(1, Math.max(1, L), AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < L; i++) x[i] = Math.random() * 2 - 1; n.buffer = b; const F = AC.createBiquadFilter(), g = AC.createGain(); F.type = 'bandpass'; F.frequency.setValueAtTime(f, t); if (to) F.frequency.exponentialRampToValueAtTime(to, t + d); F.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(F).connect(g); g.connect(bus); g.connect(wet); n.start(t); }
+function channel() { const dry = AC.createGain(), hall = AC.createGain(); dry.connect(bus); hall.connect(wet); return { dry, hall }; } // two for the two volumes; `out` is where a sound goes now
+function volumes() { if (AC) for (const k in chan) chan[k].dry.gain.value = chan[k].hall.gain.value = (SET[k] / 10) ** 2; } // squared, as the ear hears it
+function tone(f, t, d, v, type = 'sine', o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.at ?? .005)); g.gain.exponentialRampToValueAtTime(.0001, t + d); a.connect(g); g.connect(out.dry); if (o.w !== 0) g.connect(out.hall); a.start(t); a.stop(t + d + .05); }
+function hiss(t, d, v, f, q = 1, to) { const n = AC.createBufferSource(), L = AC.sampleRate * d | 0, b = AC.createBuffer(1, Math.max(1, L), AC.sampleRate), x = b.getChannelData(0); for (let i = 0; i < L; i++) x[i] = Math.random() * 2 - 1; n.buffer = b; const F = AC.createBiquadFilter(), g = AC.createGain(); F.type = 'bandpass'; F.frequency.setValueAtTime(f, t); if (to) F.frequency.exponentialRampToValueAtTime(to, t + d); F.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(F).connect(g); g.connect(out.dry); g.connect(out.hall); n.start(t); }
 function sfx(k) {
   if (!AC || muted) return; const t = AC.currentTime;
   ({ swing: () => hiss(t, .18, .22, 900, 1.5, 300), hit: () => { hiss(t, .1, .5, 420, .8); tone(130, t, .14, .35, 'triangle', { to: 50 }); }, bolt: () => { tone(420, t, .25, .1, 'sawtooth', { to: 130 }); hiss(t, .2, .12, 1800, 2, 500); }, holy: () => { tone(880, t, .5, .06); tone(1320, t, .6, .04); }, fire: () => { hiss(t, .9, .7, 300, .6, 90); tone(70, t, .7, .5, 'sine', { to: 30 }); }, hurt: () => { tone(180, t, .22, .25, 'sawtooth', { to: 70 }); hiss(t, .15, .35, 300); }, die: () => { tone(260, t, .6, .1, 'sawtooth', { to: 60 }); hiss(t, .6, .3, 700, 1, 150); }, dash: () => hiss(t, .3, .3, 300, 1, 1400), bats: () => { for (let i = 0; i < 7; i++) tone(2200 + rnd(900), t + i * .05, .06, .04, 'square', { to: 3200 }); }, lvl: () => [146, 174, 220, 293].forEach((f, i) => tone(f, t + i * .09, 1.4, .13, 'triangle')), bell: () => [1, 2, 2.4, 3, 4.5, 5.3].forEach((m, i) => tone(73.4 * m, t, 5.5 / (1 + i * .5), .42 / (1 + i), 'sine')), boom: () => { hiss(t, 1.4, .9, 140, .6, 50); tone(55, t, 1.3, .7, 'sine', { to: 24 }); } })[k]?.();
 }
-function music() { // slow organ in D minor; a drum joins for the seraph
+function music() { if (!AC) return; out = chan.music; try { organ(); } finally { out = chan.sfx; } }
+function organ() { // slow organ in D minor; a drum joins for the seraph
   if (!AC || muted || AC.state !== 'running') return; const t = AC.currentTime; if (t < mus.t - .4) return; const b = !!G.boss, d = b ? 2.7 : 5.4, s = Math.max(t + .05, mus.t); mus.t = s + d; const c = ACT[G.act].chords[mus.i++ % 8]; if (!b) ACT[G.act].sounds?.(A, s, d);
-  c.forEach((f, i) => { for (const [m, v] of [[1, 1], [2, .5], [3, .16], [4, .22]]) { const o = AC.createOscillator(), g = AC.createGain(), a = (b ? .052 : .036) * v * (i ? .8 : 1.7); o.type = m > 2 ? 'sine' : 'triangle'; o.frequency.value = f * m * (1 + rnd(-.0015, .0015)); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(a, s + (b ? .15 : .9)); g.gain.setValueAtTime(a, s + d * .8); g.gain.linearRampToValueAtTime(.0001, s + d * 1.12); o.connect(g); g.connect(bus); g.connect(wet); o.start(s); o.stop(s + d * 1.2); } });
+  c.forEach((f, i) => { for (const [m, v] of [[1, 1], [2, .5], [3, .16], [4, .22]]) { const o = AC.createOscillator(), g = AC.createGain(), a = (b ? .052 : .036) * v * (i ? .8 : 1.7); o.type = m > 2 ? 'sine' : 'triangle'; o.frequency.value = f * m * (1 + rnd(-.0015, .0015)); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(a, s + (b ? .15 : .9)); g.gain.setValueAtTime(a, s + d * .8); g.gain.linearRampToValueAtTime(.0001, s + d * 1.12); o.connect(g); g.connect(out.dry); g.connect(out.hall); o.start(s); o.stop(s + d * 1.2); } });
   if (b) for (let i = 0; i < 8; i++) if (i % 4 !== 3) tone(i % 4 ? 62 : 82, s + i * d / 8, .3, i % 4 ? .28 : .5, 'sine', { to: 34 }); if (!b) { const k = c[2 + (mus.i % 3)] * 2; tone(k, s + d * .5, 2.2, .035, 'sine', { at: .3 }); }
 }
 
 /* ================= state ================= */
-const G = { mode: 'title', act: 1, next: 0, cell: '', falls: 0, diff: 'compline', over: false, gz: 0, flash: 0, t: 0, sel: 0, ents: [], shots: [], zones: [], packs: [], timers: [], paused: false, shake: 0, stop: 0, sin: 0, hurt: 0, fade: 1, yaw: 0, altars: 0, boss: null, kills: 0, mercy: '' }, inp = { x: 0, y: 0, mx: 0, my: 0, mouse: false, atk: false, keys: {} }; let P = null, eid = 0;
+const G = { mode: 'title', act: 1, next: 0, cell: '', falls: 0, diff: 'compline', over: false, gz: 0, flash: 0, t: 0, sel: 0, ents: [], shots: [], zones: [], packs: [], timers: [], paused: false, shake: 0, stop: 0, sin: 0, hurt: 0, fade: 1, yaw: 0, altars: 0, boss: null, kills: 0, mercy: '', took: [] }, inp = { x: 0, y: 0, mx: 0, my: 0, mouse: false, atk: false, keys: {} }; let P = null, eid = 0;
 const after = (t, f) => G.timers.push({ t, f }), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ang = (a, b) => Math.atan2(b.x - a.x, b.z - a.z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const inRoom = (x, z, pad = 0) => { for (const k in ROOMS) { if (ACT[G.act].locked(A, k)) continue; const r = ROOMS[k]; if (x > r[0] - pad && x < r[1] + pad && z > r[2] - pad && z < r[3] + pad) return true; } return false; };
 function move(e, dx, dz) {
@@ -187,10 +195,21 @@ function wheel(e, dt, sl, tg, d, a) { // rolls down a marked line, or opens its 
 
 /* ================= story ================= */
 let sayT = 0; function say(h, p = '', t = 3.4) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.style.opacity = 1; sayT = t; }
-function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('dlg').hidden = false; G.dlgAt = performance.now(); if (!touch) $('opts').firstChild.focus({ preventScroll: true }); }
+function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; f(); hud(); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; G.dlgAt = performance.now(); if (!touch) $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
-  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ...(easier() ? [[`Lower to ${DIFF[easier()].name}`, DIFF[easier()].d, lower]] : []), ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true;
+  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ...(easier() ? [[`Lower to ${DIFF[easier()].name}`, DIFF[easier()].d, lower]] : []), ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
 }
+function soFar() { // under the pause menu: what was taken and what was chosen tonight
+  const l = [...G.took.map(t => { const [k, i, n] = t.split('.'); return GOT[k]?.[i]?.o[n]; }), ...Object.keys(CHOSE).map(k => CHOSE[k][G[k]])].filter(Boolean); $('far').hidden = !l.length;
+  $('got').replaceChildren(...l.map(([a, b]) => { const x = document.createElement('li'), q = document.createElement('b'); q.textContent = a; x.append(q, ' ' + b); return x; }));
+}
+function settings() { G.paused = true; for (const k in SET) { const f = $('set').querySelectorAll(`[name=${k}]`); for (const x of f) x.type === 'radio' ? x.checked = x.value === SET[k] : x.type === 'checkbox' ? x.checked = SET[k] : x.value = SET[k]; } $('set').hidden = false; $('set').firstElementChild.scrollTop = 0; if (!touch) $('done').focus({ preventScroll: true }); }
+function settled() { $('set').hidden = true; G.paused = false; if (G.mode === 'title') { if (!touch) $('gear').focus(); } else pause(); } // back to where it was opened
+function change(k, v) { SET[k] = v; try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large') large(); volumes(); }
+const large = () => document.documentElement.classList.toggle('large', SET.large);
+function picture() { const fast = SET.picture === 'fast'; scale = fast ? Math.min(1, full()) : full(); post.lite = fast; moon.castShadow = true; frames = slow = long = 0; resize(); }
+$('set').addEventListener('input', e => { const x = e.target; change(x.name, x.type === 'checkbox' ? x.checked : x.type === 'radio' ? x.value : +x.value); }); // `change` is not asked for volumes while dragging
+$('set').addEventListener('change', e => { if (e.target.name === 'sfx') { audio(); AC?.resume(); sfx('hit'); } }); $('done').onclick = settled; $('gear').onclick = () => { if (!begin.disabled) settings(); };
 const easier = () => { const all = Object.keys(DIFF); return all[all.indexOf(G.diff) - 1]; };
 function lower() { // from the pause menu; Esc still takes the first choice
   const to = easier(), { name } = DIFF[to]; dialog(`Lower to ${name}?`, 'It cannot be raised again until a new night begins.', [[`Stay with ${DIFF[G.diff].name}`, 'Back to the night', () => { G.resting = false; }], [`Lower to ${name}`, DIFF[to].d, () => { G.resting = false; ease(to); say(name, 'They hurt you less, and fall sooner.'); }]]);
@@ -227,16 +246,16 @@ const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'l
 const diffOf = s => Object.hasOwn(DIFF, s.diff) ? s.diff : 'compline'; // older saves have none
 function save() {
   G.dirty = false; if (!P || G.over || (G.mode !== 'play' && G.mode !== 'dead' && !G.next)) return; const b = G.brother, act = G.next || G.act; // once a boss is dead the save already stands in the next act
-  const s = { v: SAVE_V, act, at: Date.now(), p: Object.fromEntries(KEEP.map(k => [k, P[k]])), sins: P.sins, cp: G.next ? ACTS[act] : G.cp, kills: G.kills, falls: G.next ? 0 : G.falls, diff: G.diff, mercy: G.mercy, servant: G.mercy === 'turn' && !!b && !b.dead, alive: G.next ? PACKS.flatMap((p, i) => p.act === act ? p.u.map((_, k) => i + '.' + k) : []) : G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) };
+  const s = { v: SAVE_V, act, at: Date.now(), p: Object.fromEntries(KEEP.map(k => [k, P[k]])), sins: P.sins, cp: G.next ? ACTS[act] : G.cp, kills: G.kills, falls: G.next ? 0 : G.falls, diff: G.diff, took: G.took, mercy: G.mercy, servant: G.mercy === 'turn' && !!b && !b.dead, alive: G.next ? PACKS.flatMap((p, i) => p.act === act ? p.u.map((_, k) => i + '.' + k) : []) : G.ents.filter(e => e.slot && !e.dead).map(e => e.slot) };
   for (const n in ACT) Object.assign(s, ACT[n].save?.(A)); // every act, not only the live one: what was done there still counts
   try { localStorage.setItem(saveKey(CL.findIndex(c => c.id === P.cls)), JSON.stringify(s)); } catch (e) { console.warn('Progress not saved:', e); }
 }
 function load(i) { // a save that is damaged or from another version counts as none
-  try { const s = JSON.parse(localStorage.getItem(saveKey(i))); s.p = { ...KEEP_DEF, ...s.p }; return s.v === SAVE_V && [...KEEP.map(k => s.p[k]), s.at, s.cp.x, s.cp.z, s.kills, s.falls ?? 0].every(Number.isFinite) && Object.values(s.sins).every(Number.isFinite) && Array.isArray(s.snuffed) && Array.isArray(s.alive) && ACTS[s.act ?? 1] && Array.isArray(s.open ?? []) && Array.isArray(s.hymns ?? []) ? s : null; } catch { return null; }
+  try { const s = JSON.parse(localStorage.getItem(saveKey(i))); s.p = { ...KEEP_DEF, ...s.p }; return s.v === SAVE_V && [...KEEP.map(k => s.p[k]), s.at, s.cp.x, s.cp.z, s.kills, s.falls ?? 0].every(Number.isFinite) && Object.values(s.sins).every(Number.isFinite) && Array.isArray(s.snuffed) && Array.isArray(s.alive) && ACTS[s.act ?? 1] && Array.isArray(s.open ?? []) && Array.isArray(s.hymns ?? []) && Array.isArray(s.took ?? []) ? s : null; } catch { return null; }
 }
 function wipe(i) { try { localStorage.removeItem(saveKey(i)); } catch { } }
 function restore(s) { // after makePlayer, before anyone is spawned
-  for (const k of KEEP) P[k] = s.p[k]; P.hp = P.max; P.sins = { ...s.sins }; Object.assign(G, { kills: s.kills, falls: s.falls ?? 0, diff: diffOf(s), mercy: s.mercy }); setAct(s.act ?? 1); // saves from before the undercroft have no act
+  for (const k of KEEP) P[k] = s.p[k]; P.hp = P.max; P.sins = { ...s.sins }; Object.assign(G, { kills: s.kills, falls: s.falls ?? 0, diff: diffOf(s), took: (s.took ?? []).filter(t => typeof t === 'string'), mercy: s.mercy }); setAct(s.act ?? 1); // saves from before the undercroft have no act
   if (G.act > 1) { G.cp = { ...ACTS[G.act] }; P.x = G.cp.x; P.z = G.cp.z; }
   for (const n in ACT) ACT[n].restore?.(A, s);
   if (inRoom(s.cp.x, s.cp.z)) { G.cp = { x: s.cp.x, z: s.cp.z }; P.x = G.cp.x; P.z = G.cp.z; } P.inv = 2; for (let k = 0; k < P.picks; k++) after(1.5, sinPick);
@@ -252,7 +271,7 @@ const night = () => dialog('How dark is the night?', 'You can lower it later, fr
 begin.onclick = () => { const s = load(G.sel); s ? enter(s) : night(); };
 $('anew').onclick = () => dialog('Begin again?', `The night ${CL[G.sel].name} has already lived through will be lost.`, [['Keep it', 'Go back', () => { }], ['Begin again', 'Start over at level 1', night]]);
 function play(i, s = null, diff = 'compline') {
-  reseed();   showcase(false); setAct(1); makePlayer(i); G.diff = diff; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
+  reseed();   showcase(false); setAct(1); makePlayer(i); G.diff = diff; G.took = []; if (s) restore(s); G.mode = 'play'; G.packs = PACKS.map(() => false); fill(s);
   ACT[G.act].enter?.(A, s); if (s?.servant) arm(G.brother = spawn('zealot', P.x, P.z, 0, { neutral: true }));
   ['bA', 'b1', 'b2'].forEach((k, n) => $(k).innerHTML = IC[CL[i].icons[n]] + `<u></u><kbd>${['J or click', 'Q', 'E'][n]}</kbd>`); $('b1').setAttribute('aria-label', P.n[0]); $('b2').setAttribute('aria-label', P.n[1]); $('title').hidden = true; $('hud').hidden = false; document.body.classList.toggle('keys', !touch); sfx('bell'); say(s ? DOORS[G.act]?.say[0] || 'The bell still rings' : 'The bell for Compline', touch ? 'Drag on the left to walk. Hold the red button to strike.' : 'WASD to walk, J or click to strike, Q and E for rites, Space to dash, F to act, Esc to pause.', 5); camSnap();
 }
@@ -266,7 +285,7 @@ const up = e => { if (e.pointerId === J.id) joyEnd(); if (e.pointerId === D.id) 
 const live = () => G.mode === 'play' && !G.paused && !G.intro;
 $('bA').addEventListener('pointerdown', e => { inp.atkB = true; try { e.target.setPointerCapture(e.pointerId); } catch {} }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) $('bA').addEventListener(k, () => inp.atkB = false);
 $('b1').addEventListener('pointerdown', () => live() && rite(0)); $('b2').addEventListener('pointerdown', () => live() && rite(1)); $('bD').addEventListener('pointerdown', () => live() && dash()); let U = null; $('use').onclick = () => live() && U?.f?.();
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((k === 'escape' || k === 'p') && !e.repeat) return G.resting ? unpause() : pause(); if (G.mode === 'title' || G.paused || e.ctrlKey || e.metaKey || e.altKey) return; if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; inp.keys[k] = true; if (!live()) return; if (k === 'j') inp.keyAim = true; /* aim at the nearest, not at the resting pointer */ if (k === ' ' || k === 'shift') dash(); if (k === 'q' || k === '1') rite(0); if (k === 'e' || k === '2') rite(1); if (k === 'f' || k === 'enter') U?.f?.(); if (k === 'm') $('snd').click(); }); addEventListener('keyup', e => inp.keys[e.key.toLowerCase()] = false); addEventListener('blur', () => { inp.keys = {}; inp.atk = inp.atkB = false; joyEnd(); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((k === 'escape' || k === 'p') && !e.repeat) return !$('set').hidden ? settled() : G.resting ? unpause() : pause(); if (G.mode === 'title' || G.paused || e.ctrlKey || e.metaKey || e.altKey) return; if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault(); if (e.repeat) return; inp.keys[k] = true; if (!live()) return; if (k === 'j') inp.keyAim = true; /* aim at the nearest, not at the resting pointer */ if (k === ' ' || k === 'shift') dash(); if (k === 'q' || k === '1') rite(0); if (k === 'e' || k === '2') rite(1); if (k === 'f' || k === 'enter') U?.f?.(); if (k === 'm') $('snd').click(); }); addEventListener('keyup', e => inp.keys[e.key.toLowerCase()] = false); addEventListener('blur', () => { inp.keys = {}; inp.atk = inp.atkB = false; joyEnd(); });
 $('stop').onclick = e => { e.currentTarget.blur(); pause(); };
 $('snd').onclick = e => { muted = !muted; $('wav').style.display = muted ? 'none' : ''; if (bus) bus.gain.value = muted ? 0 : .5; e.currentTarget.blur(); }; document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
 
@@ -314,7 +333,7 @@ function visuals(dt) {
   if (G.mode === 'title') { const off = por ? 0 : -1.55, z = por ? 35.2 : 33.6; tv.set(off + Math.sin(tt * .2) * .25, 1.2, z); camP.lerp(tv, snap ? 1 : Math.min(1, dt * 3)); tv.set(off, por ? .95 : 1.75, 27); camT.lerp(tv, snap ? 1 : Math.min(1, dt * 3)); }
   else if (G.mode === 'won' || (G.intro && G.boss)) { const b = G.boss; tv.set(b.x + Math.sin(tt * .25) * 3, 3, b.z + 9); camP.lerp(tv, Math.min(1, dt * 1.8)); tv.set(b.x, 3.6, b.z); camT.lerp(tv, Math.min(1, dt * 2.6)); }
   else { const D = por ? 10.4 : 10.8, h = por ? 6.2 : 6; tv.set(P.x + Math.sin(G.yaw) * D, h, P.z + Math.cos(G.yaw) * D); camP.lerp(tv, snap ? 1 : Math.min(1, dt * 6)); tv.set(P.x - Math.sin(G.yaw) * 2.2, por ? 1.1 : 1.5, P.z - Math.cos(G.yaw) * 2.2); camT.lerp(tv, snap ? 1 : Math.min(1, dt * 7)); } snap = false;
-  G.shake = Math.max(0, G.shake - dt * 1.6); const sh = calm ? 0 : G.shake * G.shake * .7; cam.position.copy(camP); cam.position.x += rnd(-sh, sh); cam.position.y += rnd(-sh, sh); cam.lookAt(camT);
+  G.shake = Math.max(0, G.shake - dt * 1.6); const sh = !SET.shake ? 0 : G.shake * G.shake * .7; cam.position.copy(camP); cam.position.x += rnd(-sh, sh); cam.position.y += rnd(-sh, sh); cam.lookAt(camT);
   const f = P || { x: 0, z: 27 }; if (P) { cam.updateMatrixWorld(); pv.set(P.x, 1.1, P.z).applyMatrix4(cam.matrixWorldInverse); shared.uPD.value = -pv.z; pv.applyMatrix4(cam.projectionMatrix); shared.uPS.value.set(pv.x, pv.y); }
   ACT[G.act].visuals?.(A, dt, tt);
   const L = ACT[G.act].look, now = v => typeof v === 'function' ? v(A, f) : v, mix = (c, [a, b, k]) => c.set(a).lerp(tc.set(b), G.sin * k); // colours turn from the first to the second as the act is won
@@ -350,12 +369,12 @@ function measure(raw, cpu) { // ?perf in the address: once a second, what a fram
 let last = 0, slow = 0, long = 0, frames = 0, hold = false;
 /* Lowers quality when frames are slow. One frame over .2 s is a hitch and is left out; when they outnumber the others by eight, the device is that slow. */
 function pace(raw) {
-  if (!raw || raw >= 8) return; /* longer is loading or a hidden page */ if (raw < .2) { frames++; slow += raw; long = Math.max(0, long - 1); } else long++;
+  if (SET.picture === 'sharp' || !raw || raw >= 8) return; /* longer is loading or a hidden page */ if (raw < .2) { frames++; slow += raw; long = Math.max(0, long - 1); } else long++;
   if (frames < 50 && long < 8) return; const a = long < 8 ? slow / frames : 1; frames = slow = long = 0;
   if (a > .026 && scale > .7) { scale = Math.max(.7, scale * .85); if (scale < 1.05) post.lite = true; if (scale < .8) moon.castShadow = false; resize(); }
 }
 function loop(now) { requestAnimationFrame(loop); if (hold) return; const raw = last ? (now - last) / 1000 : 0; last = now; const dt = Math.min(.05, raw || .016); const c0 = perf && performance.now(); if (perf) R.info.reset(); tick(dt); post.render(scene, cam); if (perf) measure(raw, performance.now() - c0); music(); pace(raw); }
-addEventListener('resize', resize); resize(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
-window.__c = { A, G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing: () => gazing(A), shaded: q => shaded(A, q), GAZE, pace, quality: () => ({ scale, lite: !!post.lite, shadows: moon.castShadow }), KEEP, KEEP_DEF, info: () => R.info, CL };
+addEventListener('resize', resize); large(); picture(); showcase(true); { const at = CL.map((c, i) => load(i)?.at || 0); choose(at.indexOf(Math.max(...at))); } setAct(1); requestAnimationFrame(loop);
+window.__c = { A, G, inp, W, get P() { return P; }, tick, play, load, save, rite, dash, attack, step: (n, d = 1 / 30) => { for (let i = 0; i < n; i++) tick(d); }, draw: () => post.render(scene, cam), hold: v => hold = v, snap: camSnap, mk: spawn, look: (x, y, z, a, b, c) => { cam.position.set(x, y, z); cam.lookAt(a, b, c); }, usable, descend, hurt, inLine, gazing: () => gazing(A), shaded: q => shaded(A, q), GAZE, pace, quality: () => ({ scale, lite: !!post.lite, shadows: moon.castShadow }), KEEP, KEEP_DEF, SET, sound: () => ({ AC, chan, audio, music, sfx }), info: () => R.info, CL };
 }
 }

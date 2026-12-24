@@ -2,7 +2,7 @@
 
 In order. Each task fits one building session. Every phase ends with a game that can be published. No dates: none are known.
 
-Phase 0, phase 1 and tasks 2.1 and 2.2 are built. Next is task 2.3.
+Phase 0, phase 1 and tasks 2.1 to 2.3 are built. Next is task 2.4.
 
 ## Phase 0: Solid ground
 
@@ -63,7 +63,7 @@ Phase 0, phase 1 and tasks 2.1 and 2.2 are built. Next is task 2.3.
 | --- | --- | --- |
 | 2.1 | Caps, the level curve, mortal sins, pips. Built | DESIGN, Combat, Growth |
 | 2.2 | Difficulty: Vespers and Compline. Built | DESIGN, Difficulty |
-| 2.3 | Settings, two volumes, pause menu | DESIGN, Screen; T8 |
+| 2.3 | Settings, two volumes, pause menu. Built; the left hand comes with 2.4 | DESIGN, Screen; T8 |
 | 2.4 | Gamepad, left hand | DESIGN, Controls |
 | 2.5 | Teaching lines | level 1 |
 | 2.6 | Quality can rise again; fixes from the phone measurement | T9 |
@@ -163,7 +163,7 @@ Phase 0, phase 1 and tasks 2.1 and 2.2 are built. Next is task 2.3.
 | Task | What |
 | --- | --- |
 | 8.1 | Phone check of all seven acts with `?perf`; fixes in the order of T9 |
-| 8.2 | Accessibility: contrast, larger text, brighter warnings, screen names of controls |
+| 8.2 | Accessibility: contrast, screen names of controls, how long text stays; larger text and brighter warnings are built (2.3), check them in the new acts |
 | 8.3 | Text pass over every line; page description, manifest, README |
 | 8.4 | Install and update test from the last published version, with a save in progress |
 

@@ -21,14 +21,14 @@ with browser() as b:
     q.click('#begin'); ok('a new night asks, the usual one first', q.inner_text('#dh') == 'How dark is the night?' and names() == ['Compline', 'Vespers', 'Not yet'], names())
     pick(3); ok('"Not yet" goes back to the title', q.is_visible('#title') and pg2.js('__c.G.mode') == 'title' and q.is_hidden('#dlg'))
     q.click('#begin'); pick(2); ok('vespers begins', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers')
-    q.click('#stop'); ok('there is nothing lower', names() == ['Go on', 'Leave'] and 'This is Vespers' in q.inner_text('#dp'), names()); pick(2); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Vespers', q.inner_text('#begin'))
-    q.click('#begin'); ok('continuing does not ask, and keeps it', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers'); q.click('#stop'); pick(2)
+    q.click('#stop'); ok('there is nothing lower', names() == ['Go on', 'Settings', 'Leave'] and 'This is Vespers' in q.inner_text('#dp'), names()); pick(3); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Vespers', q.inner_text('#begin'))
+    q.click('#begin'); ok('continuing does not ask, and keeps it', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers'); q.click('#stop'); pick(3)
     q.click('#anew'); pick(2); pick(3); ok('changing your mind keeps the save', pg2.js("() => !!__c.load(0) || !!__c.load(1) || !!__c.load(2)")); q.click('#anew'); pick(2); pick(1); ok('a new night may be darker', pg2.js("() => [__c.G.mode, __c.G.diff, __c.P.lvl].join()") == 'play,compline,1')
 
     # the pause menu
-    q.click('#stop'); ok('the pause menu offers it', names() == ['Go on', 'Lower to Vespers', 'Leave'], names()); pick(2); ok('and asks again', q.inner_text('#dh') == 'Lower to Vespers?' and names() == ['Stay with Compline', 'Lower to Vespers'], names())
+    q.click('#stop'); ok('the pause menu offers it', names() == ['Go on', 'Settings', 'Lower to Vespers', 'Leave'], names()); pick(3); ok('and asks again', q.inner_text('#dh') == 'Lower to Vespers?' and names() == ['Stay with Compline', 'Lower to Vespers'], names())
     q.keyboard.press('Escape'); ok('Esc changes nothing', pg2.js("() => [__c.G.diff, __c.G.paused].join()") == 'compline,false')
-    before = pg2.js("() => { const e = __c.G.ents.find(e => e.side); e.hp = e.max / 2; e.awake = false; return [e.max, __c.G.ents.filter(e => e.side).length]; }"); q.click('#stop'); pick(2); pick(2)
+    before = pg2.js("() => { const e = __c.G.ents.find(e => e.side); e.hp = e.max / 2; e.awake = false; return [e.max, __c.G.ents.filter(e => e.side).length]; }"); q.click('#stop'); pick(3); pick(2)
     r = pg2.js("() => { const e = __c.G.ents.find(e => e.side); return [e.max, e.hp / e.max, __c.G.diff, __c.G.paused, __c.load(__c.G.sel) && (__c.save(), __c.load(__c.G.sel).diff)]; }"); ok('lowered: the living keep their share of life, and it is saved', abs(r[0] - before[0] * .85) < 1e-6 and abs(r[1] - .5) < 1e-6 and r[2:] == ['vespers', False, 'vespers'], (before, r))
     pg2.no_errors(); q.close()
 

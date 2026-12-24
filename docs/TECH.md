@@ -103,6 +103,7 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 | `told` | `{}` | all new choices, by name |
 | `vows` | `[0, 0]` | vows |
 | `diff` | `'compline'` | difficulty |
+| `took` | `[]` | gifts taken, as `'boon.1.0'`: table, place, choice; built. A night from before it lists only its choices |
 | `pen` | `[]` | penances |
 | `chair` | 0 | 1 while the chair dialog waits |
 | `st` | `{}` | one object per new act, from `ACT[n].save` |
@@ -141,6 +142,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
+| `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | Bot limit | 1,500 s of game time today for three acts; raise to 4,000 |
 | CI | in `pages.yml` add each new script to the matrix. Split `play.py` by `character` and `from act`, so that no job plays all seven acts |
 
@@ -163,6 +165,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 - Gamepad: poll `navigator.getGamepads()` at the top of `update` and in dialogs; write to the same `inp` fields.
 - Sound: `bus` splits into `musicBus` and `sfxBus`. `music` uses the first, `sfx` the second.
 - Settings dialog: own markup in `index.html`, opened from the title and from pause.
+
+**Built (2.3):** `SET`, `settings()`, `settled()`, `change(k, v)`, `picture()` and `soFar()` in `game.js`, `#set` in `index.html`, `PICTURE`, `GOT` and `CHOSE` in `data.js`. The buses are `chan.music` and `chan.sfx`, each with a dry way and one to the hall; dripping water in Act II counts as music. The volumes run from 0 to 10, 10 is as loud as before, and they act squared. A value that cannot be read falls back alone. Shaking starts off where the device asks for less motion. Picture: sharp never gives up quality. Larger text leaves the title as it is on screens under 520 px high. The mute button is not kept, as before. `left` and `tips` are added by 2.4 and 2.5, vows to the list with the vows. `test/settings.py` covers it; the sounds are measured there, nobody has listened to them.
 
 ## T9. Performance
 

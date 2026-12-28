@@ -173,6 +173,7 @@ ACT[1] = {
   chords: [[73.42, 146.83, 220, 293.66, 349.23], [58.27, 146.83, 233.08, 293.66, 466.16], [49, 146.83, 196, 233.08, 392], [55, 138.59, 220, 277.18, 329.63], [73.42, 174.61, 220, 293.66, 440], [51.91, 155.56, 207.65, 311.13, 415.3], [49, 155.56, 196, 233.08, 311.13], [55, 164.81, 207.65, 277.18, 329.63]], // D minor
   locked: ({ W }, k) => k === 'porch' && !W.doorOpen || k === 'sanct' && !W.sealOpen,
   enter(A, s) { if (s?.mercy) return; const b = A.spawn('zealot', -8.6, -18, 0, { neutral: true }); b.dir = .6; A.G.brother = b; },
+  signs: ({ W }) => W.altars.map(({ x, z, on, name }) => ({ x, z, on, name: name || 'Altar' })),
   objective(A) { const { G, W, P, dist } = A;
     if (!W.doorOpen) return ['Put out the pilgrims’ light', W.altars[0]]; if (!W.sealOpen) { const l = W.altars.filter(a => a.on).sort((a, b) => dist(P, a) - dist(P, b)); return [`Put out the altar lights in the transept, ${G.altars - 1} of 2`, P.z > 4 ? { x: 0, z: 0 } : P.z > -34 && l[0] ? { x: 0, z: -40 } : l[0]]; } if (G.boss) return ['Kill the seraph', G.boss]; return ['Go up to the sanctuary', { x: 0, z: -58 }]; },
   usable(A) { const { G, W, P, dist, guard } = A;

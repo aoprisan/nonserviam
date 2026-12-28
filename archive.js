@@ -96,6 +96,7 @@ ACT[4] = {
   sounds(A, s, d) { for (let t = 0; t < d - .1; t += 1.35) A.tone(1900, s + t, .03, .02, 'square'); }, // a clock, until its keeper dies
   locked: ({ W }, k) => W.falls.some(f => f.room === k && !f.burnt),
   enter(A, s) { const { G, say, after } = A; rekindle(A); G.idle = 0; after(1.8, () => { if (G.act === 4) A.vow(0); }); if (!s) after(5.6, () => say('Everything is here', 'Every prayer there ever was. Nobody has opened one.', 4.5)); },
+  signs: ({ G, W }) => [...W.falls.filter(f => !f.burnt).map(f => ({ x: f.x, z: f.z, on: true, name: 'Fallen paper' })), ...(G.lamps || []).map(l => ({ x: l.x, z: l.z, on: true, name: 'A lantern' }))],
   objective(A) { const { G, W, P, dist } = A, near = l => l.sort((a, b) => dist(P, a) - dist(P, b))[0];
     if (G.boss) return ['Kill the Recorder', G.boss]; const f = shut(W), z = f ? f.id === 0 || P.z > -463 ? 0 : f.id : 3;
     if (f && !G.lantern && !f.fire && P.cls !== 'fallen') { const l = near([...G.lamps]) || near(bearers(A, f)); if (l && dist(P, l) < 24) return [G.lamps.length ? 'Take the lantern' : 'Get a lantern. The proctors carry them', l]; }

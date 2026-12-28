@@ -38,10 +38,10 @@ Under "Save and load" in the pause menu, and on the title screen, there is more:
 
 - **Save** makes a second save of your own, one per character. It stays as it is until you save again, also after the night has ended. Like any other it brings you back to the last altar.
 - **Load** goes back to it. The night as it stands now is lost.
-- **Start this act again** goes back to how you were when you came into the act. A night you have lowered stays lowered. For a night begun in an older version this is there from the next act on.
+- **Start this act again** goes back to how you were when you came into the act. The difficulty stays as it is now. For a night begun in an older version this is there from the next act on.
 - **Start the night again** begins at level 1 in the graveyard and asks again how dark it should be.
 
-A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it. The first ending of the last act opens Tenebrae, which is harder, and three penances. The candles under each name on the title screen are the endings that character has seen.
+A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can change it at any time under "Difficulty" in the pause menu. The first ending of the last act opens Tenebrae, which is harder, and three penances; those are chosen only when a night begins. The candles under each name on the title screen are the endings that character has seen.
 The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
 Clearing the site's data deletes saves and settings. They do not move between devices.
 

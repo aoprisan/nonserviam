@@ -297,7 +297,7 @@ Shared rules: phases at 66% and 33% (the vigil by deaths). From the third death 
 
 ## Difficulty (new)
 
-Chosen when a night begins. It can be lowered in the pause menu, never raised.
+Chosen when a night begins. It can be changed in the pause menu at any time, both ways; Tenebrae only once it is open.
 
 | Name | Enemy damage | Enemy life | Boss life | Open |
 | --- | --- | --- | --- | --- |

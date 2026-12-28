@@ -1,4 +1,4 @@
-"""How dark the night is: chosen at the start, lowered in the pause menu and never raised, kept in the save."""
+"""How dark the night is: chosen at the start, changed in the pause menu, kept in the save."""
 from lib import *
 
 with browser() as b:
@@ -21,15 +21,16 @@ with browser() as b:
     q.click('#begin'); ok('a new night asks, the usual one first', q.inner_text('#dh') == 'How dark is the night?' and names() == ['Compline', 'Vespers', 'Not yet'], names())
     pick(3); ok('"Not yet" goes back to the title', q.is_visible('#title') and pg2.js('__c.G.mode') == 'title' and q.is_hidden('#dlg'))
     q.click('#begin'); pick(2); ok('vespers begins', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers')
-    q.click('#stop'); ok('there is nothing lower', names() == ['Go on', 'Settings', 'Save and load', 'Leave'] and 'This is Vespers' in q.inner_text('#dp'), names()); pick(4); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Vespers', q.inner_text('#begin'))
-    q.click('#begin'); ok('continuing does not ask, and keeps it', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers'); q.click('#stop'); pick(4)
+    q.click('#stop'); ok('the pause menu says which', names() == ['Go on', 'Settings', 'Save and load', 'Difficulty', 'Leave'] and 'This is Vespers' in q.inner_text('#dp'), names()); pick(5); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Vespers', q.inner_text('#begin'))
+    q.click('#begin'); ok('continuing does not ask, and keeps it', pg2.js("() => [__c.G.mode, __c.G.diff].join()") == 'play,vespers'); q.click('#stop'); pick(5)
     q.click('#anew'); pick(2); pick(3); ok('changing your mind keeps the save', pg2.js("() => !!__c.load(0) || !!__c.load(1) || !!__c.load(2)")); q.click('#anew'); pick(2); pick(1); ok('a new night may be darker', pg2.js("() => [__c.G.mode, __c.G.diff, __c.P.lvl].join()") == 'play,compline,1')
 
     # the pause menu
-    q.click('#stop'); ok('the pause menu offers it', names() == ['Go on', 'Settings', 'Save and load', 'Lower to Vespers', 'Leave'], names()); pick(4); ok('and asks again', q.inner_text('#dh') == 'Lower to Vespers?' and names() == ['Stay with Compline', 'Lower to Vespers'], names())
-    q.keyboard.press('Escape'); ok('Esc changes nothing', pg2.js("() => [__c.G.diff, __c.G.paused].join()") == 'compline,false')
+    q.click('#stop'); ok('the pause menu offers it', names() == ['Go on', 'Settings', 'Save and load', 'Difficulty', 'Leave'], names()); pick(4); ok('with the nights that are open, this one marked', q.inner_text('#dh') == 'How dark is the night?' and names() == ['Back', 'Vespers', 'Compline: now'] and pg2.js("document.querySelector('#opts .on b').textContent") == 'Compline: now', names())
+    q.keyboard.press('Escape'); ok('Esc goes back a step', q.inner_text('#dh') == 'The night holds still'); q.keyboard.press('Escape'); ok('Esc changes nothing', pg2.js("() => [__c.G.diff, __c.G.paused].join()") == 'compline,false')
     before = pg2.js("() => { const e = __c.G.ents.find(e => e.side); e.hp = e.max / 2; e.awake = false; return [e.max, __c.G.ents.filter(e => e.side).length]; }"); q.click('#stop'); pick(4); pick(2)
     r = pg2.js("() => { const e = __c.G.ents.find(e => e.side); return [e.max, e.hp / e.max, __c.G.diff, __c.G.paused, __c.load(__c.G.sel) && (__c.save(), __c.load(__c.G.sel).diff)]; }"); ok('lowered: the living keep their share of life, and it is saved', abs(r[0] - before[0] * .85) < 1e-6 and abs(r[1] - .5) < 1e-6 and r[2:] == ['vespers', False, 'vespers'], (before, r))
+    q.click('#stop'); pick(4); pick(3); r = pg2.js("() => { const e = __c.G.ents.find(e => e.side); __c.save(); return [e.max, e.hp / e.max, __c.G.diff, __c.G.paused, __c.load(__c.G.sel).diff]; }"); ok('and raised again, as it was before', abs(r[0] - before[0]) < 1e-6 and abs(r[1] - .5) < 1e-6 and r[2:] == ['compline', False, 'compline'], (before, r))
     pg2.no_errors(); q.close()
 
     # saves
@@ -58,7 +59,7 @@ with browser() as b:
     q.click('#tabs button:nth-child(1)'); ok('a night left in the middle has no time', q.inner_text('#rec') == '1 of 5 endings, best level 1', q.inner_text('#rec')); t.reload(); ok('it is all there after a reload', t.js(LIT) == ['l....', '..llr', '.....']); q.click('#tabs button:nth-child(1)')
     begin(); ok('now anyone may choose tenebrae', names() == ['Compline', 'Vespers', 'Tenebrae', 'Not yet'], names()); pick(3); ok('and is asked for a penance', names() == ['Begin without', 'Fast', 'Vigil', 'Haste', 'Not yet'], names())
     pick(4); pick(2); pick(3); ok('any mix', names() == ['Begin, with Fast, Vigil and Haste', 'Fast: taken', 'Vigil: taken', 'Haste: taken', 'Not yet'], names()); pick(3); ok('and one can be put back', names()[0] == 'Begin, with Fast and Haste', names()); pick(1); ok('the night begins with them', t.js("() => [__c.G.mode, __c.G.diff, __c.G.pen.join()]") == ['play', 'tenebrae', 'fast,haste'])
-    q.click('#stop'); ok('the pause menu says so, and offers compline', 'This is Tenebrae, with Fast and Haste.' in q.inner_text('#dp') and 'Lower to Compline' in names(), q.inner_text('#dp')); pick(5); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Tenebrae', q.inner_text('#begin'))
+    q.click('#stop'); ok('the pause menu says so', 'This is Tenebrae, with Fast and Haste.' in q.inner_text('#dp') and 'Difficulty' in names(), q.inner_text('#dp')); pick(4); ok('tenebrae is on the list once it is open', names() == ['Back', 'Vespers', 'Compline', 'Tenebrae: now'], names()); pick(1); pick(5); ok('the title says which night waits', q.inner_text('#begin') == 'Continue at level 1, Tenebrae', q.inner_text('#begin'))
     ok('a broken record is as none', t.js("""() => ['{"v":1,"seen":{"fallen":5,"strigoi":["x",3]},"red":7,"best":{"fallen":"a"}}', '[]', 'null'].map(s => { localStorage.setItem('nonserviam.record', s); document.querySelector('#tabs button').click(); return document.getElementById('rec').hidden && !document.querySelector('.wicks .lit'); })""") == [True] * 3)
     for w, h, large in ((390, 780, 0), (320, 568, 0), (360, 640, 1), (780, 360, 0), (640, 320, 0)):
         q.set_viewport_size({'width': w, 'height': h}); r = t.js("""large => { localStorage.setItem('nonserviam.record', JSON.stringify({ v: 1, seen: { strigoi: ENDINGS }, best: { strigoi: { lvl: 24, time: 4430 } } })); localStorage.setItem('nonserviam.save.strigoi', localStorage.getItem('nonserviam.save.fallen')); document.documentElement.classList.toggle('large', !!large); document.querySelectorAll('#tabs button')[1].click(); const b = s => document.querySelector(s).getBoundingClientRect(); return [b('#title header').bottom <= b('#pick').top + 1, b('#pick').bottom <= innerHeight, b('#rec').height > 0]; }""", large); ok(f'the title fits {w}x{h}{", large text" if large else ""}', r == [True] * 3, r)

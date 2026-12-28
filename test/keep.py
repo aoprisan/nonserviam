@@ -31,7 +31,7 @@ with browser() as b:
     ok('a reload in between', js('__c.load(0).p.lvl') == 11); js("() => { __c.G.mode = 'title'; }"); game.reload(); js("() => { __c.play(0, __c.load(0)); __c.step(2); }"); ok('keeps where one was', see()['lvl'] == 11)
     menu(); ok('the act says how it began', 'Act II, at level 9' in pg.inner_text('#opts'), pg.inner_text('#opts')); pick('Start this act again'); pick('Start again'); js('() => __c.step(2)'); z = see()
     ok('act II again: the player as they came in, and everyone alive', z == a, (a, z)); ok('the coffins are shut, the defeats forgotten', js("() => __c.W.coffins.every(c => c.state !== 2) && __c.G.falls === 0")); ok('it is saved at once', js('__c.load(0).p.lvl') == 9)
-    js("() => { document.getElementById('stop').click(); }"); pick('Lower to Vespers'); pick('Lower to Vespers'); js('() => __c.step(1)'); menu(); pick('Start this act again'); pick('Start again'); ok('a night that was lowered stays lowered', see()['diff'] == 'vespers' and see()['pen'] == 'fast', see())
+    js("() => { document.getElementById('stop').click(); }"); pick('Difficulty'); pick('Vespers'); js('() => __c.step(1)'); menu(); pick('Start this act again'); pick('Start again'); ok('the difficulty stays as it was changed', see()['diff'] == 'vespers' and see()['pen'] == 'fast', see())
 
     # a save brings along the start of its own act
     js(GROW, [12, 'Sloth']); menu(); pick('Save'); pick('Back'); pick('Go on'); js('() => { __c.descend(3); }'); quiet(); js('() => __c.step(1)'); ok('act III has a start of its own', js("JSON.parse(localStorage.getItem('nonserviam.start.fallen')).act") == 3)

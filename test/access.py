@@ -34,7 +34,7 @@ def words(b):
     behind = lambda: js("() => ['hud', 'title'].map(i => document.getElementById(i).inert)"); pg.keyboard.press('Escape'); ok('behind the pause menu nothing can be reached', behind() == [True, True] and js(NAMES) == [], js(NAMES)); seen = set()
     for _ in range(8): pg.keyboard.press('Tab'); seen.add(js("() => document.activeElement.closest('#dlg') ? 'in' : document.activeElement === document.body ? 'out of the page' : document.activeElement.id"))
     ok('Tab stays in it', seen <= {'in', 'out of the page'}, seen); js('() => pick(1)'); ok('nor behind the settings', behind() == [True, True] and js(NAMES) == [], js(NAMES)); pg.click('#done'); js('() => pick(0)'); ok('afterwards everything can', behind() == [False, False])
-    js('() => { document.getElementById("stop").click(); pick(3); }'); pg.click('#begin') if pg.inner_text('#begin') == 'Go to the cathedral' else pg.click('#anew'); pg.wait_for_timeout(480); pg.keyboard.press('Tab'); js("() => pick(document.querySelectorAll('#opts button').length > 2 ? document.querySelectorAll('#opts button').length - 1 : 0)"); ok('back on the title the keyboard is at its button', js('document.activeElement.id') == 'begin', js('document.activeElement.id'))
+    js('() => { document.getElementById("stop").click(); pick(4); }'); pg.click('#begin') if pg.inner_text('#begin') == 'Go to the cathedral' else pg.click('#anew'); pg.wait_for_timeout(480); pg.keyboard.press('Tab'); js("() => pick(document.querySelectorAll('#opts button').length > 2 ? document.querySelectorAll('#opts button').length - 1 : 0)"); ok('back on the title the keyboard is at its button', js('document.activeElement.id') == 'begin', js('document.activeElement.id'))
     g.no_errors(); stop(srv)
 
 def sound(b):

@@ -31,9 +31,16 @@ Installing needs HTTPS; localhost is exempt.
 
 ## Saves
 
-Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
+Each character has one save that the game keeps, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
 It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with a boss starts over. Finishing the game clears that character's save.
+Under "Save and load" in the pause menu, and on the title screen, there is more:
+
+- **Save** makes a second save of your own, one per character. It stays as it is until you save again, also after the night has ended. Like any other it brings you back to the last altar.
+- **Load** goes back to it. The night as it stands now is lost.
+- **Start this act again** goes back to how you were when you came into the act. A night you have lowered stays lowered. For a night begun in an older version this is there from the next act on.
+- **Start the night again** begins at level 1 in the graveyard and asks again how dark it should be.
+
 A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it. The first ending of the last act opens Tenebrae, which is harder, and three penances. The candles under each name on the title screen are the endings that character has seen.
 The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
 Clearing the site's data deletes saves and settings. They do not move between devices.

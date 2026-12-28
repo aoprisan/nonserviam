@@ -138,6 +138,7 @@ const REMEMBERED = [
   t => ({ open: 'Under the ground a gate stands open.', burn: 'The fire will last the winter.', stand: 'Somebody is keeping your place.' })[t.line],
   t => { const d = Object.values(t.doors || {}), n = d.filter(k => k === 'break').length; return n > 2 ? 'In the village they are mending doors.' : d.length && !n ? 'In the village they say that somebody knocked.' : ''; }];
 const ACTS = { 1: { x: 0, z: 40.5 }, 2: { x: 0, z: -153 }, 3: { x: 0, z: -302.5 }, 4: { x: 0, z: -453 }, 5: { x: 0, z: -623 }, 6: { x: 0, z: -842 }, 7: { x: 0, z: 40.5 } }; // where each begins
+const COMES = { 2: 8, 3: 10, 4: 13, 5: 16, 6: 19, 7: 22 }; // about the level a player has on the way into each act; only god mode asks
 const BOSS = { // back: everything north of it is the arena; what depends on the game is a function of A
   1: { type: 'seraph', x: 0, z: -70, back: -49, cp: { x: 0, z: -46 }, open: A => A.W.sealOpen, at: -54, name: 'Ithiriel, the last seraph', say: ['The seraph wakes', '“I held this door before there was a church around it.”'] },
   2: { type: 'saint', x: 0, z: -240, back: -219, cp: { x: 0, z: -210.5 }, open: A => A.W.gateOpen, at: -227, name: 'Saint Aurel, who holds the key', say: ['The saint has not slept', '“Eight hundred years I have leaned on this door. Come and lean with me.”'] },

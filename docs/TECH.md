@@ -119,7 +119,7 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 - `st[4] = { falls: [ids burnt], drifts: [ids burnt], boss: 0 }`. `st[5] = { ride: 0 | 1 }`; a ride in progress is stored as 0. `st[6] = { alarm, mobs: n sent }`. `st[7] = { stroke, tower: 0 | 1 }`.
 - Living mob members and waves are not saved. They are gone after a reload.
 - The chair: `win` in Act III sets `G.chair = 1`, clears `G.dirty` handling as for `G.next`, and saves. `save` also runs when `G.chair` is set. `play` with `chair: 1` starts at (0, -396), spawns nobody, and opens the dialog.
-- Not per character: `nonserviam.settings` `{ v, music, sfx, shake, bright, large, left, picture, tips: [] }` and `nonserviam.record` `{ v, seen: { fallen: [], ... }, best: {} }`. Each has its own version and falls back to defaults if it cannot be read.
+- Not per character: `nonserviam.settings` `{ v, music, sfx, shake, bright, large, left, picture, god, tips: [] }` and `nonserviam.record` `{ v, seen: { fallen: [], ... }, best: {} }`. Each has its own version and falls back to defaults if it cannot be read.
 
 - Built later: `nonserviam.kept.<id>`, a save the player makes, and `nonserviam.start.<id>`, the start of the live act. Same shape, same `SAVE_V`. `kept` also holds `from`, the `start` that belongs to it. A start whose act is not the live one is not offered. Tested in `test/keep.py`.
 
@@ -152,7 +152,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
 | `test/keep.py` | the player's own save, loading it, starting an act or the night again. Built |
-| `test/god.py` | god mode, and that it leaves real saves alone. Built |
+| `test/god.py` | god mode, its switch, going to any act, and that it leaves real saves alone. Built |
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |

@@ -15,7 +15,7 @@ with browser() as b:
     # opened from the title and from the pause menu, closed back to where it came from
     ok('before anything is changed nothing is written', kept() is None and js('__c.SET') == DEF, js('__c.SET'))
     pg.click('#gear'); ok('the title opens the settings', pg.is_visible('#set')); pg.keyboard.press('Escape'); ok('Esc closes them', pg.is_hidden('#set') and pg.is_visible('#title') and not js('__c.G.paused'))
-    js('() => { __c.play(0); __c.step(3); }'); pg.click('#stop'); ok('the pause menu', names() == ['Go on', 'Settings', 'Lower to Vespers', 'Leave'], names()); pick('Settings'); t = js('__c.G.t')
+    js('() => { __c.play(0); __c.step(3); }'); pg.click('#stop'); ok('the pause menu', names() == ['Go on', 'Settings', 'Save and load', 'Difficulty', 'Leave'], names()); pick('Settings'); t = js('__c.G.t')
     js('__c.step(10)'); ok('the game waits behind the settings', pg.is_visible('#set') and pg.is_hidden('#dlg') and js('__c.G.t') == t); pg.click('#done'); ok('"Done" goes back to the pause menu', pg.is_hidden('#set') and pg.inner_text('#dh') == 'The night holds still')
     pg.keyboard.press('Escape'); js('__c.step(3)'); ok('and Esc from there to the game', js('__c.G.t') > t and pg.is_hidden('#dlg')); pg.click('#stop'); pick('Settings')
 

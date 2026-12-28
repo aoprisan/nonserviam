@@ -31,10 +31,17 @@ Installing needs HTTPS; localhost is exempt.
 
 ## Saves
 
-Each character has one save, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
+Each character has one save that the game keeps, in the browser's local storage. It updates after every kill, sin, altar and choice, and when the page is hidden or closed.
 It also updates when a boss dies, at the start of the next act.
 Continuing works like coming back from a death: you return to the last altar with full life, the dead stay dead, and a fight with a boss starts over. Finishing the game clears that character's save.
-A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can lower it from the pause menu, not raise it. The first ending of the last act opens Tenebrae, which is harder, and three penances. The candles under each name on the title screen are the endings that character has seen.
+Under "Save and load" in the pause menu, and on the title screen, there is more:
+
+- **Save** makes a second save of your own, one per character. It stays as it is until you save again, also after the night has ended. Like any other it brings you back to the last altar.
+- **Load** goes back to it. The night as it stands now is lost.
+- **Start this act again** goes back to how you were when you came into the act. The difficulty stays as it is now. For a night begun in an older version this is there from the next act on.
+- **Start the night again** begins at level 1 in the graveyard and asks again how dark it should be.
+
+A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can change it at any time under "Difficulty" in the pause menu. The first ending of the last act opens Tenebrae, which is harder, and three penances; those are chosen only when a night begins. The candles under each name on the title screen are the endings that character has seen.
 The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
 Clearing the site's data deletes saves and settings. They do not move between devices.
 
@@ -73,6 +80,8 @@ J aims at the nearest enemy; a click aims at the pointer. The game also pauses b
 `just balance` plays every character five times and prints time, deaths and growth per act. Run it before and after changing a number.
 
 ## Measure it on a phone
+
+Open the game with `?god` at the end of the address for god mode, for testing: blows still land but take no life, and rites cost nothing. It has saves and a record of its own, so real nights are not touched; settings are shared. The pause menu says when it is on.
 
 Open the game with `?perf` at the end of the address. A panel shows frame times, draw calls, and each time the game lowered its quality to keep pace. Play for a few minutes, then take a screenshot.
 

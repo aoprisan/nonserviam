@@ -91,7 +91,7 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 
 **Built (2.1):** `CAP`, `NEED` and `MORTAL` in `data.js`; `mortal(k)`, `cost(i)`, `wait(i)` and `fury()` in `game.js`. Bats do not count as strikes for Wrath; Osric's bolts count when they hit. A servant already standing keeps its time when Lust becomes mortal. `test/growth.py` covers them.
 
-**Built (2.2):** `DIFF` in `data.js`, from the easiest; `G.diff`; `tough(e)`, `easier()`, `lower()`, `ease(to)` and `night()` in `game.js`. The damage counts for everything that hurts the player or a servant, the sun and flat attacks too. Lowering keeps each enemy's share of life. A save without `diff`, or with a name the game does not know, is Compline. `test/night.py` covers it.
+**Built (2.2):** `DIFF` in `data.js`, from the easiest; `G.diff`; `tough(e)`, `nights()`, `darkness()`, `ease(to)` and `night()` in `game.js`. The damage counts for everything that hurts the player or a servant, the sun and flat attacks too. It can be changed both ways during a night, and each enemy keeps its share of life. A save without `diff`, or with a name the game does not know, is Compline. `test/night.py` covers it.
 
 **Built (7.2, 7.3):** Tenebrae in `DIFF`, `PENANCE` and `ENDINGS` in `data.js`; `dark()`, `penance()`, `candles()` and `seenBy()` in `game.js`. Any ending of the last act, as anyone, opens Tenebrae and the penances for all three characters; the closing words say so the first time. Haste is applied in `spawn` (`spd` and `wind`), so the attacks of bosses that keep their own time are not shorter, only their steps are quicker. A penance cannot be put down again before the night is over. The record has a fourth field, `red`: endings reached with all three.
 
@@ -121,6 +121,8 @@ Before, `buildWorld` built all acts before the title appeared. Seven would make 
 - The chair: `win` in Act III sets `G.chair = 1`, clears `G.dirty` handling as for `G.next`, and saves. `save` also runs when `G.chair` is set. `play` with `chair: 1` starts at (0, -396), spawns nobody, and opens the dialog.
 - Not per character: `nonserviam.settings` `{ v, music, sfx, shake, bright, large, left, picture, tips: [] }` and `nonserviam.record` `{ v, seen: { fallen: [], ... }, best: {} }`. Each has its own version and falls back to defaults if it cannot be read.
 
+- Built later: `nonserviam.kept.<id>`, a save the player makes, and `nonserviam.start.<id>`, the start of the live act. Same shape, same `SAVE_V`. `kept` also holds `from`, the `start` that belongs to it. A start whose act is not the live one is not offered. Tested in `test/keep.py`.
+
 Test with real old saves: keep three files in `test/saves/`, written by today's game in Acts I, II and III, and load them in `pwa.py saves`.
 
 ## T5. Ends of acts
@@ -149,6 +151,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/balance.py` | runs the bot 5 times per character and prints per act: time, deaths, boss time, level, `max`, `pow`, `crit`. Not a pass or fail test. Built; the same code gives the same table |
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
+| `test/keep.py` | the player's own save, loading it, starting an act or the night again. Built |
+| `test/god.py` | god mode, and that it leaves real saves alone. Built |
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |

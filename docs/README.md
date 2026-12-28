@@ -30,7 +30,7 @@ You play one of three damned: a fallen angel, a vampire countess, a heretic bish
 - **Each level has one rule:** altars, the dead that rise, holding ground, carrying fire, a floor that keeps time, noise, daylight.
 - **Seven bosses:** a seraph, a saint, yourself, a clerk, a stoker, three neighbours, a bell.
 - **Endings:** five for each character. Small choices come back at the end.
-- **Runs:** on a phone or a laptop, offline, with one save per character.
+- **Runs:** on a phone or a laptop, offline, with one save per character that the game keeps and one that the player makes.
 
 ## For a building session
 

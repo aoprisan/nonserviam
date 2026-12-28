@@ -196,6 +196,8 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 
 **Built (2.5):** `TIPS` in `data.js`, `teach()` in `game.js`, asked in `update`; `tips` in the settings. A line names only the button of what the player holds, not all of them. It waits until other words are gone, so in a crowd the three come one after the other. They are said in whichever act they first fit, so someone who continues an old night also hears each once. `test/tips.py` covers them.
 
+**Built (map and camera):** `map.js`, `#map`, `#mini` and `#iso`. The small map is drawn ten times a second and the way to the goal is worked out about three times a second; while the open map covers the screen the scene is not drawn. The view from above stands more than twice as far off with a narrower lens and half the fog. It is a perspective view, not a true isometric one. Not yet measured on a real phone. `test/map.py` covers it.
+
 ## T9. Performance
 
 Known, at 390x780 with shadows: graveyard about 660k triangles a frame, nave about 700k, Act II 380k to 560k, Act III 130k to 240k.

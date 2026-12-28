@@ -122,6 +122,7 @@ ACT[2] = {
   chords: [[41.2, 123.47, 164.81, 196, 246.94], [43.65, 130.81, 164.81, 220, 261.63], [41.2, 123.47, 185, 196, 293.66], [55, 130.81, 164.81, 220, 329.63], [46.25, 138.59, 185, 220, 277.18], [43.65, 130.81, 174.61, 207.65, 261.63], [41.2, 123.47, 164.81, 196, 233.08], [61.74, 123.47, 185, 220, 311.13]], // in E, lower
   sounds(A, s, d) { for (let i = 0; i < 3; i++) A.tone(rnd(900, 1700), s + rnd(d), .5, .012, 'sine', { to: 700 }); }, // dripping water
   locked: ({ W }, k) => (k === 'gate' || k === 'tomb') && !W.gateOpen,
+  signs: ({ W }) => W.coffins.map(c => ({ x: c.x, z: c.z, on: c.state !== 2, name: c.name })),
   objective(A) { const { G, W, P, dist } = A;
     if (G.boss) return ['Kill the saint', G.boss]; if (W.gateOpen) return ['Go through the gate', { x: 0, z: P.z > -211 && Math.abs(P.x) > 3 ? -212 : -230 }]; const f = W.coffins.find(c => c.state === 1); if (f) return ['Put the founder back to rest', null]; const c = W.coffins.filter(c => !c.state).sort((a, b) => dist(P, a) - dist(P, b)); return [`Break the founders’ coffins, ${3 - c.length} of 3`, P.z > -182 ? { x: 0, z: -185 } : c[0]]; },
   usable(A) { const { G, W, P } = A;

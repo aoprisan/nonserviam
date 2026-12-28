@@ -120,6 +120,7 @@ ACT[5] = {
   chords: [[65.41, 98, 130.81, 155.56, 196], [69.3, 103.83, 138.59, 174.61, 207.65], [65.41, 98, 155.56, 196, 261.63], [58.27, 87.31, 138.59, 174.61, 233.08], [51.91, 155.56, 207.65, 261.63, 311.13], [43.65, 130.81, 174.61, 207.65, 261.63], [69.3, 103.83, 174.61, 207.65, 277.18], [49, 146.83, 196, 246.94, 349.23]], // C minor, leaning on the flat second
   locked: ({ W }, k) => k === 'jetty' ? W.ride.state > 0 : k === 'shore' && W.ride.state !== 2,
   enter({ W }, s) { W.fires = []; if (!s) Object.assign(W.ride, { state: 0, t: 0, n: 0 }); },
+  signs: ({ G, W }) => !W.ride.state ? [{ x: RIDE.x, z: RIDE.z, on: true, name: 'The chain' }] : W.ride.state === 2 && !G.told.line ? [{ ...QUEUE, on: true, name: '' }] : [],
   objective(A) { const { G, W, P } = A, r = W.ride;
     if (G.boss) return ['Kill the Stoker', G.boss]; if (!r.state) return P.z > -672 ? ['Go on down', { x: 0, z: P.z > -655 ? -659 : -676 }] : ['Cut the chain', RIDE];
     if (r.state === 1) return [r.t < RIDE.len ? `Hold the deck, ${r.t / RIDE.len * 100 | 0}%` : 'Clear the deck', null];

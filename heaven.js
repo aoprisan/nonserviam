@@ -103,6 +103,7 @@ ACT[3] = {
     fog: ['#1f1c18', '#1f1c18', 0], fogD: .017, lightK: .6, sin: ({ W }) => .12 + W.hymns.filter(h => h.state === 2).length * .12 },
   chords: [[73.42, 293.66, 369.99, 440, 587.33], [82.41, 246.94, 369.99, 493.88, 587.33], [98, 293.66, 369.99, 493.88, 587.33], [92.5, 277.18, 369.99, 440, 554.37], [73.42, 293.66, 392, 440, 659.25], [61.74, 246.94, 369.99, 440, 587.33], [98, 246.94, 293.66, 392, 554.37], [110, 220, 293.66, 329.63, 554.37]], // the hymn, in D major, that nobody stops
   locked: ({ W }, k) => (k === 'span2' || k === 'throne') && !W.bridge,
+  signs: ({ W }) => W.hymns.map(h => ({ x: h.x, z: h.z, on: h.state !== 2, name: h.name })),
   objective(A) { const { G, W, P, dist } = A;
     if (G.chair) return ['Decide about the chair', null]; if (G.boss) return ['Kill the one who stayed', G.boss]; if (W.bridge) return ['Cross to the chair', Math.abs(P.x) > 13 ? { x: 0, z: -343 } : { x: 0, z: P.z > -353 ? -355 : -380 }]; const h = W.hymns.find(h => h.state === 1); if (h) return [`Keep speaking, ${h.p * 100 | 0}%`, h]; const q = W.hymns.filter(h => h.state !== 2).sort((a, b) => dist(P, a) - dist(P, b)); return [`Silence the choirs, ${2 - q.length} of 2`, P.z > -330 ? { x: 0, z: -336 } : q[0] || null]; },
   usable(A) { const { W, P } = A; for (const h of W.hymns) if (!h.state && Math.hypot(P.x - h.x, P.z - h.z) < 2.8) return { t: 'Speak over the hymn', f: () => speak(A, h) }; return null; },

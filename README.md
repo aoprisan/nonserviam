@@ -60,6 +60,7 @@ Clearing the site's data deletes saves and settings. They do not move between de
 | `pit.js` | The furnace and its rules |
 | `village.js` | The village and its rules |
 | `prime.js` | The church by day, the belfry and their rules |
+| `map.js` | Draws the map |
 | `game.js` | Combat, how enemies and bosses fight, story, input, sound, camera, loop |
 | `sw.js`, `manifest.json`, `icons/` | Offline support and app install |
 | `models.json`, `tex/` | Built assets |
@@ -72,6 +73,8 @@ Clearing the site's data deletes saves and settings. They do not move between de
 Phone: drag left to walk, drag right to turn the camera, buttons to fight.
 Computer: WASD, J or click to strike, right-drag to turn, Q and E rites, Space dash, F act, M sound, Esc or P pause.
 Gamepad: left stick to walk, right stick to turn, A or the right trigger to strike, X and Y rites, B dash, right shoulder to act, Start to pause. In dialogs the D-pad moves and A chooses.
+The map: tap the small one in the corner, or press Tab (View on a gamepad). It shows the floors of the act, what is shut, the goal and the way there, never the enemies. Tap or click to set a mark of your own; the arrow on the ground then leads to it, round by the doors. Drag, pinch or use the wheel, + and -, or the arrow keys and Enter.
+The camera: wheel, + and -, or two fingers beside the stick bring it nearer or farther. The cube button (V, or press the right stick) looks from above and across, as in the old isometric games, and puts that view straight again once it has been turned or zoomed; pressed again it goes back to the low camera.
 J aims at the nearest enemy; a click aims at the pointer. The game also pauses by itself when its page is hidden.
 
 ## Repeat a run, compare the balance

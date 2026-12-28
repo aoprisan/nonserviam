@@ -104,6 +104,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
   <div id="under"><div id="obj"><svg id="carry" role="img" aria-label="You carry a lantern" viewBox="0 0 24 24" hidden><path d="M9 6a3 3 0 0 1 6 0M6 9l2-3h8l2 3zM7 9v11h10V9M5 21h14"/><path class="lit" d="M12 11c2 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5.5-2.5 2.5-4.5z"/></svg><div id="ot"></div><div id="horns" role="img" hidden><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg><svg viewBox="0 0 24 24"><path d="M3 5c1 8 6 13 15 14l3-8C14 11 9 9 6 4z"/></svg></div><div id="sins"></div></div>
     <div id="boss" hidden><h3 id="bn">Ithiriel, the last seraph</h3><div class="bar" id="bb" role="progressbar" aria-labelledby="bn"><i></i></div></div></div>
   <div id="top"><button id="stop" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16 9q2 3 0 6M18.500 7q4 5 0 10"/></svg></button></div>
+  <div id="nav"><button id="mini" aria-label="Open the map"><canvas></canvas><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><kbd></kbd></button><button id="iso" aria-label="Isometric view" title="Isometric view"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><kbd></kbd></button></div>
   <div id="say" aria-live="polite"><h2></h2><p></p></div>
   <button id="use" hidden></button>
   <div id="joy"><i></i></div>
@@ -111,6 +112,24 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 </div>
 
 <pre id="perf" hidden></pre>
+
+<style>
+#nav{position:absolute;right:12px;top:64px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.keys #nav{gap:22px}#nav button{flex:none;pointer-events:auto;position:relative}#nav kbd{display:none;position:absolute;left:-10px;right:-10px;top:100%;font:600 12px Grenze,serif;color:var(--dim);text-shadow:0 0 4px #000}.keys #nav kbd{display:block}
+#iso{width:44px;height:44px;padding:9px;background:#1a0c0ccc;border:1px solid var(--line)}#iso[aria-pressed=true]{border-color:var(--holy);color:var(--holy)}
+#mini{width:96px;height:96px;padding:0;background:none;border:0}#mini canvas{display:block;width:100%;height:100%;border-radius:50%;border:2px solid var(--line);opacity:.88}#mini svg{display:none}
+#mini.off{width:44px;height:44px;background:#1a0c0ccc;border:1px solid var(--line)}#mini.off canvas{display:none}#mini.off svg{display:block;padding:9px}
+@media (max-width:799px){#hud:has(#boss:not([hidden])) #mini{display:none}}/* the bar of a boss needs the width */@media (max-height:430px){#nav{flex-direction:row-reverse;align-items:flex-start;top:62px}#nav,.keys #nav{gap:10px}#mini:not(.off){width:76px;height:76px}}
+#map{position:fixed;inset:0;background:#0b0607;outline:0!important}#mapC{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#mapH{position:absolute;left:0;right:0;top:0;padding:calc(12px + var(--st)) calc(18px + var(--sr)) 12px calc(18px + var(--sl));background:#0b0708e6;border-bottom:1px solid var(--line);pointer-events:none}#mapH h2{font-size:clamp(26px,4vw,38px)}#mapH p{font-size:calc(17px*var(--k));line-height:1.3;margin-top:3px}#mapD{color:var(--holy)}#mapK{color:var(--dim);font-style:italic}#mapH p:empty{display:none}
+#mapB{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl));background:#0b0708e6;border-top:1px solid var(--line)}
+#map button{min-height:46px;padding:6px 16px;border:1px solid var(--line);background:#241110}#map button:hover:not(:disabled){border-color:var(--holy)}#map button:disabled{opacity:.45;cursor:default}
+#mapZ{position:absolute;right:calc(14px + var(--sr));top:50%;transform:translateY(-50%);display:grid;gap:8px}#mapZ button{width:48px;height:48px;padding:11px}
+@media (max-height:430px){#mapH{padding-top:calc(6px + var(--st));padding-bottom:6px}#mapH h2{font-size:22px}#mapK{display:none}#mapB{padding-top:6px;padding-bottom:calc(6px + var(--sb))}#mapZ{gap:4px;top:54%}#mapZ button{width:44px;height:44px;min-height:44px}}
+</style>
+<div id="map" role="dialog" aria-modal="true" aria-labelledby="mapN" tabindex="-1" hidden><canvas id="mapC" role="img" aria-label="Plan of the floor, north at the top"></canvas>
+  <div id="mapH"><h2 id="mapN"></h2><p id="mapO"></p><p id="mapD" aria-live="polite"></p><p id="mapK"></p></div>
+  <div id="mapZ"><button id="mapIn" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button><button id="mapOut" aria-label="Farther"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button><button id="mapMe" aria-label="Show where I am"><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg></button></div>
+  <div id="mapB"><button id="mapGo">Close the map</button><button id="mapX" hidden>Take the mark away</button></div></div>
 
 <style>
 #dlg,#set{position:fixed;inset:0;display:grid;place-items:center;background:#050203a8;padding:max(16px,var(--st)) max(16px,var(--sr)) max(16px,var(--sb)) max(16px,var(--sl))}
@@ -132,6 +151,9 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
   <label>Effects<input type="range" name="sfx" min="0" max="10"></label>
   <label>The screen shakes<input type="checkbox" name="shake"></label>
   <label><span>Brighter warnings<small>Where a blow will land is drawn in white</small></span><input type="checkbox" name="bright"></label>
+  <label><span>Camera<small>Near to far. Also the wheel, or two fingers</small></span><input type="range" name="camera" min="0" max="10"></label>
+  <label><span>Isometric view<small>From above and across. Its button puts it straight again</small></span><input type="checkbox" name="iso"></label>
+  <label><span>Small map<small>In the corner. Without it a button is left</small></span><input type="checkbox" name="map"></label>
   <label>Larger text<input type="checkbox" name="large"></label>
   <label><span>Left hand<small>On a touch screen: walk on the right, strike on the left</small></span><input type="checkbox" name="left"></label>
   <fieldset><legend>Picture<small>Automatic gives up detail when the game is slow</small></legend><div><label>Automatic<input type="radio" name="picture" value="auto"></label><label>Sharp<input type="radio" name="picture" value="sharp"></label><label>Fast<input type="radio" name="picture" value="fast"></label></div></fieldset>
@@ -149,5 +171,6 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 <script src="pit.js"></script>
 <script src="village.js"></script>
 <script src="prime.js"></script>
+<script src="map.js"></script>
 <script src="game.js"></script>
 </body></html>

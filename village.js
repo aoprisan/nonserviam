@@ -126,6 +126,7 @@ ACT[6] = {
   locked: (A, k) => (k === 'hillgate' || k === 'calvary') && !hillOpen(A),
   alarm: ({ W }) => W.alarm, calls: ({ W }) => W.alarm < 3, heard: A => alarm(A),
   enter(A, s) { const { G, W, say, after, vow } = A; W.mob = []; W.tollT = 0; after(1.8, () => { if (G.act === 6) vow(1); }); if (!s) after(5.6, () => say('The windows are lit', 'They are awake, and they are afraid.', 4.5)); },
+  signs: ({ G }) => HOUSES.map((h, i) => ({ x: h.x, z: h.z, on: !G.told.doors?.[i], name: h.name })),
   objective(A) { const { G, P, way } = A, to = q => way(P, q), door = i => ({ x: HOUSES[i].x - Math.sign(HOUSES[i].x) * .6, z: HOUSES[i].z });
     if (G.boss) return ['Kill the vigil', G.boss]; if (hillOpen(A)) return ['Go up the hill', to(P.z > -930 ? { x: 0, z: -931.5 } : { x: 0, z: -945 })];
     if (G.told.mill && !G.told.doors?.[3]) return ['The miller has the key', to(door(3))]; if (G.told.gate) return ['The gate is locked. Ask at the doors', G.told.doors?.[0] ? to(door(3)) : to(door(0))]; return ['Go up the hill', to({ x: 0, z: -917 })]; },

@@ -42,7 +42,7 @@ Under "Save and load" in the pause menu, and on the title screen, there is more:
 - **Start the night again** begins at level 1 in the graveyard and asks again how dark it should be.
 
 A night is Compline, the usual one, or Vespers, which is easier. You choose when it begins and can change it at any time under "Difficulty" in the pause menu. The first ending of the last act opens Tenebrae, which is harder, and three penances; those are chosen only when a night begins. The candles under each name on the title screen are the endings that character has seen.
-The settings (volumes, shaking, brighter warnings, larger text, left hand, picture) are kept in the same place, once for all characters.
+The settings (volumes, shaking, brighter warnings, larger text, left hand, picture, god mode) are kept in the same place, once for all characters.
 Clearing the site's data deletes saves and settings. They do not move between devices.
 
 ## Files
@@ -81,7 +81,7 @@ J aims at the nearest enemy; a click aims at the pointer. The game also pauses b
 
 ## Measure it on a phone
 
-Open the game with `?god` at the end of the address for god mode, for testing: blows still land but take no life, and rites cost nothing. It has saves and a record of its own, so real nights are not touched; settings are shared. The pause menu says when it is on.
+**God mode** is for testing. Switch it on in the settings, or open the game with `?god` at the end of the address. Blows still land but take no life, and rites cost nothing, and "Choose an act" in the pause menu goes to any of the seven, at about the level a player has by then. It has saves and a record of its own, so real nights are not touched; settings are shared. Switched on in the middle of a night, it goes on with a copy of that night, in place of the last one in god mode; switched off, it goes back to the title, where the real night waits. The pause menu says when it is on.
 
 Open the game with `?perf` at the end of the address. A panel shows frame times, draw calls, and each time the game lowered its quality to keep pace. Play for a few minutes, then take a screenshot.
 

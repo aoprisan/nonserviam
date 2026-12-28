@@ -36,7 +36,7 @@ with browser() as b:
     press(START); press(DOWN); press(A); ok('the settings open on "Done"', pg.is_visible('#set') and at() == 'done', at()); js('() => { held(12); __c.step(90); held(); __c.step(1); }'); ok('held, it runs through the list', at() == 'music', at())
     press(LEFT); press(LEFT); ok('left turns the music down', js('__c.SET.music') == 8, js('__c.SET.music')); press(RIGHT); press(DOWN); press(DOWN); press(A); ok('A sets a mark', js('__c.SET.music') == 9 and js('__c.SET.shake') is False and at() == 'shake', at())
     for _ in range(4): press(DOWN)
-    ok('the picture is one stop', at() == 'picture', at()); press(RIGHT); press(RIGHT); press(RIGHT); ok('right goes through it', js('__c.SET.picture') == 'fast', js('__c.SET.picture')); press(DOWN); press(A); ok('"Done" leads back', js('title()') == 'The night holds still')
+    ok('the picture is one stop', at() == 'picture', at()); press(RIGHT); press(RIGHT); press(RIGHT); ok('right goes through it', js('__c.SET.picture') == 'fast', js('__c.SET.picture')); press(DOWN); press(DOWN); press(A); ok('"Done" leads back', js('title()') == 'The night holds still')
     pg.set_viewport_size({'width': 740, 'height': 300}); r = js("() => { const x = document.querySelector('#dlg>div'); x.scrollTop = 0; sticks(0, 0, 0, 1); __c.step(20); sticks(); return x.scrollTop; }"); ok('the right stick scrolls what is too long', r > 50, r); pg.set_viewport_size({'width': 900, 'height': 600}); press(B)
 
     # changing hands

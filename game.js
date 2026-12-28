@@ -1,6 +1,4 @@
 {
-/* ?god, for testing: blows land but take no life, rites cost nothing, and saves and record are a set of their own, so real nights are left alone. */
-const god = new URLSearchParams(location.search).has('god'), OWN = god ? 'nonserviam.god.' : 'nonserviam.';
 const $ = i => document.getElementById(i), begin = $('begin');
 const fail = m => { begin.disabled = true; begin.textContent = m; };
 if (!T3) fail('The 3D library did not load. Check your connection.');
@@ -14,8 +12,10 @@ const IC = { sword: S('<path d="M20 3l-1 5-9 9-3-3 9-9zM5 12l7 7M8 16l-5 5"/>'),
 /* ================= engine ================= */
 const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Settings: one set for all characters, apart from the saves. What cannot be read falls back to its default, each on its own. */
-const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, left: false, picture: 'auto', tips: [] };
+const SET_V = 1, SET_KEY = 'nonserviam.settings', SET = { music: 10, sfx: 10, shake: !calm, bright: false, large: false, left: false, picture: 'auto', god: false, tips: [] };
 try { const s = JSON.parse(localStorage.getItem(SET_KEY)); if (s?.v === SET_V) for (const k in SET) if (typeof SET[k] === 'number' ? Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 10 : typeof SET[k] === 'boolean' ? typeof s[k] === 'boolean' : k === 'tips' ? Array.isArray(s[k]) && s[k].every(t => typeof t === 'string') : Object.hasOwn(PICTURE, s[k])) SET[k] = s[k]; } catch { }
+/* God mode, for testing: blows land but take no life, rites cost nothing, any act can be visited, and saves and record are a set of their own, so real nights are left alone. A setting; ?god in the address switches it on too. */
+if (new URLSearchParams(location.search).has('god')) SET.god = true; const own = k => (SET.god ? 'nonserviam.god.' : 'nonserviam.') + k;
 const R = new T3.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.info.autoReset = true;
 shared.uPS.value = new T3.Vector2(0, -.1); shared.uRes.value = new T3.Vector2(1, 1);
 const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(50, 1, .3, 400), post = new Post(R); scene.fog = new T3.FogExp2('#0b0d16', .024); scene.environment = reflections(R);
@@ -96,13 +96,13 @@ function makePlayer(i) {
 const free = e => scene.remove(e.rig.root), buried = e => e.grave && !e.awake;
 
 /* ================= combat ================= */
-const mortal = k => P.sins[k] >= 3 ? MORTAL[k] : null, cost = i => god ? 0 : P.cost[i] * (mortal('Greed')?.cost ?? 1), wait = i => P.cd[i] * Math.max(CAP.cdr, P.cdr);
+const mortal = k => P.sins[k] >= 3 ? MORTAL[k] : null, cost = i => SET.god ? 0 : P.cost[i] * (mortal('Greed')?.cost ?? 1), wait = i => P.cd[i] * Math.max(CAP.cdr, P.cdr);
 const fury = () => { const m = mortal('Wrath'); return m && (P.fury = (P.fury || 0) + 1) % m.every === 0 ? m.k : 1; }; // asked once for each strike that hits
 const nums = Array.from({ length: 18 }, () => { const s = document.createElement('span'); s.className = 'dn'; $('nums').append(s); s.t = 0; return s; }), pv = V3();
 function num(x, y, z, txt, c) { const s = nums.reduce((a, b) => a.t < b.t ? a : b); s.t = .8; s.p = [x + rnd(-.3, .3), y, z]; s.textContent = txt; s.style.color = c; }
 function hurt(e, n, src, o = {}) {
   if (e.dead) return; if (!e.side) n *= DIFF[G.diff].dmg * WEIGHT.dmg[G.act - 1]; if (e === P) {
-    if (P.inv > 0 || G.mode !== 'play') return; n *= god ? 0 : Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
+    if (P.inv > 0 || G.mode !== 'play') return; n *= SET.god ? 0 : Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
   }
   if ((e.boss || e.member) && G.intro) return; if (e.chan > 0) { e.chan = 0; e.cut = true; e.atk = -1; e.cd = .6; } /* any hit stops what takes a while */ const crit = o.pl && Math.random() < Math.min(CAP.crit, P.crit); if (crit) { n *= 2; P.mal = Math.min(100, P.mal + (mortal('Envy')?.mal || 0)); } if (o.pl) { const m = mortal('Pride'); if (m && P.hp > P.max * m.above) n *= m.k; } if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }
   if (e.down > 0) n *= 1.6; if (e.open > 0) n *= 1.4; if (e.under > G.t) n *= .7; const other = o.half ? null : chained(e); if (other) n /= 2; n = o.half ? n : Math.round(n * rnd(.9, 1.1)); e.hp -= n; e.hitT = .18; e.mat.u.uFlash.value = 1; e.awake = true;
@@ -123,7 +123,8 @@ function kill(e) {
   if (e.boss) { if (e.xp) gainXP(e.xp); return win(); } if (e.member) { const B = G.boss, left = B?.group.filter(q => !q.dead); if (!left || G.mode === 'won') return; B.x0 = e.x; B.z0 = e.z; if (left.length) return ACT[G.act].lost(A, e, left); gainXP(BOSS[G.act].xp); return win(); } if (e.bursts) pillar(e.x, e.z, 1, 2.2, 38); gainXP(e.xp); ACT[G.act].killed?.(A, e); if (Math.random() < (mortal('Gluttony')?.drop ?? .28) && !G.pen.includes('fast')) G.zones.push({ kind: 'orb', x: e.x, z: e.z, t: 14 });
   if (Math.random() < P.lust && G.ents.filter(q => !q.side && !q.dead).length < 5 + (mortal('Lust')?.more || 0)) raise(e.x, e.z, 14);
 }
-function gainXP(n) { P.xp += n * P.greed; if (P.xp >= P.need) { P.xp -= P.need; P.need = NEED(P.lvl, P.need); P.lvl++; P.max += 8; P.hp = Math.min(P.max, P.hp + 40); P.pow *= 1.05; P.picks++; G.dirty = true; sfx('lvl'); mark(P.x, P.z, { k: 2, r: 5, dur: .8, c: P.c }); after(.5, sinPick); } }
+const rise = () => { P.need = NEED(P.lvl, P.need); P.lvl++; P.max += 8; P.pow *= 1.05; };
+function gainXP(n) { P.xp += n * P.greed; if (P.xp >= P.need) { P.xp -= P.need; rise(); P.hp = Math.min(P.max, P.hp + 40); P.picks++; G.dirty = true; sfx('lvl'); mark(P.x, P.z, { k: 2, r: 5, dur: .8, c: P.c }); after(.5, sinPick); } }
 function sinPick() { // three of the seven; one that would become mortal is always among them
   if (G.paused) return after(.1, sinPick); const has = s => P.sins[s[0]] || 0, all = [...SINS].sort(() => Math.random() - .5), pool = [...all.filter(s => has(s) === 2), ...all.filter(s => has(s) !== 2)].slice(0, 3);
   dialog('Choose a sin', `You are level ${P.lvl}. What they fear in you grows.`, pool.map(s => [s[0] + (['', ' again', ', and make it mortal'][has(s)] ?? ' again'), s[1] + (has(s) === 2 ? `. From now on, ${MORTAL[s[0]].d}` : ''), () => { s[2](P); P.sins[s[0]] = has(s) + 1; P.picks--; G.dirty = true; }]));
@@ -231,7 +232,7 @@ function teach() { // one line at a time, and never over the story's own words
 const veil = () => { $('hud').inert = $('title').inert = !($('dlg').hidden && $('set').hidden); }; // behind a dialog nothing can be reached
 function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; veil(); f(); hud(); if (G.mode === 'title' && $('dlg').hidden && $('set').hidden && by !== 'touch') begin.focus({ preventScroll: true }); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; veil(); G.dlgAt = performance.now(); if (by !== 'touch') $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
-  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `${god ? 'God mode. ' : ''}This is ${DIFF[G.diff].name}${G.pen.length ? ', with ' + penNames(G.pen) : ''}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ['Save and load', 'Or start over: this act, or the whole night', () => saves()], ['Difficulty', `${DIFF[G.diff].name}. ${DIFF[G.diff].d}`, darkness], ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
+  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `${SET.god ? 'God mode. ' : ''}This is ${DIFF[G.diff].name}${G.pen.length ? ', with ' + penNames(G.pen) : ''}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ['Save and load', 'Or start over: this act, or the whole night', () => saves()], ...(SET.god ? [['Choose an act', 'God mode: go to any of the seven', acts]] : []), ['Difficulty', `${DIFF[G.diff].name}. ${DIFF[G.diff].d}`, darkness], ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
 }
 /* From the pause menu. Esc and B take the first choice, so that is always the way back. */
 const tale = s => `Act ${ACTN[s.act ?? 1]}, level ${s.p.lvl}, ${new Date(s.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
@@ -244,14 +245,26 @@ function saves(done = '') {
     ['Start the night again', 'From the graveyard, at level 1', () => sure('Start the night again?', 'You choose again how dark it is. A save you have made yourself is not touched.', 'Start again', () => { G.resting = false; G.sel = i; reset(); night(); })]]);
 }
 function turn(s) { const i = me(), { diff, pen } = G; G.resting = false; G.sel = i; reset(); if (!s) wipe(i); back(i, s); play(i, s, diff, pen); save(); } // to another point of the night; without a save, to its beginning
+function acts() { // god mode
+  dialog('Choose an act', 'It begins as if you had just come in. What you have grown into comes along, and you are raised to about the level most have by then. What you chose in the story does not.', [['Back', 'To the pause menu', pause], ...Object.keys(ACTS).map(n => [DOORS[n]?.go[1] ?? 'Act I: the cathedral', +n === 1 ? 'A new night, at level 1' : `At level ${Math.max(P.lvl, COMES[n])}`, () => visit(+n)])]);
+}
+function visit(n) {
+  if (n === 1) return turn(null); const now = Object.fromEntries(KEEP.map(k => [k, P[k]])), { sins } = P, { took, vows } = G; turn(null); Object.assign(P, now, { sins: { ...sins } }); Object.assign(G, { took, vows });
+  while (P.lvl < COMES[n]) { const s = SINS[P.lvl % SINS.length]; rise(); s[2](P); P.sins[s[0]] = (P.sins[s[0]] || 0) + 1; } // the sins in turn, without asking
+  descend(n); for (let k = 0; k < P.picks; k++) after(1.5, sinPick);
+}
+function godly(on) { // switched in the settings. In the middle of a night: on, the night goes on as a copy; off, it is left behind, and the real one waits at the title
+  if (G.mode === 'title') return choose(G.sel); G.over = !on; if (on) { save(); from ? put(startKey(me()), from) : drop(startKey(me())); }
+}
+let from = null; // the start of this night's act, carried along when god mode is switched
 function back(i, s) { if (s && 'from' in s) s.from ? put(startKey(i), s.from) : drop(startKey(i)); } // a save the player made brings along the start of its own act
 function soFar() { // under the pause menu: what was taken and what was chosen tonight
   const l = [...G.took.map(t => { const [k, i, n] = t.split('.'); return GOT[k]?.[i]?.o[n]; }), ...Object.keys(CHOSE).map(k => CHOSE[k][G[k] || G.told[k]]), ...G.vows.map((v, i) => VOWS[P.cls][i]?.o[v - 1])].filter(Boolean); $('far').hidden = !l.length;
   $('got').replaceChildren(...l.map(([a, b]) => { const x = document.createElement('li'), q = document.createElement('b'); q.textContent = a; x.append(q, ' ' + b); return x; }));
 }
 function settings() { G.paused = true; for (const k in SET) { const f = $('set').querySelectorAll(`[name=${k}]`); for (const x of f) x.type === 'radio' ? x.checked = x.value === SET[k] : x.type === 'checkbox' ? x.checked = SET[k] : x.value = SET[k]; } $('set').hidden = false; veil(); $('set').firstElementChild.scrollTop = 0; if (by !== 'touch') $('done').focus({ preventScroll: true }); }
-function settled() { $('set').hidden = true; G.paused = false; veil(); if (G.mode === 'title') { if (by !== 'touch') $('gear').focus(); } else pause(); } // back to where it was opened
-function change(k, v) { SET[k] = v; try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large' || k === 'left') looks(); volumes(); }
+function settled() { $('set').hidden = true; G.paused = false; veil(); if (G.mode === 'title') { if (by !== 'touch') $('gear').focus(); } else if (G.over) { G.resting = false; reset(); if (by !== 'touch') begin.focus(); } else pause(); } // back to where it was opened; the night of a god mode that was switched off is gone
+function change(k, v) { if (k === 'god' && P && !G.over) from = load(me(), startKey); SET[k] = v; if (k === 'god') godly(v); try { localStorage.setItem(SET_KEY, JSON.stringify({ v: SET_V, ...SET })); } catch (e) { console.warn('Settings not saved:', e); } if (k === 'picture') picture(); if (k === 'large' || k === 'left') looks(); volumes(); }
 const looks = () => { for (const k of ['large', 'left']) document.documentElement.classList.toggle(k, SET[k]); };
 function picture() { const fast = SET.picture === 'fast'; scale = fast ? Math.min(1, full()) : full(); post.lite = fast; moon.castShadow = true; frames = slow = long = good = 0; given.length = 0; resize(); }
 $('set').addEventListener('input', e => { const x = e.target; change(x.name, x.type === 'checkbox' ? x.checked : x.type === 'radio' ? x.value : +x.value); }); // `change` is not asked for volumes while dragging
@@ -283,10 +296,10 @@ function onward(k) { G.told.chair = k; G.chair = 0; G.over = false; door(G.act +
 function finish(k) { G.over = true; /* nothing is saved from here on; the save goes when the player begins again, or now if this is the end */ after(.4, () => { const l = { devour: 'Nobody remembers the novice.', turn: 'The novice locks the doors from the inside, smiling.', spare: `On the hill road a novice hears ${['ring', 'leave'].includes(k) ? 'the bell for morning' : 'the bells stop'}, and keeps walking.` }[G.mercy] || '', a = { ask: 'In a cell with no door a woman hears the saint fall silent, and weeps with relief.', free: 'A woman sits in a broken cell and does not come out.', shut: '' }[G.cell] || '', i = me(), more = BOSS[G.act + 1]; if (!more) wipe(i); const was = dark(); noted(k === 'back' ? 'cut' : k, !more);
   dialog('Compline is over', `${[k === 'back' ? P.end : ENDS[P.cls][k], l, a, ...REMEMBERED.map(f => f(G.told))].filter(Boolean).join(' ')} You reached level ${P.lvl} and put out ${G.kills} of the faithful.${!was && dark() ? ' From now on a night can be darker: Tenebrae, and three penances.' : ''}`, [['Rise again', 'Choose another of the damned', () => { wipe(i); reset(); }], ...(more ? [['Get up', 'The bell is still ringing', () => onward(k)]] : [])]); }); }
 /* What outlasts every night: which endings each character has seen, the highest level, and the shortest whole night in seconds. */
-const REC_KEY = OWN + 'record', REC_V = 1;
-function record() { try { const r = JSON.parse(localStorage.getItem(REC_KEY)); if (r?.v === REC_V && typeof r.seen === 'object' && typeof r.best === 'object' && r.seen && r.best) return r; } catch { } return { v: REC_V, seen: {}, best: {} }; }
+const REC_V = 1;
+function record() { try { const r = JSON.parse(localStorage.getItem(own('record'))); if (r?.v === REC_V && typeof r.seen === 'object' && typeof r.best === 'object' && r.seen && r.best) return r; } catch { } return { v: REC_V, seen: {}, best: {} }; }
 const seenBy = (id, k = 'seen') => { const l = record()[k]?.[id]; return Array.isArray(l) ? ENDINGS.filter(q => l.includes(q)) : []; }; // red: those reached with all three penances
-function noted(k, whole) { const r = record(), c = P.cls, b = r.best[c] || {}, add = t => (r[t] ||= {})[c] = [...new Set([...seenBy(c, t), k])]; add('seen'); if (G.pen.length === Object.keys(PENANCE).length) add('red'); r.best[c] = { lvl: Math.max(b.lvl || 0, P.lvl), time: whole ? Math.min(b.time || Infinity, Math.round(G.time)) : b.time }; try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { console.warn('Record not saved:', e); } }
+function noted(k, whole) { const r = record(), c = P.cls, b = r.best[c] || {}, add = t => (r[t] ||= {})[c] = [...new Set([...seenBy(c, t), k])]; add('seen'); if (G.pen.length === Object.keys(PENANCE).length) add('red'); r.best[c] = { lvl: Math.max(b.lvl || 0, P.lvl), time: whole ? Math.min(b.time || Infinity, Math.round(G.time)) : b.time }; try { localStorage.setItem(own('record'), JSON.stringify(r)); } catch (e) { console.warn('Record not saved:', e); } }
 function ready(n) { if (aside(() => W.raise(n))) { R.setRenderTarget(post.main); /* shaders are made for the target they draw to */ aside(() => R.compile(scene, cam)); R.setRenderTarget(null); } } // builds an act, if it is not there yet
 function setAct(n) { ready(n); G.act = n; W.lights = W.own[n].lights; W.obst = W.own[n].obst; for (const k in ACT) if (+k !== n) W.raze(+k); /* the church stays */ for (const k in ACT) for (const g of ACT[k].group) W[g].visible = ACT[n].group.includes(g); W.mist.visible = !!ACT[n].look.mist; W.ash.material.uniforms.uPage.value = ACT[n].look.paper ? 1 : 0; }
 function fill(s) { PACKS.forEach((p, i) => { if ((p.act || 1) === G.act) p.u.forEach(([t, x, z, o], k) => { const slot = i + '.' + k; if (!s || s.alive.includes(slot)) spawn(t, x, z, 1, { pack: i, altar: p.altar, slot, ...o }); }); }); }
@@ -303,7 +316,7 @@ function objective() { if (!P) return ['', null];
    One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the boss start afresh.
    Two more of the same shape stand beside it: `kept`, which only the player writes, and `start`, the night on the way into the act. A kept one holds the start that belongs to it, as `from`. */
 // A stat added to KEEP later needs its starting value in KEEP_DEF: saves without it get that.
-const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => OWN + 'save.' + CL[i].id, keptKey = i => OWN + 'kept.' + CL[i].id, startKey = i => OWN + 'start.' + CL[i].id;
+const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => own('save.' + CL[i].id), keptKey = i => own('kept.' + CL[i].id), startKey = i => own('start.' + CL[i].id);
 const me = () => CL.findIndex(c => c.id === P.cls), drop = k => { try { localStorage.removeItem(k); } catch { } };
 function put(k, s) { try { localStorage.setItem(k, JSON.stringify(s)); return true; } catch (e) { console.warn('Progress not saved:', e); return false; } }
 const diffOf = s => Object.hasOwn(DIFF, s.diff) ? s.diff : 'compline'; // older saves have none
@@ -335,7 +348,7 @@ function candles() { // one for each ending a character has seen, and a line abo
   const id = CL[G.sel].id, n = seenBy(id).length, b = record().best[id] || {}, m = Math.max(1, Math.round(b.time / 60)); $('rec').hidden = !n;
   $('rec').textContent = [`${n} of ${ENDINGS.length} endings`, b.lvl > 0 && `best level ${+b.lvl}`, m > 0 && `shortest night ${m < 60 ? '' : Math.floor(m / 60) + ' h '}${m % 60} min`].filter(Boolean).join(', ');
 }
-function choose(i) { G.sel = i; candles(); const c = CL[i]; $('pn').textContent = c.name; $('pd').textContent = c.d; $('ps').textContent = c.s; [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = load(i); begin.textContent = s ? `Continue at level ${s.p.lvl}` + (diffOf(s) === 'compline' ? '' : ', ' + DIFF[diffOf(s)].name) : 'Go to the cathedral'; begin.disabled = false; $('anew').hidden = !s; const own = load(i, keptKey); $('load').hidden = !own; if (own) $('load').lastChild.textContent = ` Act ${ACTN[own.act ?? 1]}, level ${own.p.lvl}`; if (show[i]) { show[i].atk = 0; show[i].cast = true; show[i].adur = 1.4; } }
+function choose(i) { G.sel = i; candles(); const c = CL[i]; $('pn').textContent = c.name; $('pd').textContent = c.d; $('ps').textContent = (SET.god ? 'God mode is on. ' : '') + c.s; [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const s = load(i); begin.textContent = s ? `Continue at level ${s.p.lvl}` + (diffOf(s) === 'compline' ? '' : ', ' + DIFF[diffOf(s)].name) : 'Go to the cathedral'; begin.disabled = false; $('anew').hidden = !s; const own = load(i, keptKey); $('load').hidden = !own; if (own) $('load').lastChild.textContent = ` Act ${ACTN[own.act ?? 1]}, level ${own.p.lvl}`; if (show[i]) { show[i].atk = 0; show[i].cast = true; show[i].adur = 1.4; } }
 const enter = (s, diff, pen) => { audio(); AC?.resume(); if (!matchMedia('(display-mode: browser)').matches) navigator.storage?.persist?.().catch(() => { }); play(G.sel, s, diff, pen); }; // once installed, ask the browser not to clear the save
 const dark = () => CL.some(c => seenBy(c.id).some(k => ENDINGS.indexOf(k) > 1)), penNames = l => l.map(k => PENANCE[k].name).join(' and ').replace(' and ', l.length > 2 ? ', ' : ' and '); // dark: the last act has ended once, as anyone; then a night can be harder
 const night = () => dialog('How dark is the night?', 'You can change it later, from the pause menu.', [...['compline', 'vespers', ...(dark() ? ['tenebrae'] : [])].map(k => [DIFF[k].name, DIFF[k].d, () => dark() ? penance(k) : dusk(k)]), ['Not yet', 'Go back', () => { }]]);

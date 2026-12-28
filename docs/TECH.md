@@ -152,6 +152,7 @@ Test with real old saves: keep three files in `test/saves/`, written by today's 
 | `test/data.py` | checks the tables: rooms connect, enemies stand in rooms and not in obstacles, every type exists, `PACKS` of shipped acts unchanged (a stored hash). Built. An enemy may stand up to 25 cm inside an obstacle, because the first step frees it; one zealot in the nave does |
 | `test/growth.py` | the level curve, each cap, each mortal sin against the same sin taken twice, what the choice offers, the pips. Built |
 | `test/keep.py` | the player's own save, loading it, starting an act or the night again. Built |
+| `test/god.py` | god mode, and that it leaves real saves alone. Built |
 | `test/night.py` | the difficulties: life and damage in every act, the choice at the title, lowering, saves. Built |
 | `test/settings.py` | each setting does what it says, is kept, survives bad values; the list of the night so far. Built |
 | `test/pad.py` | a gamepad through the title, the game, every kind of dialog and the settings; the left hand. Built |

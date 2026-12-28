@@ -10,7 +10,7 @@ serve:
 check:
     for f in *.js; do node --check "$f" || exit 1; done
 
-# the syntax check itself; then a bot plays the whole game as each character; then installing, offline play, saves and updates; then controls and pausing; then the undercroft, the third act, the archive, the furnace and the village; then building and throwing away acts, the rules acts share, and whether the tables fit the world; then how the player grows and how dark the night is; then the settings; then the player's own save and starting over; then the gamepad and the left hand; then the teaching lines; then whether it can be read and heard
+# the syntax check itself; then a bot plays the whole game as each character; then installing, offline play, saves and updates; then controls and pausing; then the undercroft, the third act, the archive, the furnace and the village; then building and throwing away acts, the rules acts share, and whether the tables fit the world; then how the player grows and how dark the night is; then the settings; then the player's own save and starting over; then god mode; then the gamepad and the left hand; then the teaching lines; then whether it can be read and heard
 test:
     python3 test/check.py
     python3 test/play.py
@@ -29,6 +29,7 @@ test:
     python3 test/night.py
     python3 test/settings.py
     python3 test/keep.py
+    python3 test/god.py
     python3 test/pad.py
     python3 test/tips.py
     python3 test/access.py

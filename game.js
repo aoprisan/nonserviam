@@ -1,4 +1,6 @@
 {
+/* ?god, for testing: blows land but take no life, rites cost nothing, and saves and record are a set of their own, so real nights are left alone. */
+const god = new URLSearchParams(location.search).has('god'), OWN = god ? 'nonserviam.god.' : 'nonserviam.';
 const $ = i => document.getElementById(i), begin = $('begin');
 const fail = m => { begin.disabled = true; begin.textContent = m; };
 if (!T3) fail('The 3D library did not load. Check your connection.');
@@ -94,13 +96,13 @@ function makePlayer(i) {
 const free = e => scene.remove(e.rig.root), buried = e => e.grave && !e.awake;
 
 /* ================= combat ================= */
-const mortal = k => P.sins[k] >= 3 ? MORTAL[k] : null, cost = i => P.cost[i] * (mortal('Greed')?.cost ?? 1), wait = i => P.cd[i] * Math.max(CAP.cdr, P.cdr);
+const mortal = k => P.sins[k] >= 3 ? MORTAL[k] : null, cost = i => god ? 0 : P.cost[i] * (mortal('Greed')?.cost ?? 1), wait = i => P.cd[i] * Math.max(CAP.cdr, P.cdr);
 const fury = () => { const m = mortal('Wrath'); return m && (P.fury = (P.fury || 0) + 1) % m.every === 0 ? m.k : 1; }; // asked once for each strike that hits
 const nums = Array.from({ length: 18 }, () => { const s = document.createElement('span'); s.className = 'dn'; $('nums').append(s); s.t = 0; return s; }), pv = V3();
 function num(x, y, z, txt, c) { const s = nums.reduce((a, b) => a.t < b.t ? a : b); s.t = .8; s.p = [x + rnd(-.3, .3), y, z]; s.textContent = txt; s.style.color = c; }
 function hurt(e, n, src, o = {}) {
   if (e.dead) return; if (!e.side) n *= DIFF[G.diff].dmg * WEIGHT.dmg[G.act - 1]; if (e === P) {
-    if (P.inv > 0 || G.mode !== 'play') return; n *= Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
+    if (P.inv > 0 || G.mode !== 'play') return; n *= god ? 0 : Math.max(CAP.ward, P.ward); P.hp -= n; P.hitT = .2; P.mat.u.uFlash.value = 1; G.hurt = 1; G.shake = Math.max(G.shake, .3); P.mal = Math.min(100, P.mal + 5); sfx('hurt'); emit(1, 10, P.x, 1.3, P.z, { c: '#4a0408', s: 3, z: .14 }); if (P.hp <= 0) die(); return;
   }
   if ((e.boss || e.member) && G.intro) return; if (e.chan > 0) { e.chan = 0; e.cut = true; e.atk = -1; e.cd = .6; } /* any hit stops what takes a while */ const crit = o.pl && Math.random() < Math.min(CAP.crit, P.crit); if (crit) { n *= 2; P.mal = Math.min(100, P.mal + (mortal('Envy')?.mal || 0)); } if (o.pl) { const m = mortal('Pride'); if (m && P.hp > P.max * m.above) n *= m.k; } if (e.armor && src && e.atk < 0 && !o.rite && Math.abs(wrap(ang(e, src) - e.dir)) < 1) { n *= e.armor; emit(0, 6, e.x, 1.2, e.z, { c: '#fff0c0', s: 4, z: .1, t: .3 }); }
   if (e.down > 0) n *= 1.6; if (e.open > 0) n *= 1.4; if (e.under > G.t) n *= .7; const other = o.half ? null : chained(e); if (other) n /= 2; n = o.half ? n : Math.round(n * rnd(.9, 1.1)); e.hp -= n; e.hitT = .18; e.mat.u.uFlash.value = 1; e.awake = true;
@@ -229,7 +231,7 @@ function teach() { // one line at a time, and never over the story's own words
 const veil = () => { $('hud').inert = $('title').inert = !($('dlg').hidden && $('set').hidden); }; // behind a dialog nothing can be reached
 function dialog(h, p, opts) { if (G.paused) return after(.1, () => dialog(h, p, opts)); G.paused = true; inp.atk = false; joyEnd(); $('dh').textContent = h; $('dp').textContent = p; $('opts').replaceChildren(...opts.map(([a, b, f]) => { const x = document.createElement('button'), q = document.createElement('b'), r = document.createElement('span'); q.textContent = a; r.textContent = b; x.append(q, r); x.onclick = () => { if (performance.now() - G.dlgAt < 450) return; $('dlg').hidden = true; G.paused = false; veil(); f(); hud(); if (G.mode === 'title' && $('dlg').hidden && $('set').hidden && by !== 'touch') begin.focus({ preventScroll: true }); }; return x; })); $('far').hidden = true; $('dlg').hidden = false; veil(); G.dlgAt = performance.now(); if (by !== 'touch') $('opts').firstChild.focus({ preventScroll: true }); }
 function pause() { // the save is written first, so closing the page from here loses nothing
-  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `This is ${DIFF[G.diff].name}${G.pen.length ? ', with ' + penNames(G.pen) : ''}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ['Save and load', 'Or start over: this act, or the whole night', () => saves()], ['Difficulty', `${DIFF[G.diff].name}. ${DIFF[G.diff].d}`, darkness], ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
+  if (G.mode !== 'play' || G.paused) return; save(); inp.keys = {}; dialog('The night holds still', `${god ? 'God mode. ' : ''}This is ${DIFF[G.diff].name}${G.pen.length ? ', with ' + penNames(G.pen) : ''}. Leaving keeps what you have done; you return at the last altar.`, [['Go on', 'Back to the night', () => { G.resting = false; }], ['Settings', 'Sound, picture and reading', () => { G.resting = false; settings(); }], ['Save and load', 'Or start over: this act, or the whole night', () => saves()], ['Difficulty', `${DIFF[G.diff].name}. ${DIFF[G.diff].d}`, darkness], ['Leave', 'Back to the title', () => { G.resting = false; reset(); }]]); G.resting = true; soFar();
 }
 /* From the pause menu. Esc and B take the first choice, so that is always the way back. */
 const tale = s => `Act ${ACTN[s.act ?? 1]}, level ${s.p.lvl}, ${new Date(s.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
@@ -281,7 +283,7 @@ function onward(k) { G.told.chair = k; G.chair = 0; G.over = false; door(G.act +
 function finish(k) { G.over = true; /* nothing is saved from here on; the save goes when the player begins again, or now if this is the end */ after(.4, () => { const l = { devour: 'Nobody remembers the novice.', turn: 'The novice locks the doors from the inside, smiling.', spare: `On the hill road a novice hears ${['ring', 'leave'].includes(k) ? 'the bell for morning' : 'the bells stop'}, and keeps walking.` }[G.mercy] || '', a = { ask: 'In a cell with no door a woman hears the saint fall silent, and weeps with relief.', free: 'A woman sits in a broken cell and does not come out.', shut: '' }[G.cell] || '', i = me(), more = BOSS[G.act + 1]; if (!more) wipe(i); const was = dark(); noted(k === 'back' ? 'cut' : k, !more);
   dialog('Compline is over', `${[k === 'back' ? P.end : ENDS[P.cls][k], l, a, ...REMEMBERED.map(f => f(G.told))].filter(Boolean).join(' ')} You reached level ${P.lvl} and put out ${G.kills} of the faithful.${!was && dark() ? ' From now on a night can be darker: Tenebrae, and three penances.' : ''}`, [['Rise again', 'Choose another of the damned', () => { wipe(i); reset(); }], ...(more ? [['Get up', 'The bell is still ringing', () => onward(k)]] : [])]); }); }
 /* What outlasts every night: which endings each character has seen, the highest level, and the shortest whole night in seconds. */
-const REC_KEY = 'nonserviam.record', REC_V = 1;
+const REC_KEY = OWN + 'record', REC_V = 1;
 function record() { try { const r = JSON.parse(localStorage.getItem(REC_KEY)); if (r?.v === REC_V && typeof r.seen === 'object' && typeof r.best === 'object' && r.seen && r.best) return r; } catch { } return { v: REC_V, seen: {}, best: {} }; }
 const seenBy = (id, k = 'seen') => { const l = record()[k]?.[id]; return Array.isArray(l) ? ENDINGS.filter(q => l.includes(q)) : []; }; // red: those reached with all three penances
 function noted(k, whole) { const r = record(), c = P.cls, b = r.best[c] || {}, add = t => (r[t] ||= {})[c] = [...new Set([...seenBy(c, t), k])]; add('seen'); if (G.pen.length === Object.keys(PENANCE).length) add('red'); r.best[c] = { lvl: Math.max(b.lvl || 0, P.lvl), time: whole ? Math.min(b.time || Infinity, Math.round(G.time)) : b.time }; try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { console.warn('Record not saved:', e); } }
@@ -301,7 +303,7 @@ function objective() { if (!P) return ['', null];
    One save per character. A save is what a death keeps: the player's growth, the last altar, who is still alive, how often the boss has won. Life, malice and the boss start afresh.
    Two more of the same shape stand beside it: `kept`, which only the player writes, and `start`, the night on the way into the act. A kept one holds the start that belongs to it, as `from`. */
 // A stat added to KEEP later needs its starting value in KEEP_DEF: saves without it get that.
-const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => 'nonserviam.save.' + CL[i].id, keptKey = i => 'nonserviam.kept.' + CL[i].id, startKey = i => 'nonserviam.start.' + CL[i].id;
+const SAVE_V = 1, KEEP = ['max', 'spd', 'pow', 'rite', 'ward', 'cdr', 'crit', 'leech', 'sloth', 'greed', 'lust', 'lvl', 'xp', 'need', 'picks'], KEEP_DEF = {}, saveKey = i => OWN + 'save.' + CL[i].id, keptKey = i => OWN + 'kept.' + CL[i].id, startKey = i => OWN + 'start.' + CL[i].id;
 const me = () => CL.findIndex(c => c.id === P.cls), drop = k => { try { localStorage.removeItem(k); } catch { } };
 function put(k, s) { try { localStorage.setItem(k, JSON.stringify(s)); return true; } catch (e) { console.warn('Progress not saved:', e); return false; } }
 const diffOf = s => Object.hasOwn(DIFF, s.diff) ? s.diff : 'compline'; // older saves have none

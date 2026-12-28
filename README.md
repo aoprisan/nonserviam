@@ -81,6 +81,8 @@ J aims at the nearest enemy; a click aims at the pointer. The game also pauses b
 
 ## Measure it on a phone
 
+Open the game with `?god` at the end of the address for god mode, for testing: blows still land but take no life, and rites cost nothing. It has saves and a record of its own, so real nights are not touched; settings are shared. The pause menu says when it is on.
+
 Open the game with `?perf` at the end of the address. A panel shows frame times, draw calls, and each time the game lowered its quality to keep pace. Play for a few minutes, then take a screenshot.
 
 ## Rebuild the assets
